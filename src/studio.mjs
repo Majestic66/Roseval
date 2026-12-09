@@ -52,14 +52,19 @@ export const studioRoutes = new Map([
   ['/contact',{title:'Contact et demande de devis | Roseval Design',description:'Présentez votre projet à Antonny Freval Ros. Contact par formulaire, téléphone ou e-mail pour votre site web, boutique ou logiciel métier.',body:contact}],
   ['/realisations',{title:'Réalisations web du studio | Roseval Design',description:'Découvrez le site vitrine de FL Rénovation, le portail de DPC Immobilier et la boutique en ligne AP Design.',body:portfolio,schema:[{'@type':'ItemList',itemListElement:cases.map((p,i)=>({'@type':'ListItem',position:i+1,name:p.project,url:origin+'/realisations/'+p.slug}))}]}]
 ]);
+export function isEditorialPage(url) {
+  return url === '/blog' || url.startsWith('/blog/') || Object.hasOwn(data.legal, url.slice(1));
+}
+
 export function studioPage({url,title,description,body,schema=[]}) {
   const canonical = origin+url;
+  const editorial = isEditorialPage(url);
   const graph = [org,{'@type':'WebSite','@id':origin+'/#website',url:origin+'/',name:'Roseval Design'},...schema];
   if(url==='/') graph.push({'@type':'WebPage',url:canonical,name:title,description});
   const fields = {
-    title:esc(title), description:esc(description),canonical,body,
-    layout:url==='/'?'front':url.startsWith('/realisations/')?'case':'inner',
-    extraHead:url==='/contact'?'<script type="module" src="/assets/main.js"></script>':'',
+    title:esc(title), description:esc(description),canonical,body:editorial ? body.replaceAll('href="/web#contact"', 'href="/contact"').replaceAll('href="/web#about"', 'href="/contact"') : body,
+    layout:url==='/'?'front':editorial?'case editorial':url.startsWith('/realisations/')?'case':'inner',
+    extraHead:['/contact','/blog'].includes(url)?'<script type="module" src="/assets/main.js"></script>':'',
     graph:JSON.stringify({'@context':'https://schema.org','@graph':graph}).replaceAll('<','\\u003c'),
     navigation:nav.map(([href,label])=>`<a href="${href}"${url===href?' aria-current="page"':''}>${label}</a>`).join('')
   };

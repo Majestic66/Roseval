@@ -156,3 +156,31 @@ footer small { width:100%; color:#ddd0c9 }
   .finder div { min-width:0 }
   .finder .button { padding-inline:.8rem }
 }
+
+.editorial .section { padding-block:clamp(2.5rem,6vw,6rem) }
+.editorial .page-title,.editorial .legal h1 { font-size:clamp(2.6rem,7vw,6rem); letter-spacing:-.06em; margin:.6em 0 .25em }
+.editorial .page-title span { color:var(--wine) }
+.editorial .page-intro,.editorial .article-excerpt { max-width:65ch; color:var(--muted); font-size:1.15rem }
+.editorial .legal { max-width:76ch; overflow-wrap:anywhere; line-height:1.65 }
+.editorial .legal h2 { font-size:clamp(1.65rem,3.8vw,2.6rem); margin:1.4em 0 .45em }
+.editorial :is(.legal,.prose) p + p { margin-top:1em }
+.editorial .filters,.editorial .post-meta,.editorial .byline,.editorial .tags { display:flex; flex-wrap:wrap; align-items:center; gap:.65rem; margin-block:1.4rem }
+.editorial .filters button,.editorial .tags span { border:1px solid var(--line); padding:.48rem .85rem; border-radius:2rem; background:transparent; color:var(--ink) }
+.editorial .filters [aria-pressed="true"] { background:var(--wine); color:#251324 }
+.editorial .journal-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr)); gap:1.4rem; margin:1.4rem 0 2rem }
+.editorial .post-card { min-width:0; border:1px solid var(--line); border-radius:1rem; overflow:hidden; background:#251a2b }
+.editorial .post-card a { display:block; padding:1rem; text-decoration:none }
+.editorial .post-card a:focus-visible { outline-offset:-4px }
+.editorial .post-card img { width:100%; aspect-ratio:16/9; height:auto; object-fit:cover; border-radius:.6rem }
+.editorial .post-card h3 { font-size:clamp(1.45rem,2.5vw,2rem); margin-bottom:.65rem }
+.editorial .post-meta,.editorial .post-link { color:var(--wine); font-size:.9rem }
+.editorial .post-link,.editorial .button { display:inline-block; margin-top:1rem }
+.editorial .journal-note { margin-bottom:.6rem; color:var(--muted) }
+.editorial .byline img { border-radius:50%; object-fit:cover }
+.editorial .article-title { overflow-wrap:anywhere }
+#kit-consent { background:#251a2b!important; color:var(--ink)!important; border-color:var(--line)!important }
+#kit-consent::backdrop { background:#100b15b8 }
+#kit-consent h2 { font-size:clamp(1.8rem,5vw,2.5rem); margin-bottom:.7rem }
+#kit-consent p { margin-bottom:.8rem }
+#kit-consent button { border:1px solid var(--line); border-radius:2rem; background:#39253f; color:var(--ink); padding:.45rem .8rem; margin:.25rem .25rem .25rem 0 }
+#kit-consent [data-choice="granted"] { background:var(--wine); color:#251324 }

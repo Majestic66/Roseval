@@ -34,7 +34,7 @@ const script = await fs.readFile('public/home-entry.js', 'utf8');
 for (const [pathname, hash, expected] of [['/', '#contact', '/contact'], ['/', '#pricing', '/web#pricing'], ['/', '#services', '/services'], ['/', '#parcours', null], ['/web', '#contact', null]]) {
   let target = null;
   const listeners = {};
-  vm.runInNewContext(script, {location: {pathname, hash, replace: url => {target = url;}}, window: {addEventListener: (event, cb) => {listeners[event] = cb;}}, document: {querySelector: () => null}});
+  vm.runInNewContext(script, {location: {pathname, hash, replace: url => {target = url;}}, window: {addEventListener: (event, cb) => {listeners[event] = cb;}}, document: {querySelector: () => null, querySelectorAll: () => []}});
   assert.equal(target, expected);
   target = null;
   listeners.hashchange();
