@@ -30,8 +30,15 @@ const home = `<section class="scene"><div class="landscape"></div><div class="wr
 function banner(kicker,title,intro) {
   return `<div class="banner"><div class="wrap"><p class="kicker">${kicker}</p><h1>${title}</h1><p>${intro}</p></div></div>`;
 }
+const otherProjects = data.projects.filter(project => !cases.some(client => client.project === project.title));
+const otherCards = otherProjects.map(project => `<a class="card" href="${esc(project.link)}" target="_blank" rel="noopener noreferrer">
+    <div class="card-img"><img src="${esc(project.image)}" alt="Aperçu de ${esc(project.title)}" loading="lazy"></div>
+    <small>${esc(project.category)}</small><h3>${esc(project.title)}</h3></a>`).join('');
 const portfolio = banner('Portfolio · Roseval Design','Réalisations','Trois entreprises, trois manières de présenter un métier en ligne.') +
-  `<section class="wrap panel"><h2>Les projets clients</h2>${projectCards()}<a class="text-link" href="/web#portfolio">Explorer aussi les applications et expérimentations</a></section>`;
+  `<section class="wrap panel"><h2>Les projets clients</h2>${projectCards()}<details id="autres-projets" style="margin-top:3rem;padding-block:2rem;border-top:1px solid var(--line)">
+    <summary class="text-link" style="display:list-item;cursor:pointer;margin:0 0 1.5rem">Explorer aussi les applications et expérimentations</summary>
+    <div class="cards">${otherCards}</div>
+    </details></section>`;
 const servicePage = banner('Expertises · Roseval Design','Services','Du premier site à l’outil métier, choisissez ce que vous voulez accomplir.') +
   `<div class="wrap service-list">${services.map(([name,heading,detail],i)=>`<section id="service-${i+1}"><div><p class="kicker">${name}</p><h2>${heading}</h2></div><div><p>${detail}</p><a class="text-link" href="/contact?besoin=${encodeURIComponent(name)}">Discuter de ce besoin</a></div></section>`).join('')}</div>`;
 const contact = banner('Contact · Roseval Design','Parlons de votre projet','Quelques mots sur votre activité, votre besoin et votre échéance suffisent pour commencer.') +
