@@ -3,7 +3,7 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 const sitemap=await fs.readFile('dist/sitemap.xml','utf8');
 const urls=[...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>new URL(m[1]).pathname);
-assert.equal(new Set(urls).size,32,'Sitemap sans doublons');
+assert.equal(new Set(urls).size,34,'Sitemap sans doublons');
 const titles=new Set(),descriptions=new Set();
 for(const url of urls){
  const file=url==='/kits/atelier'?'dist/kits/atelier.html':path.join('dist',url,'index.html');
@@ -23,7 +23,7 @@ for(const url of urls){
 assert((await fs.readFile('dist/intro.html','utf8')).includes('noindex, follow'));
 assert((await fs.readFile('dist/404.html','utf8')).includes('noindex, follow'));
 assert((await fs.readFile('dist/roseval-plus/index.html','utf8')).includes('href="/outils/generateur-carrousel"'));
-console.log('PASS : 32 URL canoniques, titres et descriptions uniques, données structurées, aperçus sociaux et sitemap.');
+console.log('PASS : 34 URL canoniques, titres et descriptions uniques, données structurées, aperçus sociaux et sitemap.');
 
 // Project pages and revised articles must remain reachable with truthful dates and semantic content.
 for(const slug of ['fl-renovation','dpc-immobilier','ap-design']){

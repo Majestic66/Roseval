@@ -38,18 +38,8 @@
   ],
   "redirects": [
     {
-      "source": "/services",
-      "destination": "/web#services",
-      "permanent": true
-    },
-    {
       "source": "/portfolio",
-      "destination": "/web#portfolio",
-      "permanent": true
-    },
-    {
-      "source": "/contact",
-      "destination": "/web#contact",
+      "destination": "/realisations",
       "permanent": true
     }
   ]
