@@ -22,7 +22,10 @@ function projectCards() {
 const home = `<section class="scene"><div class="landscape"></div><div class="wrap scene-content">
   <h1 id="opening-title">Roseval Design</h1>
   <div class="scene-note"><p class="kicker">Studio web · Toulouse</p><h2>Sites web sur mesure.</h2><p>Sites vitrines, boutiques en ligne et référencement.<br>Des logiciels métier sur demande.</p></div>
-  <div class="orbits" aria-label="Explorer les projets">${[cases[2], ...cases.slice(0, 2)].map((p,i)=>`<a class="orbit o${i}" href="/realisations/${p.slug}" aria-label="Découvrir ${esc(p.project)}"><img src="${p.image}" alt=""><span>${esc(p.project)}</span></a>`).join('')}</div>
+  <div class="orbits" aria-label="Explorer les projets">${[cases[2], ...cases.slice(0, 2)].map((project, index) => {
+    const link = `<a class="orbit o${index}" href="/realisations/${project.slug}" aria-label="Découvrir ${esc(project.project)}"><img src="${project.image}" alt=""><span>${esc(project.project)}</span></a>`;
+    return index === 0 ? link : `<div class="orbit-track"><div class="orbit-position">${link}</div></div>`;
+  }).join('')}</div>
   </div></section>
   <div class="wrap"><form class="finder" action="/contact"><div><label for="besoin">Quel est votre projet ?</label><select name="besoin" id="besoin">${services.map(([name])=>option(name)).join('')}<option>À définir ensemble</option></select></div><button class="button">Parlons-en</button></form></div>
   <section class="wrap work" id="realisations"><div class="section-head"><h2>Projets réalisés</h2><a href="/realisations">Voir les réalisations</a></div>${projectCards()}</section>
