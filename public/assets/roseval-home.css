@@ -1,5 +1,5 @@
 :root {
-  --paper:#fbf0e5; --ink:#322320; --muted:#66514b; --wine:#622e37; --line:#d5c2b4;
+  --paper:#17121b; --ink:#fdf0f7; --muted:#d7bdcf; --wine:#f4a8d0; --line:#634765;
   font-family:Outfit,system-ui,sans-serif; color:var(--ink); background:var(--paper);
   scroll-behavior:smooth; scroll-padding-top:2rem;
 }
@@ -15,20 +15,20 @@ h2 { font-size:clamp(2rem,4vw,4rem) }
 h3 { font-size:clamp(1.6rem,2.4vw,2.5rem) }
 p { line-height:1.5 }
 .wrap { width:min(89%,1320px); margin-inline:auto }
-a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible { outline:3px solid #ba6227; outline-offset:3px }
-.skip { position:absolute; z-index:8; top:-8rem; background:white; padding:1rem }
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible { outline:3px solid #c49aff; outline-offset:3px }
+.skip { position:absolute; z-index:8; top:-8rem; background:#251a2b; padding:1rem }
 .skip:focus { top:0 }
 .mast { position:absolute; z-index:4; inset:0 0 auto; color:white; background:linear-gradient(#251c21aa,transparent) }
 .mast .wrap,footer .wrap,.mast nav,footer nav,.section-head,.finder { display:flex; align-items:center }
 .mast .wrap { justify-content:space-between; min-height:76px; border-bottom:1px solid #ffffff50 }
 .brand { font-size:2rem; font-weight:600; letter-spacing:-.08em; text-decoration:none }
-.brand span { color:#efb28c }
+.brand span { color:#f6acd6 }
 .mast nav { gap:clamp(.8rem,3vw,3rem) }
 .mast nav a { text-decoration:none; padding:.45rem 0 }
 .mast nav a:hover,.mast [aria-current] { text-decoration:underline }
 .mast nav a:last-child { border:1px solid #ffffff80; border-radius:2rem; padding:.45rem 1rem }
-.scene,.banner { position:relative; isolation:isolate; color:white; overflow:hidden; background:#493834 }
-.landscape,.banner::before { position:absolute; z-index:-2; inset:0; background:linear-gradient(180deg,#30243188,transparent 58%,#36202363),url('/assets/toulouse-garonne.webp') center 53% / cover }
+.scene,.banner { position:relative; isolation:isolate; color:white; overflow:hidden; background:#231529 }
+.landscape,.banner::before { position:absolute; z-index:-2; inset:0; background:linear-gradient(180deg,#271234aa,#82295333 58%,#26113188),url('/assets/toulouse-garonne.webp') center 53% / cover }
 .landscape { animation:pan 3.8s ease-out both }
 @keyframes pan { from { transform:scale(1.055) } }
 .scene-content { position:relative; padding-top:clamp(6rem,9vw,9rem); min-height:clamp(580px,78svh,840px) }
@@ -39,7 +39,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .kicker,.card small { text-transform:uppercase; letter-spacing:.15em; font-weight:600; font-size:.8rem }
 .scene-note h2 { font-size:clamp(2.4rem,4vw,4rem); margin:.6rem 0 }
 .scene-note p:last-child { font-size:1.12rem }
-.scene::after { content:''; position:absolute; pointer-events:none; inset:auto -6% -3px; height:24%; background:radial-gradient(ellipse at 4% 85%,#fbf0e5cf,transparent 40%),radial-gradient(ellipse at 85% 85%,#fbf0e5c4,transparent 32%),linear-gradient(0deg,var(--paper) 1%,#fbf0e5ca 22%,transparent 80%); animation:mist 2.8s ease-out both }
+.scene::after { content:''; position:absolute; pointer-events:none; inset:auto -6% -3px; height:24%; background:radial-gradient(ellipse at 4% 85%,#17121bcf,transparent 40%),radial-gradient(ellipse at 85% 85%,#17121bc4,transparent 32%),linear-gradient(0deg,var(--paper) 1%,#17121bca 22%,transparent 80%); animation:mist 2.8s ease-out both }
 @keyframes mist { from { transform:translateY(25%) scaleX(1.12); opacity:.5 } }
 .orbits { position:absolute; right:8%; top:34%; width:clamp(140px,16vw,240px); aspect-ratio:1; border-radius:50%; border:1px solid #ffffff55; box-shadow:0 0 0 2.2rem #ffffff0b,0 0 0 calc(2.2rem + 1px) #ffffff33; display:grid; place-items:center }
 .orbit { border:2px solid #fff9; border-radius:50%; overflow:hidden; position:absolute; width:39%; aspect-ratio:1; background:#372d27; transition:transform .35s; box-shadow:0 .4rem 1rem #2b192a44 }
@@ -47,19 +47,19 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .orbit img { width:100%; height:100%; object-fit:cover }
 .orbit span { position:absolute; inset:auto 0 0; background:#211a1bdc; color:white; padding:.28rem .12rem .45rem; text-align:center; font-size:.72rem }
 .o0 { width:72% } .o1 { top:-24%; right:-4% } .o2 { bottom:-26%; left:6% }
-.finder { position:relative; z-index:2; margin:-2.3rem auto 0; width:min(100%,650px); padding:1rem 1.2rem 1rem 1.6rem; border:1px solid #e8d6c6; border-radius:1.6rem; background:#fffaf6; box-shadow:0 .8rem 2rem #53413718; gap:1rem; justify-content:space-between }
+.finder { position:relative; z-index:2; margin:-2.3rem auto 0; width:min(100%,650px); padding:1rem 1.2rem 1rem 1.6rem; border:1px solid #725271; border-radius:1.6rem; background:#251a2b; box-shadow:0 .8rem 2rem #53413718; gap:1rem; justify-content:space-between }
 .finder div { flex:1 } .finder label { display:block; font-size:.86rem; color:var(--muted) }
 .finder select { width:100%; border:0; background:transparent; color:var(--ink); padding:.3rem .6rem .3rem 0; font-weight:500 }
-.button { background:var(--wine); border:0; color:white; border-radius:2rem; padding:.85rem 1.4rem; text-decoration:none; font-weight:500 }
-.button:hover { background:#47232b }
+.button { background:var(--wine); border:0; color:#251324; border-radius:2rem; padding:.85rem 1.4rem; text-decoration:none; font-weight:500 }
+.button:hover { background:#ffc5e5 }
 .work,.panel,.home-services,.service-list,.contact-grid,.article { padding-block:clamp(3rem,6vw,6rem) }
 .section-head { justify-content:space-between; gap:1rem; margin-bottom:2rem }
 .cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(1rem,2vw,2.4rem) }
 .panel h2 { margin-bottom:2rem }
 .card { display:block; text-decoration:none }
-.card-img { background:#dec8b6; border-radius:1rem; padding:7%; overflow:hidden }
-.card:nth-child(2) .card-img { background:#d6c5a5 }
-.card:nth-child(3) .card-img { background:#d9bdba }
+.card-img { background:#53314b; border-radius:1rem; padding:7%; overflow:hidden }
+.card:nth-child(2) .card-img { background:#443358 }
+.card:nth-child(3) .card-img { background:#613d58 }
 .card img { aspect-ratio:2.13; width:100%; object-fit:cover; box-shadow:0 .6rem 1.3rem #321d233c; border-radius:.25rem; transition:transform .45s }
 .card:hover img { transform:scale(1.045) }
 .card small { display:block; color:var(--wine); margin:1.1rem 0 .45rem }
@@ -67,9 +67,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .home-services { border-top:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; gap:2rem; flex-wrap:wrap }
 .home-services div { display:flex; flex-wrap:wrap; gap:.6rem }
 .home-services a { padding:.65rem 1rem; border:1px solid var(--line); border-radius:2rem; text-decoration:none }
-.home-services a:hover { background:#edddce }
+.home-services a:hover { background:#432c48 }
 .banner { padding:clamp(7.5rem,12vw,11rem) 0 clamp(2.7rem,5vw,5rem) }
-.banner::before { content:''; background-image:linear-gradient(90deg,#2c2026dc,#33232063),url('/assets/toulouse-garonne.webp'); background-position:center 55% }
+.banner::before { content:''; background-image:linear-gradient(90deg,#21102de8,#5a203d80),url('/assets/toulouse-garonne.webp'); background-position:center 55% }
 .banner h1,.article-title { font-size:clamp(3rem,7.8vw,8rem); letter-spacing:-.065em; margin:.6rem 0 .9rem; animation:arrive .85s both }
 .banner p:last-child { max-width:55ch; font-size:1.15rem }
 .text-link { display:inline-block; margin-top:1.3rem; color:var(--wine) }
@@ -81,21 +81,21 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .contact-grid aside img { width:6rem; height:6rem; object-fit:cover; border-radius:50%; margin-bottom:1.2rem }
 .contact-grid aside h2 { font-size:2.5rem }
 .contact-grid aside a { display:block; width:fit-content; margin-top:.8rem }
-#contact-form { background:#fffaf6; border:1px solid var(--line); border-radius:1.25rem; padding:clamp(1.2rem,3vw,2.8rem); display:grid; gap:1rem }
+#contact-form { background:#251a2b; border:1px solid var(--line); border-radius:1.25rem; padding:clamp(1.2rem,3vw,2.8rem); display:grid; gap:1rem }
 .form-row { display:grid; grid-template-columns:1fr 1fr; gap:1rem }
 #contact-form label { display:grid; gap:.4rem }
-#contact-form :is(input,textarea,select) { width:100%; min-width:0; border:1px solid #ae9890; color:var(--ink); background:white; padding:.75rem; border-radius:.45rem }
+#contact-form :is(input,textarea,select) { width:100%; min-width:0; border:1px solid #86678a; color:var(--ink); background:#17121b; padding:.75rem; border-radius:.45rem }
 #contact-form textarea { resize:vertical } .honeypot { display:none }
 .form-privacy,.contact-reassurance { font-size:.9rem; color:var(--muted) }
-.form-status:empty { display:none } .error { color:#9e2525 }
-.case .mast { position:relative; background:#453338 } .article { max-width:960px }
+.form-status:empty { display:none } .error { color:#ff9eb2 }
+.case .mast { position:relative; background:#23152a } .article { max-width:960px }
 .article .eyebrow { margin-top:2.5rem; color:var(--wine) }
 .article-image { width:100%; height:auto; border-radius:1rem; margin:2rem 0 }
 .prose,.article-cta { max-width:70ch; margin-inline:auto }
 .prose h2,.article-cta h2,.article>h2 { margin:2.5rem 0 1rem; font-size:clamp(1.8rem,3vw,3rem) }
 .prose blockquote { margin:1rem 0; padding:1rem 1.4rem; border-left:3px solid var(--wine); font:1.35rem/1.5 Georgia,serif }
 .article-cta .button { display:inline-flex; margin-top:1rem } .search-links a { margin-right:1rem }
-footer { background:#34272a; color:#fff9f3; padding-block:2.4rem }
+footer { background:#110d15; color:#fff9f3; padding-block:2.4rem }
 footer .wrap { flex-wrap:wrap; justify-content:space-between; gap:1.5rem }
 footer nav { flex-wrap:wrap; gap:.8rem 1.2rem; font-size:.93rem }
 footer button { background:none; border:0; color:inherit; padding:0 }
