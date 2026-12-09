@@ -42,8 +42,12 @@ const portfolio = banner('Portfolio · Roseval Design','Réalisations','Trois en
     <summary class="text-link" style="display:list-item;cursor:pointer;margin:0 0 1.5rem">Explorer aussi les applications et expérimentations</summary>
     <div class="cards">${otherCards}</div>
     </details></section>`;
+const apDesign = cases.find(project => project.slug === 'ap-design');
+const ecommerceExample = `<a class="card text-link" href="/realisations/ap-design">
+  <div class="card-img"><img src="${esc(apDesign.image)}" alt="Aperçu de la boutique AP Design" loading="lazy"></div>
+  <small>Exemple de réalisation</small><h3>AP Design</h3><p>${esc(apDesign.work)}</p></a>`;
 const servicePage = banner('Expertises · Roseval Design','Services','Du premier site à l’outil métier, choisissez ce que vous voulez accomplir.') +
-  `<div class="wrap service-list">${services.map(([name,heading,detail],i)=>`<section id="service-${i+1}"><div><p class="kicker">${name}</p><h2>${heading}</h2></div><div><p>${detail}</p><a class="text-link" href="/contact?besoin=${encodeURIComponent(name)}">Discuter de ce besoin</a></div></section>`).join('')}</div>`;
+  `<div class="wrap service-list">${services.map(([name,heading,detail],i)=>`<section id="service-${i+1}"><div><p class="kicker">${name}</p><h2>${heading}</h2></div><div><p>${detail}</p><a class="text-link" href="/contact?besoin=${encodeURIComponent(name)}">${name === 'E-commerce' ? 'Demander un devis e-commerce' : 'Discuter de ce besoin'}</a>${name === 'E-commerce' ? ecommerceExample : ''}</div></section>`).join('')}</div>`;
 const contact = banner('Contact · Roseval Design','Parlons de votre projet','Quelques mots sur votre activité, votre besoin et votre échéance suffisent pour commencer.') +
   `<div class="wrap contact-grid"><aside><img src="/founder.webp" alt="Antonny Freval Ros"><h2>Antonny Freval Ros</h2><p>Studio indépendant à Toulouse</p><a href="mailto:roseval.design@gmail.com">roseval.design@gmail.com</a><a href="tel:+33668399899">06 68 39 98 99</a></aside>${contactForm(option('À définir ensemble')+services.map(([name])=>option(name)).join(''))}</div>`;
 export const studioRoutes = new Map([
