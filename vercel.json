@@ -2,7 +2,7 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "framework": null,
-  "cleanUrls": true,
+  "cleanUrls": false,
   "trailingSlash": false,
   "headers": [
     {
@@ -41,12 +41,34 @@
       "source": "/portfolio",
       "destination": "/realisations",
       "permanent": true
+    },
+    {
+      "source": "/kits/atelier.html",
+      "destination": "/kits/atelier",
+      "permanent": true
+    },
+    {
+      "source": "/intro.html",
+      "destination": "/intro",
+      "permanent": true
     }
   ],
   "rewrites": [
     {
       "source": "/google4cacc43b8fdafeda.html",
       "destination": "/google4cacc43b8fdafeda.txt"
+    },
+    {
+      "source": "/google4cacc43b8fdafeda",
+      "destination": "/google4cacc43b8fdafeda.txt"
+    },
+    {
+      "source": "/kits/atelier",
+      "destination": "/kits/atelier.html"
+    },
+    {
+      "source": "/intro",
+      "destination": "/intro.html"
     }
   ]
 }
