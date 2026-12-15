@@ -24,5 +24,20 @@ await buildCasePages(write,data,esc);
 await enhanceSearch(urls.filter(url=>url!=='/'));
 await fs.writeFile('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.map(u=>{const post=data.posts.find(p=>u==='/blog/'+p.slug);return '<url><loc>https://rosevaldesign.com'+u+'</loc>'+(post?'<lastmod>'+(post.dateModified||post.date)+'</lastmod>':'')+'</url>'}).join('')+'</urlset>');
 await fs.writeFile('dist/robots.txt','User-agent: *\nAllow: /\n\nSitemap: https://rosevaldesign.com/sitemap.xml\n');
+// Use the same versioned icons across the studio, journal, Kits and Roseval+.
+const icons = [
+  '<link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg?v=roseval1">',
+  ...[16,32,96].map(n => `<link rel="icon" type="image/png" sizes="${n}x${n}" href="/favicon-${n}x${n}.png?v=roseval1">`),
+  '<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=roseval1">'
+].join('\n  ');
+for (const name of await fs.readdir('dist', {recursive:true})) {
+  if (!name.endsWith('.html')) continue;
+  const file = path.join('dist', name);
+  const html = await fs.readFile(file, 'utf8');
+  const updated = html.replace(/<head>.*?<\/head>/s, head => head
+    .replace(/<link rel="(?:apple-touch-icon|icon)"[^>]*>\s*/g, '')
+    .replace('</head>', `  ${icons}\n</head>`));
+  await fs.writeFile(file, updated);
+}
 await protectPreview();
 console.log('Build réussi : '+urls.length+' pages statiques, sitemap, robots.txt, 404 et atelier Roseval Kits.');
