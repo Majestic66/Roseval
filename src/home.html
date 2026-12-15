@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{{title}}</title>
   <meta name="description" content="{{description}}">
-  <meta name="robots" content="index, follow, max-image-preview:large">
-  <meta name="theme-color" content="#19121e">
+  <meta name="robots" content="{{robots}}">
+  <meta name="theme-color" content="#0b0910">
   <meta name="author" content="Antonny Freval Ros">
   <meta name="google-site-verification" content="google4cacc43b8fdafeda">
   <link rel="canonical" href="{{canonical}}">
@@ -23,18 +23,33 @@
   <meta name="twitter:title" content="{{title}}">
   <meta name="twitter:description" content="{{description}}">
   <meta name="twitter:image" content="https://rosevaldesign.com/og-image.jpg">
+  <link rel="preload" href="/assets/outfit-400.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="/assets/fonts.css">
-  <link rel="stylesheet" href="/assets/roseval-home.css?v=journal">
+  <link rel="stylesheet" href="/assets/roseval-home.css?v=cristal1">
   <script defer src="/measurement.js"></script>
-  <script type="module" src="/home-entry.js"></script>
+  <script type="module" src="/home-entry.js?v=cristal1"></script>
   <script type="application/ld+json">{{graph}}</script>
   {{extraHead}}
 </head>
 <body class="{{layout}}">
 <a class="skip" href="#main">Aller au contenu</a>
-<header class="mast"><div class="wrap"><a class="brand" href="/">roseval<span>.</span></a>
-<nav aria-label="Navigation principale">{{navigation}}</nav></div></header>
+<header class="mast" id="haut">
+  <div class="wrap">
+    {{brand}}
+    <button class="nav-trigger" type="button" aria-controls="primary" aria-label="Ouvrir le menu" aria-expanded="false" hidden><span></span><span></span></button>
+    <nav id="primary" aria-label="Navigation principale">{{navigation}}</nav>
+    <a class="contact-link" href="/contact" {{contactState}}>{{mail}}Contact</a>
+  </div>
+</header>
 <main id="main">{{body}}</main>
-<footer><div class="wrap"><a class="brand" href="/">roseval<span>.</span></a><nav aria-label="Informations"><a href="/blog">Journal</a><a href="/mentions-legales">Mentions légales</a><a href="/politique-confidentialite">Confidentialité</a><a href="/politique-cookies">Cookies</a><button type="button" data-cookie-settings>Préférences statistiques</button></nav>
-<small>Panorama de Toulouse adapté pour ce site · <a href="https://commons.wikimedia.org/wiki/File:Toulouse_-_2017-10-20_-_Sunset_-_4781.jpg">Pierre-Selim Huard</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></small></div></footer>
+<footer>
+  <div class="wrap">
+    <div class="foot-top">{{brand}}<a href="mailto:roseval.design@gmail.com">roseval.design@gmail.com</a></div>
+    <nav aria-label="Informations">
+      <a href="/blog">Journal</a><a href="/mentions-legales">Mentions légales</a><a href="/politique-confidentialite">Confidentialité</a><a href="/politique-cookies">Cookies</a>
+      <button type="button" data-cookie-settings>Préférences statistiques</button>
+    </nav>
+    <div class="credits"><small>© 2026 Roseval Design</small>{{credits}}</div>
+  </div>
+</footer>
 </body></html>

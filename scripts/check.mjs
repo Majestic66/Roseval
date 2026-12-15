@@ -11,3 +11,5 @@ await import('./check-kits.mjs');
 
 await import("./check-search.mjs");
 await import('./check-indexing.mjs');
+
+await import('./check-studio.mjs');

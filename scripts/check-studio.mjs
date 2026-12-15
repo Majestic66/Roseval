@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {mesh, renderer} from '../dist/assets/rose.js';
+
+const page = path => readFile('dist/'+path+'index.html','utf8');
+const [home, contact, portfolio, services, blog] = await Promise.all(
+  ['', 'contact/', 'realisations/', 'services/', 'blog/'].map(page)
+);
+
+for (const html of [home, contact, portfolio, services, blog]) {
+  assert.match(html,/aria-controls="primary"/);
+  assert.match(html,/<nav id="primary"/);
+  assert.equal((html.match(/aria-current="page"/g) || []).length,1);
+  assert.doesNotMatch(html,/\{\{\w+\}\}/);
+}
+assert(home.includes('href="#realisations"') && home.includes('id="realisations"'));
+assert(home.includes('id="studio"') && home.includes('href="/#studio"'));
+assert(home.indexOf('href="/realisations/ap-design"') < home.indexOf('href="/realisations/fl-renovation"'));
+assert(portfolio.includes('id="autres-projets"'));
+assert.equal((portfolio.match(/target="_blank"/g) || []).length,8);
+const needs = html => Array.from(html.matchAll(/<option(?: [^>]*)?>([^<]+)<\/option>/g), m=>m[1]).sort();
+assert.deepEqual(needs(contact),needs(home));
+assert.equal(needs(home).length,5);
+for (const match of services.matchAll(/href="\/contact\?besoin=([^"]+)"/g)) {
+  assert(needs(contact).includes(decodeURIComponent(match[1])));
+}
+assert.equal((home.match(/data-tone=/g)||[]).length,3);
+assert.match(home,/class="motion"[^>]+aria-label=/);
+assert.match(home,/src="\/assets\/rose-cristal.webp"/);
+assert.equal(renderer({getContext:()=>null}),null);
+for (const [cols, rows] of [[52,26],[68,34]]) {
+  const [positions, indices] = mesh(cols,rows);
+  assert.equal(indices.length,22*cols*rows*6);
+  assert(positions.every(Number.isFinite));
+  assert(indices.every(i => i < positions.length/9));
+  for (let i=0; i<positions.length; i+=9) {
+    const length = Math.hypot(positions[i+3],positions[i+4],positions[i+5]);
+    assert(Math.abs(length-1) < .001);
+    const radius = Math.hypot(1.035*positions[i],1.035*positions[i+1], Math.abs(positions[i+2])+.035);
+    assert(radius*.9 < 1, 'Une rotation peut couper un pétale');
+  }
+}
+console.log('PASS : Roseval, navigation, projets, choix du devis, géométrie 3D sur petit et grand écran et repli sans WebGL.');

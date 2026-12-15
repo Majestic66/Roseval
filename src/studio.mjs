@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {caseStudies} from './case-studies.mjs';
-import {contactForm, data, esc, org} from './templates.mjs';
+import {brand, contactForm, data, esc, flower, org} from './templates.mjs';
 
 const shell = readFileSync(new URL('./home.html', import.meta.url), 'utf8');
 const origin = 'https://rosevaldesign.com';
@@ -11,45 +11,112 @@ const services = [
   ['Logiciel métier', 'Simplifier le quotidien', 'Planning, réservations, suivi des demandes… On part de vos usages et on étudie la faisabilité d’un outil sur mesure.']
 ];
 const option = value => `<option value="${esc(value)}">${esc(value)}</option>`;
-const nav = [['/realisations','Réalisations'], ['/services','Services'], ['/contact','Contact']];
+const nav = [['/','Accueil'], ['/realisations','Réalisations'], ['/services','Services'], ['/#studio','Le studio'], ['/blog','Journal']];
 const cases = caseStudies.map(c => ({...c, ...data.projects.find(p => p.title === c.project)}));
-const categories = ['Site vitrine','Portail immobilier','E-commerce'];
+const categories = {'ap-design':'E-commerce','fl-renovation':'Site vitrine','dpc-immobilier':'Portail immobilier'};
+const byName = name => cases.find(p => p.slug === name);
+const apDesign = byName('ap-design');
+const spotlight = [apDesign, byName('fl-renovation'), byName('dpc-immobilier')];
+const icon = (content, name = '') => `<svg class="icon ${name}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" aria-hidden="true">${content}</svg>`;
+const mail = icon('<rect x="2.8" y="5" width="18.4" height="14" rx="3"/><path d="m3.7 6.6 7 5.3q1.3 1 2.6 0l7-5.3"/>');
+const grid = icon('<rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/>');
+const mouse = icon('<rect x="4.8" y="1" width="14.4" height="22" rx="7.2"/><path d="M12 6v4"/>','mouse');
+const pause = icon('<path d="M8.5 5.3v13.4m7-13.4v13.4" stroke-width="3"/>','pause-icon');
+const play = icon('<path d="M7 5v14l12-7Z" fill="currentColor"/>','play-icon');
+const tools = [
+  icon('<rect x="2" y="3" width="20" height="18" rx="3"/><path d="M2 9h20M6 6h.1M9 6h.1M6.5 13h6m-6 4h11"/>'),
+  icon('<path d="M5 8h14l1.5 13H3.5L5 8Zm3 1V6a4 4 0 0 1 8 0v3"/>'),
+  icon('<circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5M7 12l3-3 2 2 2-2"/>'),
+  icon('<path d="m7 6-5 6 5 6M17 6l5 6-5 6M14 3l-4 18"/>')
+];
+const credits = `<small>Panorama de Toulouse adapté pour ce site · <a href="https://commons.wikimedia.org/wiki/File:Toulouse_-_2017-10-20_-_Sunset_-_4781.jpg">Pierre-Selim Huard</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></small>`;
+
 function projectCards() {
-  return `<div class="cards">${cases.map((p,i) => `<a class="card" href="/realisations/${p.slug}">
-    <div class="card-img"><img style="view-transition-name:project-${p.slug}" src="${p.image}" alt="Aperçu du site ${esc(p.project)}" loading="lazy"></div>
-    <small>${categories[i]}</small><h3>${esc(p.project)}</h3><p>${esc(p.work)}</p></a>`).join('')}</div>`;
+  return `<div class="cards featured">${spotlight.map(p => `<a class="card ${p.slug}" data-in href="/realisations/${p.slug}">
+    <div class="card-img"><div class="screen"><div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><span>${new URL(p.link).hostname.replace(/^www\./,'')}</span></div>
+    <img style="view-transition-name:project-${p.slug}" src="${p.image}" alt="Aperçu du site ${esc(p.project)}" loading="lazy" decoding="async" width="1892" height="862"></div></div>
+    <div class="caption"><small>${categories[p.slug]}</small><h3>${esc(p.project)}</h3><p>${esc(p.work)}</p><span class="text-link">Découvrir le projet</span></div></a>`).join('')}</div>`;
 }
-const home = `<section class="scene"><div class="landscape"></div><div class="wrap scene-content">
-  <h1 id="opening-title">Roseval Design</h1>
-  <div class="scene-note"><p class="kicker">Studio web · Toulouse</p><h2>Sites web sur mesure.</h2><p>Sites vitrines, boutiques en ligne et référencement.<br>Des logiciels métier sur demande.</p></div>
-  <div class="orbits" aria-label="Explorer les projets">${[cases[2], ...cases.slice(0, 2)].map((project, index) => {
-    const link = `<a class="orbit o${index}" href="/realisations/${project.slug}" aria-label="Découvrir ${esc(project.project)}"><img src="${project.image}" alt=""><span>${esc(project.project)}</span></a>`;
-    return index === 0 ? link : `<div class="orbit-track"><div class="orbit-position">${link}</div></div>`;
-  }).join('')}</div>
-  </div></section>
-  <div class="wrap"><form class="finder" action="/contact"><div><label for="besoin">Quel est votre projet ?</label><select name="besoin" id="besoin">${services.map(([name])=>option(name)).join('')}<option>À définir ensemble</option></select></div><button class="button">Parlons-en</button></form></div>
-  <section class="wrap work" id="realisations"><div class="section-head"><h2>Projets réalisés</h2><a href="/realisations">Voir les réalisations</a></div>${projectCards()}</section>
-  <section class="wrap home-services" id="expertises"><h2>Les services du studio</h2><div>${services.map(([name],i)=>`<a href="/services#service-${i+1}">${name}</a>`).join('')}</div></section>`;
+const colorways = ['Rose et violet', 'Bleu et turquoise', 'Or et corail'];
+const sculpture = `<div class="art">
+  <div class="orbit" aria-hidden="true"><div class="path"><span></span><span></span></div></div>
+  <div class="bloom">
+    <img src="/assets/rose-cristal.webp" width="1100" height="1100" fetchpriority="high" alt="Rose sculptée en verre aux reflets irisés">
+    <canvas aria-hidden="true"></canvas>
+  </div>
+  <div class="dust" aria-hidden="true">${'<i></i>'.repeat(8)}</div>
+</div>`;
+const controls = `<div class="art-controls" hidden>
+  <div role="group" aria-label="Couleur de la rose" class="tones">${colorways.map((name,i)=>`<button type="button" data-tone="${i}" aria-label="${name}" title="${name}" aria-pressed="${i === 0}"><span></span></button>`).join('')}</div>
+  <button type="button" class="motion" aria-label="Mettre l’animation en pause" title="Mettre l’animation en pause">${pause}${play}</button>
+</div>`;
+const home = `<section class="scene" aria-labelledby="opening-title">
+  <div class="wrap stage">
+    <div class="pitch">
+      <p class="kicker">Studio web indépendant <span>·</span> Toulouse</p>
+      <h1 id="opening-title"><span>Roseval</span> <em>Design<span>.</span></em></h1>
+      <p class="intro">Je crée des sites web sur mesure, des boutiques en ligne et des logiciels métier.</p>
+      <div class="actions"><a class="button" href="#realisations">${grid}Voir mes réalisations</a><a href="/services" class="text-link">Mes services</a></div>
+    </div>
+    ${sculpture}
+    <div class="deck"><a class="scroll-link" href="#realisations">${mouse}Défiler</a>${controls}</div>
+  </div>
+</section>
+<section class="wrap work" id="realisations">
+  <div class="section-head" data-in><h2>Projets <em>choisis.</em></h2><a class="text-link" href="/realisations">Toutes les réalisations</a></div>
+  ${projectCards()}
+</section>
+<section id="expertises" class="services-home">
+  <div class="wrap split">
+    <div data-in><h2>Mes <em>services.</em></h2><a class="text-link" href="/services">Tous les services</a></div>
+    <div class="service-rows">${services.map(([name,heading,detail],i)=>`<details name="services" data-in ${i===0?'open':''}>
+      <summary>${tools[i]}${name}<span aria-hidden="true"></span></summary>
+      <div><p>${detail}</p><a class="text-link" href="/services#service-${i+1}">${heading}</a></div>
+    </details>`).join('')}</div>
+  </div>
+</section>
+<section id="studio" class="place">
+  <img loading="lazy" decoding="async" src="/assets/toulouse-garonne.webp" alt="La Garonne à Toulouse au soleil couchant">
+  <div class="wrap">
+    <p class="kicker">Le studio</p>
+    <h2 data-in>Indépendant,<br>à <em>Toulouse.</em></h2>
+    <div class="author" data-in><img loading="lazy" src="/founder.webp" width="76" height="76" alt="Antonny Freval Ros">
+      <p>Je suis Antonny Freval Ros. Je travaille en direct avec vous, du premier croquis à la mise en ligne de votre site.</p>
+    </div>
+    <a class="text-link" href="/contact">Me contacter</a>
+  </div>
+</section>
+<section class="wrap closer" data-in>
+  ${flower}<h2>Un projet <em>en tête&nbsp;?</em></h2>
+  <form class="finder" action="/contact"><div><label for="besoin">Quel est votre projet ?</label><select name="besoin" id="besoin">${services.map(([name])=>option(name)).join('')}<option>À définir ensemble</option></select></div><button class="button">Parlons-en</button></form>
+</section>`;
 function banner(kicker,title,intro) {
-  return `<div class="banner"><div class="wrap"><p class="kicker">${kicker}</p><h1>${title}</h1><p>${intro}</p></div></div>`;
+  return `<div class="banner"><div class="wrap"><p class="kicker">${kicker}</p><h1>${title}<em>.</em></h1><p>${intro}</p></div></div>`;
 }
 const otherProjects = data.projects.filter(project => !cases.some(client => client.project === project.title));
 const otherCards = otherProjects.map(project => `<a class="card" href="${esc(project.link)}" target="_blank" rel="noopener noreferrer">
     <div class="card-img"><img src="${esc(project.image)}" alt="Aperçu de ${esc(project.title)}" loading="lazy"></div>
     <small>${esc(project.category)}</small><h3>${esc(project.title)}</h3></a>`).join('');
 const portfolio = banner('Portfolio · Roseval Design','Réalisations','Trois entreprises, trois manières de présenter un métier en ligne.') +
-  `<section class="wrap panel"><h2>Les projets clients</h2>${projectCards()}<details id="autres-projets" style="margin-top:3rem;padding-block:2rem;border-top:1px solid var(--line)">
-    <summary class="text-link" style="display:list-item;cursor:pointer;margin:0 0 1.5rem">Explorer aussi les applications et expérimentations</summary>
-    <div class="cards">${otherCards}</div>
+  `<section class="wrap panel"><h2 class="sr-only">Les projets clients</h2>${projectCards()}
+    <details id="autres-projets">
+      <summary>Explorer aussi les applications et expérimentations<span aria-hidden="true"></span></summary>
+      <div class="cards">${otherCards}</div>
     </details></section>`;
-const apDesign = cases.find(project => project.slug === 'ap-design');
-const ecommerceExample = `<a class="card text-link" href="/realisations/ap-design">
-  <div class="card-img"><img src="${esc(apDesign.image)}" alt="Aperçu de la boutique AP Design" loading="lazy"></div>
-  <small>Exemple de réalisation</small><h3>AP Design</h3><p>${esc(apDesign.work)}</p></a>`;
-const servicePage = banner('Expertises · Roseval Design','Services','Du premier site à l’outil métier, choisissez ce que vous voulez accomplir.') +
-  `<div class="wrap service-list">${services.map(([name,heading,detail],i)=>`<section id="service-${i+1}"><div><p class="kicker">${name}</p><h2>${heading}</h2></div><div><p>${detail}</p><a class="text-link" href="/contact?besoin=${encodeURIComponent(name)}">${name === 'E-commerce' ? 'Demander un devis e-commerce' : 'Discuter de ce besoin'}</a>${name === 'E-commerce' ? ecommerceExample : ''}</div></section>`).join('')}</div>`;
-const contact = banner('Contact · Roseval Design','Parlons de votre projet','Quelques mots sur votre activité, votre besoin et votre échéance suffisent pour commencer.') +
-  `<div class="wrap contact-grid"><aside><img src="/founder.webp" alt="Antonny Freval Ros"><h2>Antonny Freval Ros</h2><p>Studio indépendant à Toulouse</p><a href="mailto:roseval.design@gmail.com">roseval.design@gmail.com</a><a href="tel:+33668399899">06 68 39 98 99</a></aside>${contactForm(option('À définir ensemble')+services.map(([name])=>option(name)).join(''))}</div>`;
+const ecommerceExample = `<a class="sample" href="/realisations/ap-design">
+  <img src="${esc(apDesign.image)}" alt="Aperçu de la boutique AP Design" loading="lazy">
+  <span>Découvrir le projet AP Design</span></a>`;
+const servicePage = banner('Expertises · Roseval Design','Services','Un site pour présenter votre travail, une boutique pour vendre ou un outil adapté à votre équipe.') +
+  `<div class="wrap service-list">${services.map(([name,heading,detail],i)=>`<section id="service-${i+1}" data-in>
+    <div><p class="kicker">${tools[i]}${name}</p><h2>${heading}</h2></div>
+    <div><p>${detail}</p><a class="text-link" href="/contact?besoin=${encodeURIComponent(name)}">${name === 'E-commerce' ? 'Demander un devis e-commerce' : 'Discuter de ce besoin'}</a>${i===1?ecommerceExample:''}</div>
+  </section>`).join('')}</div>`;
+const contact = `<div class="wrap contact-grid">
+  <div class="contact-copy"><p class="kicker">Contact · Toulouse</p>
+  <h1>Parlons de <em>votre projet.</em></h1><p>Quelques mots sur votre activité, votre besoin et votre échéance suffisent pour commencer.</p>
+  <aside><img src="/founder.webp" width="70" height="70" alt=""><div><h2>Antonny Freval Ros</h2><a href="mailto:roseval.design@gmail.com">roseval.design@gmail.com</a><a href="tel:+33668399899">06 68 39 98 99</a></div></aside></div>
+  ${contactForm(option('À définir ensemble')+services.map(([name])=>option(name)).join(''))}
+</div>`;
 export const studioRoutes = new Map([
   ['/', {title:'Sites web, e-commerce et SEO à Toulouse | Roseval Design',description:'Studio web indépendant à Toulouse. Sites vitrines, boutiques en ligne, SEO et GEO, et développement de logiciels métier sur demande.',body:home}],
   ['/services',{title:'Services web, SEO et logiciels métier | Roseval Design',description:'Choisissez votre accompagnement pour créer un site vitrine, une boutique en ligne, travailler votre visibilité ou étudier un logiciel métier.',body:servicePage}],
@@ -57,20 +124,23 @@ export const studioRoutes = new Map([
   ['/realisations',{title:'Réalisations web du studio | Roseval Design',description:'Découvrez le site vitrine de FL Rénovation, le portail de DPC Immobilier et la boutique en ligne AP Design.',body:portfolio,schema:[{'@type':'ItemList',itemListElement:cases.map((p,i)=>({'@type':'ListItem',position:i+1,name:p.project,url:origin+'/realisations/'+p.slug}))}]}]
 ]);
 export function isEditorialPage(url) {
-  return url === '/blog' || url.startsWith('/blog/') || Object.hasOwn(data.legal, url.slice(1));
+  return url === '/blog' || url.startsWith('/blog/') || Object.hasOwn(data.legal, url.slice(1)) || url.startsWith('/outils') || url.endsWith('-toulouse');
 }
 
-export function studioPage({url,title,description,body,schema=[]}) {
+export function studioPage({url,title,description,body,schema=[],noindex=false}) {
   const canonical = origin+url;
   const editorial = isEditorialPage(url);
   const graph = [org,{'@type':'WebSite','@id':origin+'/#website',url:origin+'/',name:'Roseval Design'},...schema];
   if(url==='/') graph.push({'@type':'WebPage',url:canonical,name:title,description});
+  const content = body.replaceAll(' ↗</a>', '</a>').replaceAll('>← ', '>');
   const fields = {
-    title:esc(title), description:esc(description),canonical,body:editorial ? body.replaceAll('href="/web#contact"', 'href="/contact"').replaceAll('href="/web#about"', 'href="/contact"') : body,
+    brand, mail, contactState:url==='/contact' ? 'aria-current="page"' : '',
+    credits:body.includes('/assets/toulouse-garonne.webp') ? credits : '', robots:noindex?'noindex, follow':'index, follow, max-image-preview:large',
+    title:esc(title), description:esc(description),canonical,body:editorial ? content.replaceAll('href="/web#contact"', 'href="/contact"').replaceAll('href="/web#about"', 'href="/#studio"').replaceAll('href="/web#portfolio"', 'href="/realisations"').replaceAll('href="/web"', 'href="/"') : content,
     layout:url==='/'?'front':editorial?'case editorial':url.startsWith('/realisations/')?'case':'inner',
-    extraHead:['/contact','/blog'].includes(url)?'<script type="module" src="/assets/main.js"></script>':'',
+    extraHead:url==='/' ? '<link rel="preload" href="/assets/rose-cristal.webp" as="image"><link rel="modulepreload" href="/assets/rose.js?v=cristal1">' : ['/contact','/blog'].includes(url)?'<script type="module" src="/assets/main.js"></script>':'',
     graph:JSON.stringify({'@context':'https://schema.org','@graph':graph}).replaceAll('<','\\u003c'),
-    navigation:nav.map(([href,label])=>`<a href="${href}"${url===href?' aria-current="page"':''}>${label}</a>`).join('')
+    navigation:nav.map(([href,label])=>`<a href="${href}"${(url===href || (href!=='/' && url.startsWith(href+'/')))?' aria-current="page"':''}>${label}</a>`).join('')
   };
   return shell.replace(/{{(\w+)}}/g,(_,key)=>fields[key]);
 }
