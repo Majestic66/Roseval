@@ -95,12 +95,120 @@ function animateRose(scene,reduced) {
   let targetTone = 0, tone = 0, targetSpin = 0, spin = 0;
   let tiltX = 0, tiltY = 0, x = 0, y = 0, drag = null, gpu = null;
   let slowFrames = 0;
+  // Drive the opening and the interactive rose on one clock and one canvas.
+  const logo = scene.querySelector('.opening-logo');
+  const art = scene.querySelector('.art');
+  const listeners = new AbortController();
+  let active = !!root.dataset.opening, ready = false, started;
+  // Only for browsers without WebGL2. These 48 frames are rendered from
+  // the same mesh and camera, in six-frame strips at increasing resolutions.
+  let film, strips = [], lastCell = -1;
+  function loadFilm() {
+    if (navigator.connection?.saveData) return;
+    strips = Array.from({length:8},(_,i) => {
+      const strip = new Image();
+      strip.decoding = 'async';
+      strip.src = '/assets/opening/bloom'+i+'.webp';
+      return strip;
+    });
+  }
+  function showFilm(phase,ms) {
+    const cell = Math.round(phase*47);
+    const sheet = strips[Math.floor(cell/6)];
+    if (cell!==lastCell && sheet?.naturalWidth && sheet.complete) {
+      if (!film) {
+        const layer = document.createElement('canvas');
+        film = layer.getContext('2d');
+        if (!film) return;
+        layer.className = 'rose-film';
+        layer.setAttribute('aria-hidden','true');
+        bloom.append(layer);
+      }
+      const n = sheet.naturalHeight;
+      if (film.canvas.width!==n) film.canvas.width = film.canvas.height = n;
+      film.clearRect(0,0,n,n);
+      film.drawImage(sheet,(cell%6)*n,0,n,n,0,0,n,n);
+      lastCell = cell;
+    }
+    const blend = film ? Math.max(0,Math.min(1,(ms-2360)/260)) : 1;
+    if (film) film.canvas.style.opacity = 1-blend;
+    bloom.style.setProperty('--still',blend);
+  }
+  function finish() {
+    if (!active) return;
+    active = false;
+    listeners.abort();
+    film?.canvas.remove();
+    film = null;
+    strips = [];
+    bloom.style.removeProperty('--still');
+    bloom.classList.add('arrived');
+    scene.querySelector('.orbit').classList.add('arrived-orbit');
+    delete root.dataset.opening;
+    for (const key of ['flight','reveal','veil','letters','glass']) scene.style.removeProperty('--'+key);
+    last = 0;
+    request();
+  }
+  if (active) {
+    const options = {signal:listeners.signal,passive:true};
+    scene.querySelector('.opening-skip').addEventListener('click',finish,options);
+    for (const event of ['scroll','wheel','pagehide','hashchange']) window.addEventListener(event,finish,options);
+    document.addEventListener('visibilitychange',finish,options);
+    document.addEventListener('keydown',e => {
+      if (['Escape','Tab',' ','PageDown','ArrowDown'].includes(e.key)) finish();
+    },options);
+    reduced.addEventListener('change',finish,options);
+    if (scrollY || document.hidden || still) finish();
+  }
+  function openingFrame(now) {
+    if (!root.dataset.opening) { finish(); return false; }
+    if (!ready) return true;
+    if (started === undefined) {
+      started = now;
+      root.dataset.opening = 'bloom';
+    }
+    const ms = now - started;
+    if (ms >= 2920) { finish(); return false; }
+    const ramp = (a,b) => Math.min(1,Math.max(0,(ms-a)/(b-a)));
+    const smooth = (a,b) => {const t = ramp(a,b); return t*t*(3-2*t);};
+    const phase = ramp(240,2390);
+    if (!gpu) showFilm(phase,ms);
+    const turn = smooth(240,2390);
+    const rise = smooth(560,1850);
+    const settle = smooth(1500,2920);
+    const box = art.getBoundingClientRect();
+    const source = logo.getBoundingClientRect();
+    // In the favicon, the ellipse group is centred at (50,36) in a 100-unit square.
+    // 1.39 is its scale and .9 the projection in rose.js.
+    const start = source.width * 1.39 * 40 / (.9*100);
+    const peak = Math.min(innerWidth*.98,innerHeight*.81,box.width*1.14);
+    const size = start + (peak-start)*rise + (box.width-peak)*settle;
+    const dx = (source.left + source.width/2 - box.left - box.width/2)*(1-settle);
+    const dy = (source.top + source.height*(.36+.14*rise) - box.top - box.height/2)*(1-settle)
+      - Math.sin(settle*Math.PI)*Math.min(box.width*.045,30);
+    const flight = 'translate3d('+dx+'px,'+dy+'px,0) scale('+size/box.width+')';
+    scene.style.setProperty('--flight',flight);
+    scene.style.setProperty('--letters',1-smooth(450,840));
+    scene.style.setProperty('--glass',gpu || film ? 1 : smooth(640,1280));
+    scene.style.setProperty('--veil',1-smooth(1640,2600));
+    scene.style.setProperty('--reveal',smooth(1990,2880));
+    if (ms>=2030 && root.dataset.opening !== 'landing') root.dataset.opening = 'landing';
+    if (gpu) {
+      gpu.draw(-.31*turn-.49*Math.sin(turn*Math.PI), .26*turn-.28*Math.sin(turn*2*Math.PI),
+        -.42*turn+Math.PI/2*(1-turn),0,0,phase);
+      bloom.classList.add('rendering');
+    }
+    request();
+    return true;
+  }
+
   function request() {
     if (!frame && visible && !document.hidden) frame = requestAnimationFrame(paint);
   }
   function paint(now) {
     frame = 0;
     if (document.hidden || !visible) return;
+    if (active && openingFrame(now)) return;
     if (last && now-last < (drag ? 14 : 31) && !still) return request();
     const dt = last ? Math.min((now-last)/1000,.1) : .016;
     last = now;
@@ -122,6 +230,7 @@ function animateRose(scene,reduced) {
     else last = 0;
   }
   function motion(value) {
+    if (value) finish();
     still = value;
     scene.classList.toggle('still', still);
     switcher.title = still ? 'Activer l’animation' : 'Mettre l’animation en pause';
@@ -134,6 +243,7 @@ function animateRose(scene,reduced) {
   switcher.addEventListener('click', () => motion(!still));
   reduced.addEventListener('change', () => motion(reduced.matches));
   buttons.forEach((button,i) => button.addEventListener('click', () => {
+    finish();
     targetTone = i;
     root.dataset.tone = String(i);
     buttons.forEach(b => b.setAttribute('aria-pressed',String(b===button)));
@@ -155,6 +265,7 @@ function animateRose(scene,reduced) {
   });
   bloom.addEventListener('lostpointercapture',() => {drag = null;});
   scene.addEventListener('pointermove',e => {
+    if (active) return;
     if (drag && drag.id === e.pointerId) {
       targetSpin = drag.angle - (e.clientX-drag.x)*.012;
       request();
@@ -174,13 +285,16 @@ function animateRose(scene,reduced) {
   window.addEventListener('resize', () => { gpu?.resize(); request(); }, {passive:true});
   async function load() {
     try {
-      const {renderer} = await import('/assets/rose.js?v=cristal1');
+      const {renderer} = await import('/assets/rose.js?v=eclosion1');
       gpu = renderer(canvas);
-      request();
     } catch { gpu=null; }
+    if (!gpu && active && root.dataset.opening) loadFilm();
+    ready = true;
+    request();
   }
   canvas.addEventListener('webglcontextlost', e => {
     e.preventDefault();
+    finish();
     gpu=null;
     bloom.classList.remove('rendering');
   });

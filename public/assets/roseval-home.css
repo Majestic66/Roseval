@@ -612,3 +612,44 @@ footer nav a {text-decoration:none}
   *,*::before,*::after {animation:none!important;transition:none!important}
   ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*) {animation:none!important}
 }
+
+/* The actual hero canvas travels above the opening signature. */
+.opening {display:none}
+.bloom.arrived {animation:none}
+[data-opening] .opening {
+  display:block;position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse at center,#241329 0%,#120d19 42%,var(--bg) 72%);
+  opacity:var(--veil,1);
+}
+.opening-logo {
+  position:absolute;top:50%;left:50%;width:min(54vw,34svh,17rem);
+  transform:translate(-50%,-50%);overflow:visible;
+  filter:drop-shadow(0 0 1.65rem #ff72b629);
+}
+.opening-logo>g>g:last-child {
+  opacity:var(--letters,1);
+  translate:0 calc((1 - var(--letters,1))*5px);
+}
+.opening-skip {
+  pointer-events:auto;position:absolute;bottom:max(1.5rem,env(safe-area-inset-bottom));right:5%;
+  min-height:48px;display:flex;align-items:center;gap:.45rem;padding:.5rem .85rem;
+  color:#e4d7e6;font-size:.94rem;
+}
+.opening-skip .icon {width:1.04rem;height:1.04rem;color:var(--pink)}
+[data-opening] .bloom {
+  animation:none;transform:var(--flight);will-change:transform;
+  opacity:var(--glass,0);pointer-events:none;
+}
+[data-opening] .bloom :is(canvas,img) {transition:none;animation:none}
+[data-opening] .opening-logo>g>g:first-child {opacity:calc(1 - var(--glass,0))}
+[data-opening] .art::before,[data-opening] :is(.orbit,.dust) {opacity:var(--reveal,0)}
+[data-opening] .orbit,.arrived-orbit {animation:none}
+[data-opening]:not([data-opening="landing"]) :is(.front .mast,.pitch>*,.deck) {
+  visibility:hidden;animation:none
+}
+[data-opening]:not([data-opening="landing"]) .pitch h1>* {animation:none}
+[data-opening="landing"] .mast {animation:emerge .55s both}
+[data-opening="landing"] .opening-skip {display:none}
+[data-opening] .bloom canvas.rose-film {opacity:1}
+[data-opening] .bloom:not(.rendering) img {opacity:var(--still,1)}
+[data-opening]:not([data-opening="landing"]) .stage {pointer-events:none}

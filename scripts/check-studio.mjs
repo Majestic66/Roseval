@@ -41,3 +41,41 @@ for (const [cols, rows] of [[52,26],[68,34]]) {
   }
 }
 console.log('PASS : Roseval, navigation, projets, choix du devis, géométrie 3D sur petit et grand écran et repli sans WebGL.');
+
+// Opening is exclusive to the front page. No intro on anchor visits, internal
+// navigation, history restores or with reduced motion. Verify both fail-safes.
+const {runInNewContext} = await import('node:vm');
+const boot = home.match(/<script>([\s\S]*?root\.dataset\.opening[\s\S]*?)<\/script>/)[1];
+assert.match(home,/class="opening-skip"/);
+assert.match(home,/class="opening-logo"[^>]+><g>\s*<g [^>]+><ellipse/);
+for (const html of [contact,portfolio,services,blog]) assert(!html.includes('opening-logo'));
+function visit({type='navigate',referrer='',hash='',reduce=false}={}) {
+  const timers = [];
+  const dataset = {};
+  runInNewContext(boot, {
+    document:{referrer,documentElement:{dataset}},
+    location:{hash,origin:'https://rosevaldesign.com'},
+    performance:{getEntriesByType:()=>[{type}]},
+    matchMedia:()=>({matches:reduce}), setTimeout:fn=>timers.push(fn)
+  });
+  return {dataset,timers};
+}
+for (const options of [{type:'back_forward'},{referrer:'https://rosevaldesign.com/services'},{hash:'#studio'},{reduce:true}]) {
+  assert.equal(visit(options).dataset.opening,undefined);
+}
+const first = visit();
+assert.equal(first.dataset.opening,'waiting');
+first.timers[0]();
+assert.equal(first.dataset.opening,undefined);
+const replay = visit({type:'reload'});
+assert.equal(replay.dataset.opening,'waiting');
+replay.dataset.opening='bloom';
+replay.timers[0]();
+assert.equal(replay.dataset.opening,'bloom');
+replay.timers[1]();
+assert.equal(replay.dataset.opening,undefined);
+for (let i=0;i<8;i++) {
+  const sheet = await readFile('dist/assets/opening/bloom'+i+'.webp');
+  assert.equal(sheet.toString('ascii',8,12),'WEBP');
+}
+console.log('PASS : ouverture, accès direct, retour, réduction des animations et 48 images de secours.');

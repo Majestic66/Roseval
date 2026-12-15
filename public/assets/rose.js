@@ -67,8 +67,48 @@ out vec3 P;
 out vec3 N;
 out vec3 uv;
 mat2 rot(float a) { return mat2(cos(a),sin(a),-sin(a),cos(a)); }
+uniform highp float unfolding;
+// The eight last sheets sit within 13 degrees of the eight arms of the logo.
+// Start with the exact ellipse dimensions in the favicon's coordinate system.
+// Across a sheet, y initially traces a polished half tube. Its inner edge
+// contracts to the stem while its outer edge rolls out into the petal lip.
+void unfold(inout vec3 p, inout vec3 n){
+  float k=param.z, t=param.y, x=param.x*2.-1.;
+  float j=floor(k*22.+.5)-1.;
+  float u=unfolding;
+  if(j<14.){
+    float bud=smoothstep(.22+.23*k,.69+.26*k,u);
+    p.xy=rot((1.-bud)*1.12)*p.xy*bud;
+    p.z=p.z*bud-.09*(1.-bud)+.12*sin(3.14159*bud)*t;
+    return;
+  }
+  float turn=j*2.39996323;
+  float slot=floor(turn/.78539816+.5)*.78539816;
+  float roll=smoothstep(.08,.84,u);
+  float grow=smoothstep(.22+.09*(k-.65),.74+.26*k,u);
+  float arch=sin(3.14159*grow);
+  float phase=3.14159265*x;
+  vec2 path=vec2(cos(phase),sin(phase));
+  vec2 outward=normalize(path*vec2(6.4,11.1));
+  float across=(t-.5)*3.14159265;
+  vec2 oval=vec2(7.6,0.)+vec2(11.1,6.4)*path;
+  float width=.775+1.6*roll;
+  vec2 ring=(oval+width*sin(across)*outward)/20.;
+  vec3 from=vec3(rot(slot)*ring,(width*cos(across)-.775)/20.);
+  from.z+=roll*(.09*sin(2.*phase+turn)+.05*cos(turn))+.24*arch*(t-.45);
+  from.xy=rot(-.34*arch*(1.-t)+.19*arch*x)*from.xy;
+  vec3 roundN=vec3(rot(slot)*outward*sin(across),cos(across));
+  vec3 end=p;
+  end.xy*=1.-.33*arch;
+  end.z+=.28*arch*t;
+  p=mix(from,end,grow);
+  // Keep the two-sided glass lit on the same side as the rounded wire.
+  if(dot(roundN,n)<0.)n=-n;
+  n=normalize(mix(roundN,n,grow));
+}
 void main(){
   P=position; N=normal; uv=param;
+  if(unfolding<1.) unfold(P,N);
   float bloom=pose.w*.07*param.z;
   P.xy *= 1.+bloom;
   P.z -= bloom*param.y;
@@ -83,6 +123,7 @@ in vec3 P;
 in vec3 N;
 in vec3 uv;
 uniform float palette;
+uniform highp float unfolding;
 out vec4 color;
 float line(float d,float w){float v=d/w;return 1./(1.+v*v);}
 void main(){
@@ -134,6 +175,15 @@ void main(){
   vec3 ocean = vec3(col.b*.70,col.g*.56+col.r*.54,col.r*.25+col.b*.84);
   vec3 sun = vec3(col.r*.72+col.b*.54,col.g*.62+col.r*.34,col.b*.43+col.g*.18);
   col = mix(mix(col,ocean,clamp(palette,0.,1.)),sun,max(0.,palette-1.));
+  if(unfolding<1.){
+    float wire=1.-smoothstep(.20,.74,unfolding);
+    float sweep=line(P.x-.33*P.y+1.45-5.8*unfolding,.115);
+    vec3 pearl=vec3(1.,.694,.839);
+    vec3 metal=pearl*(.3+.42*max(n.z,0.)+.32*n.y)+col*.42;
+    metal+=vec3(.69,.46,1.)*line(r.y+.35,.24)+ice*(.82*line(r.x-.2,.09)+sweep);
+    col=mix(col,mix(pearl,metal,smoothstep(.0,.21,unfolding)),wire);
+    col+=vec3(.94,.49,.79)*sweep*.23*wire;
+  }
   color=vec4(col,1.);
 }`;
 
@@ -169,6 +219,7 @@ export function renderer(canvas) {
   gl.enable(gl.DEPTH_TEST);
   const angles = gl.getUniformLocation(program, 'pose');
   const tone = gl.getUniformLocation(program, 'palette');
+  const progress = gl.getUniformLocation(program, 'unfolding');
   let quality = 1;
   function resize() {
     const w = Math.round(Math.min(mobile ? 790 : 1152, canvas.clientWidth * Math.min(devicePixelRatio,1.9))*quality);
@@ -185,7 +236,8 @@ export function renderer(canvas) {
       quality = .7;
       resize();
     },
-    draw(x,y,z,open,shade) {
+    draw(x,y,z,open,shade,phase=1) {
+      gl.uniform1f(progress,phase);
       gl.uniform4f(angles,x,y,z,open);
       gl.uniform1f(tone,shade);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);

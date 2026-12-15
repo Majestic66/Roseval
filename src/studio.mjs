@@ -38,6 +38,26 @@ function projectCards() {
     <div class="caption"><small>${categories[p.slug]}</small><h3>${esc(p.project)}</h3><p>${esc(p.work)}</p><span class="text-link">Découvrir le projet</span></div></a>`).join('')}</div>`;
 }
 const colorways = ['Rose et violet', 'Bleu et turquoise', 'Or et corail'];
+// Set up the first paint. Always release the page if a module cannot load.
+const entry = `<script>
+(() => {
+  const nav = performance.getEntriesByType('navigation')[0];
+  if (location.hash || nav?.type === 'back_forward' ||
+      (nav?.type !== 'reload' && document.referrer.startsWith(location.origin + '/')) ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const root = document.documentElement;
+  root.dataset.opening = 'waiting';
+  setTimeout(() => { if (root.dataset.opening === 'waiting') delete root.dataset.opening; }, 2000);
+  setTimeout(() => { delete root.dataset.opening; }, 5400);
+})();
+</script>`;
+// Keep both the rosette and the lettering identical to the tab icon.
+const signature = readFileSync(new URL('../public/favicon.svg', import.meta.url), 'utf8')
+  .split('<g id="signature">')[1].split('<g id="symbol">')[0];
+const opening = `<div class="opening">
+  <svg class="opening-logo" viewBox="0 0 100 100" aria-hidden="true"><g>${signature}</svg>
+  <button type="button" class="opening-skip" aria-label="Passer l’animation">Passer ${icon('<path d="m6 5 10 7-10 7Z M19 5v14"/>')}</button>
+</div>`;
 const sculpture = `<div class="art">
   <div class="orbit" aria-hidden="true"><div class="path"><span></span><span></span></div></div>
   <div class="bloom">
@@ -51,6 +71,7 @@ const controls = `<div class="art-controls" hidden>
   <button type="button" class="motion" aria-label="Mettre l’animation en pause" title="Mettre l’animation en pause">${pause}${play}</button>
 </div>`;
 const home = `<section class="scene" aria-labelledby="opening-title">
+  ${opening}
   <div class="wrap stage">
     <div class="pitch">
       <p class="kicker">Studio web indépendant <span>·</span> Toulouse</p>
@@ -138,7 +159,7 @@ export function studioPage({url,title,description,body,schema=[],noindex=false})
     credits:body.includes('/assets/toulouse-garonne.webp') ? credits : '', robots:noindex?'noindex, follow':'index, follow, max-image-preview:large',
     title:esc(title), description:esc(description),canonical,body:editorial ? content.replaceAll('href="/web#contact"', 'href="/contact"').replaceAll('href="/web#about"', 'href="/#studio"').replaceAll('href="/web#portfolio"', 'href="/realisations"').replaceAll('href="/web"', 'href="/"') : content,
     layout:url==='/'?'front':editorial?'case editorial':url.startsWith('/realisations/')?'case':'inner',
-    extraHead:url==='/' ? '<link rel="preload" href="/assets/rose-cristal.webp" as="image"><link rel="modulepreload" href="/assets/rose.js?v=cristal1">' : ['/contact','/blog'].includes(url)?'<script type="module" src="/assets/main.js"></script>':'',
+    extraHead:url==='/' ? entry+'<link rel="preload" href="/assets/rose-cristal.webp" as="image"><link rel="modulepreload" href="/assets/rose.js?v=eclosion1">' : ['/contact','/blog'].includes(url)?'<script type="module" src="/assets/main.js"></script>':'',
     graph:JSON.stringify({'@context':'https://schema.org','@graph':graph}).replaceAll('<','\\u003c'),
     navigation:nav.map(([href,label])=>`<a href="${href}"${(url===href || (href!=='/' && url.startsWith(href+'/')))?' aria-current="page"':''}>${label}</a>`).join('')
   };
