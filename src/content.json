@@ -5,7 +5,7 @@
       "slug": "idees-publications-menuisier",
       "title": "6 idées de publications pour montrer votre menuiserie",
       "excerpt": "Montrez vos gestes, vos matières et vos réalisations avec des sujets simples à personnaliser.",
-      "content": "Un détail de finition : photographiez un assemblage ou une poignée et expliquez votre choix.\n\nUne matière : montrez le bois utilisé, son aspect et les conseils d’entretien adaptés.\n\nUn geste : présentez une étape de fabrication avec une phrase sur son utilité.\n\nUne réalisation : expliquez le besoin, les contraintes et la solution réalisée.\n\nUne question fréquente : répondez simplement à une interrogation de vos clients.\n\nUn chantier en cours : partagez une étape sans annoncer un résultat encore à venir. Choisissez ensuite un sujet dans l’atelier, ajoutez votre photo et adaptez le texte avant publication.",
+      "content": "## La finition et la matière\n\nUn détail de finition : photographiez un assemblage ou une poignée et expliquez votre choix.\n\nUne matière : montrez le bois utilisé, son aspect et les conseils d’entretien adaptés.\n\n## Du geste à la réalisation\n\nUn geste : présentez une étape de fabrication avec une phrase sur son utilité.\n\nUne réalisation : expliquez le besoin, les contraintes et la solution réalisée.\n\n## Une question ou un chantier en cours\n\nUne question fréquente : répondez simplement à une interrogation de vos clients.\n\nUn chantier en cours : partagez une étape sans annoncer un résultat encore à venir. Choisissez ensuite un sujet dans l’atelier, ajoutez votre photo et adaptez le texte avant publication.",
       "image": "/examples/architecture.webp",
       "date": "2026-09-28",
       "readTime": "2 min",
@@ -17,17 +17,28 @@
       ],
       "kit": true,
       "takeaways": [
-        "Utiliser vos propres photos et des informations vérifiées",
-        "Présenter un sujet précis par publication",
-        "Adapter le modèle à votre identité"
-      ]
+        "Alternez vues d’ensemble et détails.",
+        "Associez chaque photo à une décision concrète.",
+        "Gardez les questions de vos clients pour vos prochaines publications."
+      ],
+      "summary": "Un seul meuble peut inspirer six publications. Commencez par un détail que votre client n’aurait pas remarqué, puis montrez le geste ou le choix de matière qui fait la différence.",
+      "quiz": {
+        "question": "Comment montrer la qualité d’un assemblage ?",
+        "options": [
+          "Photographier l’atelier de loin",
+          "Montrer le raccord de près et expliquer son rôle",
+          "Publier uniquement le nom du bois"
+        ],
+        "answer": 1,
+        "explanation": "Un gros plan attire le regard. Une phrase sur la façon dont les pièces se rejoignent aide le client à apprécier le travail."
+      }
     },
     {
       "id": 10,
       "slug": "presenter-chantier-renovation",
       "title": "Présenter un chantier : du besoin au résultat",
       "excerpt": "Une trame simple pour raconter une rénovation sans exagérer ses résultats.",
-      "content": "Commencez par le besoin du client : quel espace fallait-il améliorer et pour quel usage ?\n\nPrésentez les contraintes réellement rencontrées : dimensions, circulation ou éléments à conserver.\n\nPhotographiez l’avant et l’après depuis un angle comparable. Gardez une lumière aussi proche que possible pour rendre la comparaison lisible.\n\nDécrivez votre intervention et les matériaux retenus. Évitez les promesses de performance que vous ne pouvez pas vérifier.\n\nDemandez l’autorisation de publier les photos et retirez les informations personnelles visibles. Dans l’atelier, choisissez la composition Avant / après et importez vos deux images.",
+      "content": "## Quel était le besoin ?\n\nCommencez par le besoin du client : quel espace fallait-il améliorer et pour quel usage ?\n\nPrésentez les contraintes réellement rencontrées : dimensions, circulation ou éléments à conserver.\n\n## Comment montrer la transformation ?\n\nPhotographiez l’avant et l’après depuis un angle comparable. Gardez une lumière aussi proche que possible pour rendre la comparaison lisible.\n\nDécrivez votre intervention et les matériaux retenus. Évitez les promesses de performance que vous ne pouvez pas vérifier.\n\n## Que vérifier avant de publier ?\n\nDemandez l’autorisation de publier les photos et retirez les informations personnelles visibles. Dans l’atelier, choisissez la composition Avant / après et importez vos deux images.",
       "image": "/portfolio/ap-design.webp",
       "date": "2026-09-28",
       "readTime": "2 min",
@@ -39,17 +50,28 @@
       ],
       "kit": true,
       "takeaways": [
-        "Utiliser vos propres photos et des informations vérifiées",
-        "Présenter un sujet précis par publication",
-        "Adapter le modèle à votre identité"
-      ]
+        "Notez le besoin du client avant le début des travaux.",
+        "Repérez le point de vue pour la photo finale.",
+        "Vérifiez les autorisations de diffusion."
+      ],
+      "summary": "Pour raconter une rénovation, partez du problème que rencontrait le client. Montrez ensuite la contrainte, la solution et ce qui change dans l’usage quotidien.",
+      "quiz": {
+        "question": "Quelle prise de vue rend un avant-après facile à lire ?",
+        "options": [
+          "Le même angle sous une lumière comparable",
+          "Un zoom plus serré après les travaux",
+          "Une photo finale avec un filtre plus chaud"
+        ],
+        "answer": 0,
+        "explanation": "Un repère fixe, comme l’angle d’une fenêtre, aide à comparer les deux images et à identifier ce qui a changé."
+      }
     },
     {
       "id": 9,
       "slug": "photos-site-artisan",
       "title": "Préparer les photos de votre site artisan",
       "excerpt": "Les images à réunir pour expliquer votre métier et rassurer vos futurs clients.",
-      "content": "Préparez une sélection courte : une vue générale de réalisation, un détail de finition, un geste au travail et une photo de votre équipe si elle souhaite apparaître.\n\nNettoyez l’objectif, utilisez une lumière naturelle et évitez les arrière-plans qui détournent l’attention du travail.\n\nPour chaque photo, notez le type de projet, votre intervention et les éléments à expliquer. Conservez les originaux pour le site et créez des versions adaptées aux réseaux.\n\nVérifiez que vous disposez des autorisations de diffusion nécessaires. Ne présentez pas une image de démonstration comme votre propre chantier.\n\nUtilisez Roseval Kits pour créer une publication cohérente avec votre identité. Pour un site complet, réunissez aussi vos services, votre zone d’intervention et vos coordonnées.",
+      "content": "## Quatre vues pour raconter votre métier\n\nPréparez une sélection courte : une vue générale de réalisation, un détail de finition, un geste au travail et une photo de votre équipe si elle souhaite apparaître.\n\nNettoyez l’objectif, utilisez une lumière naturelle et évitez les arrière-plans qui détournent l’attention du travail.\n\n## Des images prêtes à publier\n\nPour chaque photo, notez le type de projet, votre intervention et les éléments à expliquer. Conservez les originaux pour le site et créez des versions adaptées aux réseaux.\n\nVérifiez que vous disposez des autorisations de diffusion nécessaires. Ne présentez pas une image de démonstration comme votre propre chantier.\n\n## Décliner la sélection sur vos supports\n\nUtilisez Roseval Kits pour créer une publication cohérente avec votre identité. Pour un site complet, réunissez aussi vos services, votre zone d’intervention et vos coordonnées.",
       "image": "/portfolio/fl-renovation.webp",
       "date": "2026-09-28",
       "readTime": "2 min",
@@ -61,10 +83,21 @@
       ],
       "kit": true,
       "takeaways": [
-        "Utiliser vos propres photos et des informations vérifiées",
-        "Présenter un sujet précis par publication",
-        "Adapter le modèle à votre identité"
-      ]
+        "Variez les plans et soignez la lumière.",
+        "Conservez les originaux avec leurs légendes.",
+        "Vérifiez les autorisations avant la mise en ligne."
+      ],
+      "summary": "Réunissez quatre vues complémentaires pour votre site. Une réalisation complète situe le projet, un détail montre la finition, un geste explique le métier et un portrait présente la personne derrière le travail.",
+      "quiz": {
+        "question": "Quel fichier garder pour pouvoir recadrer une photo plus tard ?",
+        "options": [
+          "Une capture du site",
+          "La miniature des réseaux sociaux",
+          "Le fichier original"
+        ],
+        "answer": 2,
+        "explanation": "L’original conserve les détails utiles pour créer plusieurs cadrages sans dépendre d’une version déjà réduite."
+      }
     },
     {
       "id": 1,
@@ -106,7 +139,18 @@
           "url": "https://developers.google.com/search/docs/appearance/ai-features?hl=fr"
         }
       ],
-      "dateModified": "2026-09-29"
+      "dateModified": "2026-09-29",
+      "summary": "Un client doit pouvoir identifier votre prestation, votre secteur et le moyen de vous joindre. Vérifiez que votre fiche d’établissement et votre site donnent les mêmes informations.",
+      "quiz": {
+        "question": "Votre atelier déménage. Quelle vérification faire en priorité ?",
+        "options": [
+          "Ajouter des noms de communes au pied de page",
+          "Comparer les coordonnées du site et de la fiche d’établissement",
+          "Renommer toutes les photos"
+        ],
+        "answer": 1,
+        "explanation": "Vérifiez les horaires, le téléphone et l’adresse publiée, puis testez le lien d’itinéraire si vous recevez du public."
+      }
     },
     {
       "id": 6,
@@ -143,14 +187,25 @@
           "url": "/blog/prix-creation-site-vitrine"
         }
       ],
-      "dateModified": "2026-09-29"
+      "dateModified": "2026-09-29",
+      "summary": "Pour comparer deux devis, demandez le coût sur une même durée et la liste des prestations incluses. Précisez qui prépare les textes, effectue les mises à jour et conserve les accès.",
+      "quiz": {
+        "question": "Quelle comparaison vous renseigne le mieux sur le budget réel ?",
+        "options": [
+          "Le coût sur douze mois à prestations égales",
+          "Le montant du premier paiement",
+          "Le nombre de pages seul"
+        ],
+        "answer": 0,
+        "explanation": "Additionnez création, hébergement, maintenance et options sur la même période. Vérifiez aussi les conditions de renouvellement."
+      }
     },
     {
       "id": 7,
       "slug": "refonte-site-internet-artisan-occitanie",
       "title": "Refonte de site internet pour artisan en Occitanie : Modernisez votre image",
       "excerpt": "Votre ancien site ne vous apporte plus de clients ? La refonte de site pour artisan en Occitanie est la solution pour booster votre visibilité locale.",
-      "content": "En tant qu'artisan en Occitanie, votre site internet est souvent le premier contact avec vos futurs clients. Si votre site date d'il y a 5 ou 10 ans, il risque de donner une image vieillissante de votre savoir-faire.\n\nLa refonte de site internet pour artisan permet de :\n- **Améliorer l'ergonomie mobile** (plus de 60% des recherches se font sur smartphone).\n- **Mettre en avant vos réalisations** avec des galeries photos modernes et rapides.\n- **Optimiser la conversion** avec des boutons de contact et de demande de devis clairs.\n\nQue vous soyez à Toulouse, Albi ou Carcassonne, nous vous accompagnons pour transformer votre vieux site en un véritable outil de vente adapté aux attentes des clients d'aujourd'hui.",
+      "content": "## Où le visiteur hésite-t-il ?\n\nEn tant qu'artisan en Occitanie, votre site internet est souvent le premier contact avec vos futurs clients. Si votre site date d'il y a 5 ou 10 ans, il risque de donner une image vieillissante de votre savoir-faire.\n\n## Les priorités de la refonte\n\nLa refonte de site internet pour artisan permet de :\n- **Améliorer l'ergonomie mobile** (plus de 60% des recherches se font sur smartphone).\n- **Mettre en avant vos réalisations** avec des galeries photos modernes et rapides.\n- **Optimiser la conversion** avec des boutons de contact et de demande de devis clairs.\n\nQue vous soyez à Toulouse, Albi ou Carcassonne, nous vous accompagnons pour transformer votre vieux site en un véritable outil de vente adapté aux attentes des clients d'aujourd'hui.",
       "image": "/journal/refonte-site-internet-artisan-occitanie.jpg",
       "date": "2026-03-05",
       "readTime": "6 min",
@@ -160,6 +215,22 @@
         "Artisan",
         "Occitanie",
         "Visibilité"
+      ],
+      "summary": "Avant de refaire votre site, essayez de demander un devis depuis un téléphone. Repérez la première difficulté rencontrée et utilisez-la pour fixer une priorité à la refonte.",
+      "quiz": {
+        "question": "Quel test faire avant de modifier la page d’accueil ?",
+        "options": [
+          "Changer le logo",
+          "Ajouter une animation",
+          "Demander à quelqu’un de trouver le téléphone et le formulaire"
+        ],
+        "answer": 2,
+        "explanation": "Observer une personne qui découvre le site révèle les intitulés ambigus et les boutons difficiles à repérer."
+      },
+      "takeaways": [
+        "Testez le parcours sur mobile.",
+        "Conservez les pages utiles et leurs adresses.",
+        "Vérifiez le formulaire après la refonte."
       ]
     },
     {
@@ -197,14 +268,25 @@
           "url": "/blog/photos-site-artisan"
         }
       ],
-      "dateModified": "2026-09-29"
+      "dateModified": "2026-09-29",
+      "summary": "Distinguez le montant de la création, les frais récurrents et les options. Pour comparer une offre mensuelle et un forfait, ramenez les deux à la même durée et vérifiez ce qui reste à votre charge.",
+      "quiz": {
+        "question": "À 39 € HT par mois, combien représentent douze mensualités hors options ?",
+        "options": [
+          "399 € HT",
+          "468 € HT",
+          "429 € HT"
+        ],
+        "answer": 1,
+        "explanation": "Douze fois 39 € donnent 468 € HT. Pour décider, comparez aussi les services inclus et les conditions de sortie."
+      }
     },
     {
       "id": 2,
       "slug": "site-vitrine-vs-ecommerce",
       "title": "Site Vitrine vs E-commerce : Quel choix pour votre business ?",
       "excerpt": "Guide complet pour choisir entre un site vitrine traditionnel et une boutique en ligne selon votre secteur d'activité et vos objectifs.",
-      "content": "Choisir entre un site vitrine et une plateforme e-commerce est une étape cruciale dans la vie de votre entreprise. \n\nLe **site vitrine** est idéal si votre objectif est de présenter vos services, d'asseoir votre crédibilité et de générer des contacts (leads). C'est votre carte de visite numérique haute définition. Il est parfait pour les artisans, les consultants et les professions libérales.\n\nL'**e-commerce**, en revanche, est une véritable machine de vente. Il nécessite une gestion plus complexe (stocks, paiements, livraisons) mais offre une autonomie totale pour générer du chiffre d'affaires 24h/24. \n\nQuestions à se poser :\n- Souhaitez-vous encaisser des paiements directement en ligne ?\n- Avez-vous un catalogue produit physique ?\n- Votre activité repose-t-elle sur la prise de rendez-vous ou la vente directe ?\n\nChez Roseval Design, j'analyse votre business model pour vous orienter vers la solution la plus rentable immédiatement.",
+      "content": "Choisir entre un site vitrine et une plateforme e-commerce est une étape cruciale dans la vie de votre entreprise.\n\n## Du premier contact à la commande\n\nLe **site vitrine** est idéal si votre objectif est de présenter vos services, d'asseoir votre crédibilité et de générer des contacts (leads). C'est votre carte de visite numérique haute définition. Il est parfait pour les artisans, les consultants et les professions libérales.\n\nL'**e-commerce**, en revanche, est une véritable machine de vente. Il nécessite une gestion plus complexe (stocks, paiements, livraisons) mais offre une autonomie totale pour générer du chiffre d'affaires 24h/24.\n\n## Que doit pouvoir faire le client ?\n\nQuestions à se poser :\n- Souhaitez-vous encaisser des paiements directement en ligne ?\n- Avez-vous un catalogue produit physique ?\n- Votre activité repose-t-elle sur la prise de rendez-vous ou la vente directe ?\n\nChez Roseval Design, j'analyse votre business model pour vous orienter vers la solution la plus rentable immédiatement.",
       "image": "/journal/site-vitrine-vs-ecommerce.jpg",
       "date": "2026-02-10",
       "readTime": "6 min",
@@ -213,6 +295,22 @@
         "Site Vitrine",
         "E-commerce",
         "Business"
+      ],
+      "summary": "Le bon choix dépend du prochain geste de votre client. Si la commande nécessite une visite et un devis, une vitrine peut suffire. Pour des produits à prix fixe, un panier et un paiement en ligne peuvent simplifier la vente.",
+      "quiz": {
+        "question": "Chaque commande nécessite un relevé de mesures sur place. Par quoi commencer ?",
+        "options": [
+          "Une vitrine avec demande de rendez-vous",
+          "Un panier avec prix définitif",
+          "Une page de suivi des colis"
+        ],
+        "answer": 0,
+        "explanation": "Le rendez-vous permet de recueillir les dimensions indispensables avant de chiffrer le projet."
+      },
+      "takeaways": [
+        "Définissez l’action attendue du visiteur.",
+        "Vérifiez si le prix peut être fixé avant tout échange.",
+        "Anticipez la gestion du stock et de la livraison."
       ]
     },
     {
@@ -220,7 +318,7 @@
       "slug": "ia-web-design-revolution",
       "title": "L'IA dans le Web Design : Révolution ou Mode Passagère ?",
       "excerpt": "Analyse des impacts de l'intelligence artificielle sur la création de sites web et les perspectives pour les agences digitales.",
-      "content": "L'intelligence artificielle n'est plus une promesse futuriste, c'est l'outil qui redéfinit le standard du web design en 2026. \n\nLoin de remplacer le créatif, l'IA agit comme un multiplicateur de force. Elle permet de générer des mises en page adaptatives en temps réel, d'optimiser les images pour un chargement instantané sans perte de qualité, et de personnaliser l'expérience utilisateur selon son comportement.\n\nChez Roseval Design, j'intègre l'IA pour :\n- **Optimisation de la performance** : Code plus propre et plus rapide généré intelligemment.\n- **Expérience Utilisateur (UX)** : Chatbots intelligents capables de conseiller les clients comme des experts humains.\n- **Design Génératif** : Des visuels uniques et impactants créés spécifiquement pour votre marque.\n\nL'IA me permet de livrer des sites ultra-performants en un temps record, vous offrant un avantage compétitif majeur.",
+      "content": "## Explorer plusieurs directions\n\nL'intelligence artificielle n'est plus une promesse futuriste, c'est l'outil qui redéfinit le standard du web design en 2026.\n\nLoin de remplacer le créatif, l'IA agit comme un multiplicateur de force. Elle permet de générer des mises en page adaptatives en temps réel, d'optimiser les images pour un chargement instantané sans perte de qualité, et de personnaliser l'expérience utilisateur selon son comportement.\n\n## Passer de la maquette au site\n\nChez Roseval Design, j'intègre l'IA pour :\n- **Optimisation de la performance** : Code plus propre et plus rapide généré intelligemment.\n- **Expérience Utilisateur (UX)** : Chatbots intelligents capables de conseiller les clients comme des experts humains.\n- **Design Génératif** : Des visuels uniques et impactants créés spécifiquement pour votre marque.\n\nL'IA me permet de livrer des sites ultra-performants en un temps record, vous offrant un avantage compétitif majeur.",
       "image": "/journal/ia-web-design-revolution.jpg",
       "date": "2026-02-05",
       "readTime": "10 min",
@@ -229,6 +327,22 @@
         "IA",
         "Web Design",
         "Automatisation"
+      ],
+      "summary": "Utilisez l’IA pour explorer plusieurs pistes à partir du même brief. Pour départager les propositions, testez la lisibilité, la navigation et la cohérence avec votre identité sur un vrai écran de téléphone.",
+      "quiz": {
+        "question": "Deux maquettes semblent convaincantes. Comment les départager ?",
+        "options": [
+          "Compter les effets visuels",
+          "Conserver la première proposition",
+          "Faire réaliser la même tâche sur les deux versions"
+        ],
+        "answer": 2,
+        "explanation": "Demandez par exemple de trouver une prestation et de contacter le studio. Notez les hésitations à chaque étape."
+      },
+      "takeaways": [
+        "Gardez un brief commun pour comparer les propositions.",
+        "Testez sur un petit écran.",
+        "Vérifiez le contenu et le fonctionnement avant publication."
       ]
     },
     {
@@ -236,7 +350,7 @@
       "slug": "pourquoi-avoir-site-web-2026",
       "title": "Pourquoi avoir un site web est essentiel en 2026",
       "excerpt": "Découvrez l'impact majeur d'une présence en ligne sur votre business et comment un site internet peut transformer votre entreprise.",
-      "content": "Dans un monde où plus de 4 milliards de personnes sont connectées à internet, avoir un site web n'est plus une option mais une nécessité absolue pour toute entreprise qui souhaite réussir. Votre site internet est votre ambassadeur numérique permanent.\n\nPremièrement, votre site web est votre vitrine 24h/24. Contrairement à une boutique physique, il ne ferme jamais. Il travaille pour vous en permanence, captant l'attention de clients potentiels au moment exact où ils recherchent vos services.\n\nDeuxièmement, la crédibilité. En 2026, une entreprise sans site web professionnel est souvent perçue comme obsolète ou peu fiable. Votre présence en ligne est le gage de votre sérieux et de votre expertise.\n\nTroisièmement, la maîtrise de votre image. Contrairement aux réseaux sociaux où vous êtes soumis aux algorithmes, votre site web est votre territoire. Vous y contrôlez le message, le design et l'expérience client de A à Z.\n\nEnfin, l'acquisition de données. Votre site vous permet de comprendre précisément ce que vos clients recherchent, vous permettant d'ajuster votre offre pour maximiser vos profits.",
+      "content": "Dans un monde où plus de 4 milliards de personnes sont connectées à internet, avoir un site web n'est plus une option mais une nécessité absolue pour toute entreprise qui souhaite réussir. Votre site internet est votre ambassadeur numérique permanent.\n\n## Informer et rassurer les visiteurs\n\nPremièrement, votre site web est votre vitrine 24h/24. Contrairement à une boutique physique, il ne ferme jamais. Il travaille pour vous en permanence, captant l'attention de clients potentiels au moment exact où ils recherchent vos services.\n\nDeuxièmement, la crédibilité. En 2026, une entreprise sans site web professionnel est souvent perçue comme obsolète ou peu fiable. Votre présence en ligne est le gage de votre sérieux et de votre expertise.\n\n## Garder la main sur votre présence en ligne\n\nTroisièmement, la maîtrise de votre image. Contrairement aux réseaux sociaux où vous êtes soumis aux algorithmes, votre site web est votre territoire. Vous y contrôlez le message, le design et l'expérience client de A à Z.\n\nEnfin, l'acquisition de données. Votre site vous permet de comprendre précisément ce que vos clients recherchent, vous permettant d'ajuster votre offre pour maximiser vos profits.",
       "image": "/journal/pourquoi-avoir-site-web-2026.jpg",
       "date": "2026-02-20",
       "readTime": "7 min",
@@ -246,6 +360,22 @@
         "Business",
         "Présence En Ligne",
         "Marketing Digital"
+      ],
+      "summary": "Un site permet de réunir vos offres, vos réalisations et vos coordonnées à une adresse stable. Commencez par les questions que vous recevez le plus souvent avant un premier rendez-vous.",
+      "quiz": {
+        "question": "Que devrait trouver un prospect après avoir vu une réalisation ?",
+        "options": [
+          "Une deuxième introduction",
+          "La prestation correspondante et un moyen de vous contacter",
+          "Uniquement une liste de réseaux sociaux"
+        ],
+        "answer": 1,
+        "explanation": "Un lien direct entre le projet présenté et la demande de devis évite au visiteur de chercher la prochaine étape."
+      },
+      "takeaways": [
+        "Présentez clairement votre activité.",
+        "Illustrez vos prestations avec des exemples.",
+        "Testez les liens de contact régulièrement."
       ]
     },
     {
@@ -253,7 +383,7 @@
       "slug": "definition-importance-seo",
       "title": "SEO : Définition et importance pour votre visibilité en ligne",
       "excerpt": "Comprenez ce qu'est le SEO, pourquoi il est crucial pour votre site web et comment il peut booster votre trafic organique.",
-      "content": "Le SEO (Search Engine Optimization) est l'ensemble des techniques visant à positionner votre site en tête des résultats Google. C'est le canal d'acquisition le plus rentable sur le long terme car il apporte un trafic gratuit et hautement qualifié.\n\nEn 2026, le SEO ne se limite plus aux mots-clés. Google privilégie désormais l'E-E-A-T (Expérience, Expertise, Autorité, Fiabilité). Un contenu expert, bien structuré et rapide à charger sera toujours mieux classé.\n\nLes trois piliers d'un bon SEO :\n1. **Technique** : Un site responsive, sécurisé (HTTPS) et ultra-rapide (Core Web Vitals).\n2. **Contenu** : Des articles qui répondent réellement aux questions des utilisateurs, avec une sémantique riche et pertinente.\n3. **Netlinking** : La réputation de votre site via des liens provenant d'autres sites de confiance.\n\nInvestir dans le SEO, c'est construire un actif numérique qui prend de la valeur chaque jour, contrairement à la publicité payante qui s'arrête dès que vous coupez le budget.",
+      "content": "## Comment fonctionne le référencement naturel ?\n\nLe SEO (Search Engine Optimization) est l'ensemble des techniques visant à positionner votre site en tête des résultats Google. C'est le canal d'acquisition le plus rentable sur le long terme car il apporte un trafic gratuit et hautement qualifié.\n\nEn 2026, le SEO ne se limite plus aux mots-clés. Google privilégie désormais l'E-E-A-T (Expérience, Expertise, Autorité, Fiabilité). Un contenu expert, bien structuré et rapide à charger sera toujours mieux classé.\n\n## Les trois piliers à travailler\n\nLes trois piliers d'un bon SEO :\n1. **Technique** : Un site responsive, sécurisé (HTTPS) et ultra-rapide (Core Web Vitals).\n2. **Contenu** : Des articles qui répondent réellement aux questions des utilisateurs, avec une sémantique riche et pertinente.\n3. **Netlinking** : La réputation de votre site via des liens provenant d'autres sites de confiance.\n\nInvestir dans le SEO, c'est construire un actif numérique qui prend de la valeur chaque jour, contrairement à la publicité payante qui s'arrête dès que vous coupez le budget.",
       "image": "/journal/definition-importance-seo.jpg",
       "date": "2026-02-25",
       "readTime": "9 min",
@@ -264,6 +394,22 @@
         "Google",
         "Visibilité",
         "Trafic Organique"
+      ],
+      "summary": "Le référencement naturel aide les internautes à trouver vos pages depuis un moteur de recherche. Pour débuter, choisissez une question de client et construisez une page qui y répond avec précision.",
+      "quiz": {
+        "question": "Quelle première action rend une page de service plus utile ?",
+        "options": [
+          "Répondre à une question concrète avec un exemple",
+          "Répéter le nom de la ville à chaque phrase",
+          "Copier la description d’un concurrent"
+        ],
+        "answer": 0,
+        "explanation": "Une explication précise du service, du déroulement et du résultat aide le lecteur à savoir si votre offre lui convient."
+      },
+      "takeaways": [
+        "Associez une intention de recherche à chaque page.",
+        "Soignez la navigation et la lisibilité.",
+        "Suivez les requêtes qui amènent des visiteurs."
       ]
     }
   ],

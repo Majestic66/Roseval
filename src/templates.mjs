@@ -64,12 +64,16 @@ export function article(p){
   }
   if(block.startsWith('## ')){const title=block.slice(3).trim(),id='article-section-'+(headings.length+1);headings.push({title,id});return `<h2 id="${id}">${esc(title)}</h2>`}
   const lines=block.split('\n');
+  if(lines.length>1 && lines.slice(1).every(l=>/^(?:- |\d+\. )/.test(l))){
+   const tag=lines[1].startsWith('- ')?'ul':'ol';
+   return '<p>'+inline(lines[0])+'</p><'+tag+'>'+lines.slice(1).map(l=>'<li>'+inline(l.replace(/^(?:- |\d+\. )/,''))+'</li>').join('')+'</'+tag+'>';
+  }
   if(lines.every(line=>/^\d+\. /.test(line)))return '<ol>'+lines.map(line=>'<li>'+inline(line.replace(/^\d+\. /,''))+'</li>').join('')+'</ol>';
   return `<p>${inline(block).replaceAll('\n','<br>')}</p>`;
  }).join('');
  const minutes=Math.max(1,Math.ceil(p.content.split(/\s+/).length/200));
  const date=value=>new Date(value).toLocaleDateString('fr-FR',{timeZone:'UTC'});
- const byline=p.studioJournal?'<a href="/#studio">Roseval Design</a><span>· Rédigé avec l’aide de l’IA</span>':'<img src="/founder.webp" width="44" height="44" alt=""><a href="/web#about">Par Antonny Freval Ros</a>';
+ const byline=p.studioJournal?'<a href="/#studio">Roseval Design</a>':'<img src="/founder.webp" width="44" height="44" alt=""><a href="/web#about">Par Antonny Freval Ros</a>';
  const score = item => (item.category===p.category ? 5 : 0) + (item.tags||[]).filter(tag=>p.tags.includes(tag)).length;
  const related=data.posts.filter(x=>x.slug!==p.slug).sort((a,b)=>score(b)-score(a)).slice(0,2);
  return `<article class="section wrap article"><div class="rv-progress" aria-hidden="true"></div><a class="back-link" href="/blog">← Retour au journal</a><div class="post-meta"><span>${esc(p.category)}</span><time datetime="${p.date}">Publié le ${date(p.date)}</time>${p.dateModified?`<time datetime="${p.dateModified}">Mis à jour le ${date(p.dateModified)}</time>`:''}</div><h1 class="article-title">${esc(p.title)}</h1><p class="article-excerpt">${esc(p.excerpt)}</p><div class="byline">${byline}<span>· ${minutes} min de lecture</span></div><img class="article-image" src="${esc(p.image)}" width="1000" height="625" alt="${esc(p.alt||p.title)}"><div class="prose">${p.summary?`<aside class="rv-brief" data-in><p class="kicker">En bref</p><p>${esc(p.summary)}</p></aside>`: ''}${headings.length?`<nav aria-label="Sommaire de l’article"><h2>Dans cet article</h2><ul>${headings.map(h=>`<li><a href="#${h.id}">${esc(h.title)}</a></li>`).join('')}</ul></nav>`:''}${paragraphs}${p.quiz?quizCard(p.quiz):''}${p.kit?'<p><a class="button primary" href="/kits/atelier">Mettre ces conseils en pratique dans l’atelier</a></p>':''}<h2>Points clés à retenir</h2><ul>${(p.takeaways||['Définir votre objectif avant de choisir un outil','Adapter votre contenu à votre clientèle','Prévoir un échange pour préciser votre besoin']).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${p.relatedLinks?`<h2>Pour aller plus loin</h2><ul>${p.relatedLinks.map(link=>`<li><a href="${esc(link.url)}">${esc(link.label)}</a></li>`).join('')}</ul>`:''}${p.sources?`<h2>Sources et références</h2><ul>${p.sources.map(source=>`<li><a href="${esc(source.url)}" target="_blank" rel="noopener noreferrer">${esc(source.label)}</a></li>`).join('')}</ul>`:''}<div class="tags">${p.tags.map(t=>`<span>#${esc(t)}</span>`).join('')}</div></div><div class="article-cta"><h2>Passons de l’idée<br>à votre projet.</h2>${button('Parlons-en','/web#contact','primary')}</div><h2 class="related-title">À lire aussi</h2><div class="journal-grid related">${related.map(postCard).join('')}</div></article>`;
