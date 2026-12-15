@@ -1,0 +1,60 @@
+.rv-top,.rv-browse {display:flex;align-items:end;justify-content:space-between;gap:2rem}
+.rv-top .page-intro {max-width:31ch;margin:0 0 2.45rem}
+.rv-spot {margin:clamp(2rem,4vw,4.5rem) 0 var(--space);border:1px solid var(--line);border-radius:1.75rem;background:radial-gradient(ellipse at 30% 10%,#602b7c55,transparent 65%),#15111c}
+.rv-spot>a {display:grid;grid-template-columns:1.22fr 1fr;align-items:center;text-decoration:none;padding:clamp(.85rem,2.4vw,2.7rem);gap:clamp(1.7rem,4vw,4rem)}
+.rv-cover {position:relative;overflow:hidden;border-radius:1.17rem}
+.rv-cover img {width:100%;aspect-ratio:16/9;object-fit:cover;transition:transform .9s cubic-bezier(.15,.65,.25,1)}
+.rv-cover:after {content:"";position:absolute;inset:0;background:linear-gradient(112deg,transparent 38%,#ffebff24 49%,transparent 60%);transform:translateX(-105%);transition:transform 1s}
+.rv-spot a:is(:hover,:focus-visible) .rv-cover:after {transform:translateX(105%)}
+.rv-spot a:is(:hover,:focus-visible) img {transform:scale(1.05)}
+.rv-story h2,.rv-browse h2 {font-size:clamp(2.05rem,3.2vw,3.75rem);letter-spacing:-.048em;line-height:1.06}
+.rv-story h2 {margin:.44em 0 .4em;text-wrap:pretty}
+.rv-story p:not(.kicker) {font-size:clamp(1rem,1.3vw,1.22rem);color:var(--muted)}
+.rv-read {display:inline-flex;align-items:center;gap:.6em;margin-top:1.35rem;color:var(--pink)}
+.rv-read span {display:grid;place-items:center;width:2.05rem;height:2.05rem;border-radius:50%;border:1px solid var(--line);transition:transform .35s}
+.rv-spot a:hover .rv-read span {transform:translate(4px,-4px)}
+.rv-browse label {color:var(--muted);font-size:.95rem;width:min(100%,21rem)}
+.rv-browse input {display:block;width:100%;background:#15121b;border:1px solid var(--line);padding:.75em 1.2em;margin-top:.38rem;border-radius:1.8rem;color:var(--ink);font-size:1rem}
+.rv-browse input::placeholder {color:var(--muted)}
+.rv-journal .filters {margin:1.65rem 0 1.1rem}
+.rv-journal .filters button {font-size:.98rem}
+.rv-count {color:var(--muted)}
+.rv-journal .journal-grid {margin-top:1.4rem}
+.rv-more {display:flex;margin-inline:auto}
+.rv-progress {position:fixed;inset:0 auto auto 0;height:3px;width:100%;background:var(--blend);transform-origin:left;transform:scaleX(0);z-index:10;pointer-events:none}
+.article .article-title {font-size:clamp(2.45rem,5.6vw,5.75rem);text-wrap:pretty}
+.article .article-image {max-height:34rem;object-fit:cover}
+.prose .rv-brief,.rv-quiz {border:1px solid #e4a4ff42;border-radius:1.45rem;padding:clamp(1.35rem,3.6vw,2.3rem);background:radial-gradient(ellipse at 0% 0%,#a749902b,transparent 70%),#15111c;margin:2.5rem 0}
+.prose .kicker {color:var(--pink);font-size:.8rem}
+.prose .rv-brief p+p {font-size:clamp(1.18rem,2vw,1.48rem);line-height:1.5;color:var(--ink);letter-spacing:-.01em}
+.prose nav ul {list-style:decimal-leading-zero;padding-left:1.9em}
+.prose li {padding-left:.5em;margin-block:.6em}
+.prose li::marker {color:var(--pink)}
+.prose nav a {text-decoration:none}
+.prose strong {color:#fff}
+.rv-code {margin-block:1.7rem;border-radius:1.1rem;border:1px solid var(--line);overflow:hidden;background:#100d16}
+.rv-code figcaption {display:flex;align-items:center;justify-content:space-between;padding:.8rem 1.2rem;background:#1f1829;text-transform:uppercase;letter-spacing:.13em;color:var(--violet)}
+.rv-code button {color:var(--ink);padding:.35rem .85rem;background:#ffffff0b;border-radius:2rem;border:1px solid var(--line)}
+.rv-code pre {margin:0;overflow:auto;padding:1.45rem;font-size:.95rem;color:#ffc9e2;line-height:1.75}
+.rv-code pre:focus-visible {outline-offset:-3px}
+.prose .rv-quiz h2 {font-size:clamp(1.4rem,2.15vw,2rem);margin:.7em 0 1em;text-wrap:pretty}
+.rv-quiz button {display:flex;align-items:center;text-align:left;gap:1em;border:1px solid var(--line);border-radius:1rem;width:100%;padding:.9rem 1rem;margin-top:.65rem;line-height:1.35;transition:background .3s,border-color .3s}
+.rv-quiz button span {color:var(--pink)}
+.rv-quiz button:is(:hover,[aria-pressed=true]) {border-color:var(--pink);background:#ffb1d610}
+.rv-quiz details,.rv-quiz [role=status]:not(:empty) {margin-top:1rem}
+.rv-quiz summary,.rv-quiz [role=status] {color:var(--pink)}
+.rv-quiz details p {margin:.65rem 0 0}
+@media(max-width:850px) {
+  .rv-top,.rv-browse {display:block}
+  .rv-top .page-intro {max-width:42ch;width:100%;margin-bottom:2rem}
+  .rv-spot>a {grid-template-columns:1fr}
+  .rv-story {padding:0 .6rem 1.2rem}
+  .rv-story .kicker {font-size:.7rem;letter-spacing:.085em;gap:.5em}
+  .rv-browse label {display:block;margin-top:1.35rem}
+  .rv-journal .filters button {padding:.56rem .9rem;font-size:.91rem}
+  .rv-journal .filters {gap:.49rem}
+}
+@media(prefers-reduced-motion:reduce) {
+  .rv-cover:after {display:none}
+  .rv-spot a:hover img,.rv-spot a:hover .rv-read span {transform:none}
+}

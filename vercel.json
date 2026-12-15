@@ -42,5 +42,11 @@
       "destination": "/realisations",
       "permanent": true
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/google4cacc43b8fdafeda.html",
+      "destination": "/google4cacc43b8fdafeda.txt"
+    }
   ]
 }
