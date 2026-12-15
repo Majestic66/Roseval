@@ -1,3 +1,4 @@
+import {lanevo} from './lanevo.mjs';
 import {readFileSync} from 'node:fs';
 import {caseStudies} from './case-studies.mjs';
 import {brand, contactForm, data, esc, flower, org} from './templates.mjs';
@@ -11,7 +12,7 @@ const services = [
   ['Logiciel métier', 'Simplifier le quotidien', 'Planning, réservations, suivi des demandes… On part de vos usages et on étudie la faisabilité d’un outil sur mesure.']
 ];
 const option = value => `<option value="${esc(value)}">${esc(value)}</option>`;
-const nav = [['/','Accueil'], ['/realisations','Réalisations'], ['/services','Services'], ['/#studio','Le studio'], ['/blog','Journal']];
+const nav = [['/','Accueil'], ['/realisations','Réalisations'], ['/services','Services'], ['/#logiciel','Logiciel'], ['/#studio','Le studio'], ['/blog','Journal']];
 const cases = caseStudies.map(c => ({...c, ...data.projects.find(p => p.title === c.project)}));
 const categories = {'ap-design':'E-commerce','fl-renovation':'Site vitrine','dpc-immobilier':'Portail immobilier'};
 const byName = name => cases.find(p => p.slug === name);
@@ -87,6 +88,7 @@ const home = `<section class="scene" aria-labelledby="opening-title">
   <div class="section-head" data-in><h2>Projets <em>choisis.</em></h2><a class="text-link" href="/realisations">Toutes les réalisations</a></div>
   ${projectCards()}
 </section>
+${lanevo}
 <section id="expertises" class="services-home">
   <div class="wrap split">
     <div data-in><h2>Mes <em>services.</em></h2><a class="text-link" href="/services">Tous les services</a></div>
@@ -159,7 +161,7 @@ export function studioPage({url,title,description,body,schema=[],noindex=false})
     credits:body.includes('/assets/toulouse-garonne.webp') ? credits : '', robots:noindex?'noindex, follow':'index, follow, max-image-preview:large',
     title:esc(title), description:esc(description),canonical,body:editorial ? content.replaceAll('href="/web#contact"', 'href="/contact"').replaceAll('href="/web#about"', 'href="/#studio"').replaceAll('href="/web#portfolio"', 'href="/realisations"').replaceAll('href="/web"', 'href="/"') : content,
     layout:url==='/'?'front':editorial?'case editorial':url.startsWith('/realisations/')?'case':'inner',
-    extraHead:url==='/' ? entry+'<link rel="preload" href="/assets/rose-cristal.webp" as="image"><link rel="modulepreload" href="/assets/rose.js?v=eclosion1">' : ['/contact','/blog'].includes(url)?'<script type="module" src="/assets/main.js"></script>':'',
+    extraHead:url==='/' ? entry+'<link rel="stylesheet" href="/lanevo/section.css"><script type="module" src="/lanevo/gallery.js"></script><link rel="preload" href="/assets/rose-cristal.webp" as="image"><link rel="modulepreload" href="/assets/rose.js?v=eclosion1">' : ['/contact','/blog'].includes(url)?'<script type="module" src="/assets/main.js"></script>':'',
     graph:JSON.stringify({'@context':'https://schema.org','@graph':graph}).replaceAll('<','\\u003c'),
     navigation:nav.map(([href,label])=>`<a href="${href}"${(url===href || (href!=='/' && url.startsWith(href+'/')))?' aria-current="page"':''}>${label}</a>`).join('')
   };

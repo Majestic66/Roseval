@@ -653,3 +653,10 @@ footer nav a {text-decoration:none}
 [data-opening] .bloom canvas.rose-film {opacity:1}
 [data-opening] .bloom:not(.rendering) img {opacity:var(--still,1)}
 [data-opening]:not([data-opening="landing"]) .stage {pointer-events:none}
+
+/* Six rubriques sur tablette */
+@media(min-width:761px) and (max-width:1060px) {
+  .mast .wrap {gap:1.25vw;grid-template-columns:auto 1fr auto}
+  .mast nav {justify-content:center;gap:1.65vw;white-space:nowrap}
+  .mast nav a {font-size:clamp(.85rem,1.58vw,.98rem)}
+}
