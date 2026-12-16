@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-16",
+  "slug": "eviter-doubles-reservations-planning",
+  "category": "Développement logiciel",
+  "title": "Comment éviter les doubles réservations dans un planning ?",
+  "excerpt": "Une piste se libère à 20 h 30. Peut-on la réserver dès 20 h 30 ? Sept cas pratiques pour vérifier les horaires et un test à deux pour départager les demandes simultanées.",
+  "image": "/lanevo/reservations.webp",
+  "alt": "Agenda de démonstration de Lanevo avec les groupes, les pistes attribuées et la durée de chaque réservation",
+  "tags": [
+    "Réservation",
+    "Logiciel métier",
+    "JavaScript",
+    "PostgreSQL"
+  ],
+  "summary": "Deux réservations entrent en conflit si elles mobilisent la même ressource pendant un temps commun. Comptez le début du créneau et excluez sa fin. Au moment de confirmer, faites appliquer cette règle par la base de données, même si les deux écrans indiquaient « disponible ».",
+  "content": "## À quelle minute la piste redevient-elle libre ?\n\nImaginez un bowling où la piste 12 est réservée de 19 h 30 à 20 h 30. Au téléphone, un groupe demande à commencer à 20 h 30 pile. Votre réponse dépend d’une question à poser à l’équipe avant de développer le planning. **L’heure de fin correspond-elle au départ des joueurs ou au moment où la piste est prête ?**\n\nSi la piste est prête à 20 h 30, les groupes peuvent se suivre. On écrit ce créneau [19 h 30, 20 h 30[. Le crochet final ouvert signifie que 20 h 30 est déjà libre. La norme iCalendar emploie la même convention pour la fin d’un événement.\n\nSi l’équipe a besoin de dix minutes pour préparer la piste, gardez deux horaires. Le billet indique une fin de partie à 20 h 30. Le planning interne bloque la piste jusqu’à **20 h 40**. Le client voit ainsi sa vraie durée de jeu et l’accueil sait quand installer le groupe suivant.\n\n## Le cas que les comparaisons d’horaires oublient\n\nUne demande de 19 h à 21 h englobe toute la partie. Si votre logiciel cherche uniquement si le début ou la fin de la demande tombe dans la partie existante, il risque de l’accepter. Les deux extrémités sont dehors, mais la piste est occupée pendant une heure entière.\n\nPour une même piste, posez deux questions. La demande commence-t-elle avant la libération de la piste ? La partie en place commence-t-elle avant la fin de la demande ? **Deux oui signalent un conflit.** Le mot « avant » est strict, ce qui autorise deux créneaux à se toucher.\n\n## Sept essais à reproduire dans votre planning\n\nCréez une réservation fictive sur la piste 12 de 19 h 30 à 20 h 30, sans délai de préparation. Revenez à ce seul rendez-vous après chaque essai pour que les tests restent indépendants.\n\n1. De 18 h 30 à 19 h 30, la réservation doit passer.\n2. De 20 h 30 à 21 h 30, elle doit aussi passer.\n3. De 20 h 29 à 21 h 30, une seule minute commune suffit à bloquer la demande.\n4. De 19 h 45 à 20 h, la demande tombe entièrement dans la partie et doit être refusée.\n5. De 19 h à 21 h, la demande englobe la partie et doit être refusée.\n6. De 19 h 30 à 20 h 30 sur la piste 13, la demande doit passer si cette piste est libre.\n7. De 20 h à 20 h, signalez une durée invalide avant toute recherche de disponibilité.\n\nVoici la même règle en JavaScript. Pour cet exercice sur une seule journée, les horaires sont des minutes depuis minuit. On obtient 1 170 pour 19 h 30 en calculant 19 × 60 + 30.\n\n```js\nfunction verifier(a, b) {\n  for (const c of [a, b]) {\n    if (!Number.isInteger(c.debut) || !Number.isInteger(c.fin)\n        || c.debut < 0 || c.fin > 1440 || c.debut >= c.fin) {\n      return \"invalide\";\n    }\n  }\n  const conflit = a.piste === b.piste\n    && a.debut < b.fin && b.debut < a.fin;\n  return conflit ? \"conflit\" : \"libre\";\n}\n\nconst partie = { piste: 12, debut: 1170, fin: 1230 };\nconsole.log(verifier(partie, { piste: 12, debut: 1230, fin: 1290 }));\n```\n\nLe dernier appel affiche « libre ». Remplacez 1230 par 1229 dans la demande et le résultat devient « conflit ». Pour une soirée qui dépasse minuit, utilisez des dates et heures complètes. Ce petit calcul compare seulement deux créneaux du même jour.\n\n## Quand deux personnes cliquent en même temps\n\nSur un site de réservation et au comptoir, deux personnes peuvent voir le même créneau disponible. Chacune peut réussir le contrôle précédent avant que l’autre ait enregistré son choix. Griser le bouton après le clic ne règle que le double clic sur un écran.\n\nAvec PostgreSQL, une **contrainte d’exclusion** permet d’interdire l’enregistrement de deux plages qui se chevauchent pour le même identifiant de piste. La documentation illustre ce mécanisme avec des salles de réunion. Pour un planning où les annulations restent dans l’historique, précisez quels statuts bloquent encore la ressource.\n\nFaites le test sur un environnement de démonstration. Ouvrez deux sessions distinctes sur le même créneau libre, puis confirmez ensemble. Rechargez les deux écrans et vérifiez le registre. Il doit rester **une seule réservation active**. La seconde personne doit pouvoir choisir une autre piste sans ressaisir son groupe.\n\nAnnulez enfin la réservation gagnante et refaites une demande. Si le créneau reste bloqué alors que l’annulation est définitive, vous venez de repérer un autre problème avant vos clients.",
+  "quiz": {
+    "question": "Une séance finit à 20 h 30. La salle reste occupée dix minutes pour le rangement. Quel premier départ accepter si le planning fonctionne à la minute ?",
+    "options": [
+      "20 h 30",
+      "20 h 40",
+      "20 h 41"
+    ],
+    "answer": 1,
+    "explanation": "La période d’occupation inclut le rangement et s’arrête à 20 h 40. Comme la borne de fin est exclue, le groupe suivant peut entrer à cette minute précise."
+  },
+  "takeaways": [
+    "Distinguez l’heure de fin affichée au client et l’heure de disponibilité réelle.",
+    "Testez une demande qui englobe entièrement la réservation existante.",
+    "Vérifiez la confirmation simultanée depuis deux sessions, puis la remise en disponibilité après annulation."
+  ],
+  "relatedLinks": [
+    {
+      "url": "/#logiciel",
+      "label": "Découvrir l’écran de réservation de Lanevo et la console des pistes"
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc5545.html#section-3.6.1",
+      "label": "IETF — RFC 5545, section 3.6.1, début et fin d’un événement iCalendar"
+    },
+    {
+      "url": "https://www.postgresql.org/docs/current/rangetypes.html#RANGETYPES-CONSTRAINT",
+      "label": "PostgreSQL — Contraintes d’exclusion sur les plages de réservation"
+    }
+  ]
+}
