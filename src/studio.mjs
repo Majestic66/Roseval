@@ -43,6 +43,7 @@ const captions = {
   'CVGenius':['Application IA','Créer un CV à partir de modèles personnalisables.'],
   'LJDC':['Jeux interactifs','Les Jeux de Carlos réunissent jeux de hasard et animations de bowling.']
 };
+const lastProjects = ['FL Rénovation','Cabinet Dentaire Montrabé','PrixFrance','Turf Predictor Pro'];
 const projects = [
   ...spotlight.map(p => ({...p,category:categories[p.slug],description:p.work,href:'/realisations/'+p.slug})),
   {title:'Lanevo',category:'Logiciel métier',image:'/lanevo/overview.webp',href:'/#logiciel',
@@ -51,7 +52,7 @@ const projects = [
     const [category, description] = captions[p.title] || [p.category,p.description];
     return {...p,category,description,href:p.link,external:true};
   })
-];
+].sort((a,b) => lastProjects.indexOf(a.title) - lastProjects.indexOf(b.title));
 const digits = n => String(n).padStart(2,'0');
 const arrow = icon('<path d="M3 12h18m-7-7 7 7-7 7"/>');
 const wheel = icon('<rect x="7" y="5" width="10" height="14" rx="1.5"/><path d="M4 7 1.5 8v8L4 17M20 7l2.5 1v8L20 17"/>');
