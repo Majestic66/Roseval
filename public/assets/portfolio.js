@@ -1,0 +1,190 @@
+const root = document.querySelector('.rv-work');
+if (root) mount(root);
+
+function mount(root) {
+  const stage = root.querySelector('.rv-stage');
+  const modes = root.querySelector('.rv-modes');
+  const controls = stage.querySelector('.rv-controls');
+  const slides = [...stage.querySelectorAll('.rv-slide')];
+  const screens = slides.map(s => s.querySelector('.rv-screen'));
+  const ticks = [...controls.querySelectorAll('.rv-track button')];
+  const status = stage.querySelector('[aria-live]');
+  const total = slides.length;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const wrap = n => (n % total + total) % total;
+  const distance = n => wrap(n + total / 2) - total / 2;
+  let index = 0, position = 0, frame = 0, width = 0, active = false;
+  let drag = null, blockClick = false;
+
+  // Project only the near side of the wheel. The back is hidden at the wrap point.
+  function paint(value) {
+    position = value;
+    screens.forEach((screen, i) => {
+      const d = distance(i - value);
+      const depth = Math.abs(d);
+      const slide = slides[i];
+      slide.style.visibility = depth >= 2 ? 'hidden' : '';
+      if (depth >= 2) return;
+      const angle = d * .76;
+      const x = Math.sin(angle) * width * 1.30;
+      const z = (Math.cos(angle)-1) * width * 1.30;
+      screen.style.transform = 'translate3d('+x+'px,0,'+z+'px) rotateY('+angle+'rad)';
+      screen.style.setProperty('--shade', Math.min(1, depth));
+      screen.style.opacity = Math.min(1, 2-depth);
+      slide.style.zIndex = String(Math.round((2-depth)*5));
+    });
+  }
+
+  function go(next, instant = false) {
+    cancelAnimationFrame(frame);
+    if (!instant) root.classList.remove('rv-arrive');
+    const start = position;
+    const delta = distance(next - start);
+    const old = slides[index];
+    const changed = index !== wrap(next);
+    index = wrap(next);
+    if (changed && document.activeElement===old) {
+      slides[index].removeAttribute('aria-hidden');
+      if (Math.abs(delta)>1) controls.lastElementChild.focus({preventScroll:true});
+      else slides[index].focus({preventScroll:true});
+    }
+    slides.forEach((slide,i) => {
+      slide.classList.toggle('is-current',i===index);
+      slide.tabIndex = i === index ? 0 : -1;
+      if (i===index) {
+        ticks[i].setAttribute('aria-current','true');
+        slide.removeAttribute('aria-hidden');
+      } else {
+        ticks[i].removeAttribute('aria-current');
+        slide.setAttribute('aria-hidden','true');
+      }
+    });
+    controls.querySelector('.rv-number').textContent = String(index+1).padStart(2,'0');
+    status.textContent = (index+1)+' sur '+total+' — '+ticks[index].title;
+    if (instant || reduced.matches || Math.abs(delta)<.001) return paint(index);
+    if (changed) slides[index].querySelector('.rv-copy').animate?.(
+      [{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],
+      {duration:395,easing:'cubic-bezier(.2,.72,.24,1)'});
+    const begin = performance.now();
+    const duration = Math.min(790,370+Math.abs(delta)*165);
+    function move(now) {
+      const t = Math.max(0,Math.min(1,(now-begin)/duration));
+      paint(start+delta*(1-Math.pow(1-t,3.5)));
+      if (t<1) frame = requestAnimationFrame(move);
+      else paint(index);
+    }
+    frame = requestAnimationFrame(move);
+  }
+
+  function resize() {
+    if (!active) return;
+    width = screens[0].offsetWidth;
+    paint(position);
+  }
+  function setMode(wheel) {
+    cancelAnimationFrame(frame);
+    drag = null;
+    active = wheel;
+    root.classList.remove('is-dragging','rv-arrive');
+    root.classList.toggle('rv-3d',wheel);
+    controls.hidden = !wheel;
+    for (const button of modes.children) button.setAttribute('aria-pressed',String((button.dataset.mode==='wheel')===wheel));
+    if (wheel) {
+      stage.setAttribute('aria-roledescription','carrousel');
+      resize();
+      go(index,true);
+    } else {
+      stage.removeAttribute('aria-roledescription');
+      slides.forEach((slide,i) => {
+        slide.removeAttribute('style');
+        screens[i].removeAttribute('style');
+        slide.removeAttribute('aria-hidden');
+        slide.removeAttribute('tabindex');
+        slide.classList.remove('is-current');
+      });
+    }
+  }
+  modes.addEventListener('click',e => {
+    const button = e.target.closest('button');
+    if (!button) return;
+    setMode(button.dataset.mode==='wheel');
+    if (location.hash==='#grille' && active) history.replaceState(null,'',location.pathname+location.search);
+  });
+  controls.firstElementChild.onclick = () => go(index-1);
+  controls.lastElementChild.onclick = () => go(index+1);
+  ticks.forEach((tick,i) => tick.onclick = () => go(i));
+  stage.addEventListener('keydown',e => {
+    if (!active || e.altKey || e.ctrlKey || e.metaKey) return;
+    const dest = {ArrowLeft:index-1,ArrowRight:index+1,Home:0,End:total-1}[e.key];
+    if (dest===undefined) return;
+    e.preventDefault();
+    go(dest);
+    if (ticks.includes(e.target)) ticks[index].focus({preventScroll:true});
+  });
+
+  // One step per horizontal trackpad gesture. Let vertical scrolling pass through.
+  let lastWheel = 0, sum = 0, stepped = false;
+  stage.addEventListener('wheel',e => {
+    if (!active || e.ctrlKey || drag) return;
+    const dx = e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX;
+    if (!dx || (!e.shiftKey && Math.abs(dx)<=Math.abs(e.deltaY))) return;
+    e.preventDefault();
+    if (e.timeStamp-lastWheel>250 || sum*dx<0) { sum=0; stepped=false; }
+    lastWheel=e.timeStamp;
+    if (stepped) return;
+    sum += dx*(e.deltaMode ? 30 : 1);
+    if (Math.abs(sum)>=32) { stepped=true; go(index+Math.sign(sum)); }
+  },{passive:false});
+
+  stage.addEventListener('pointerdown',e => {
+    blockClick=false;
+    if (!active || !e.isPrimary || e.button!==0 || e.target.closest('button,.rv-action')) return;
+    drag = {id:e.pointerId,x:e.clientX,y:e.clientY,start:position,base:index};
+  });
+  stage.addEventListener('pointermove',e => {
+    if (drag?.id!==e.pointerId) return;
+    const dx = drag.x-e.clientX, dy = drag.y-e.clientY;
+    if (!drag.moving) {
+      if (Math.max(Math.abs(dx),Math.abs(dy))<7) return;
+      if (Math.abs(dy)>Math.abs(dx)) { drag=null; return; }
+      drag.moving=true;
+      blockClick=true;
+      stage.setPointerCapture(e.pointerId);
+      root.classList.add('is-dragging');
+      cancelAnimationFrame(frame);
+    }
+    if (!reduced.matches) paint(drag.start+Math.max(-1,Math.min(1,dx/(width*.72))));
+  });
+  function finish(e) {
+    if (e.type==='lostpointercapture' && e.target!==stage) return;
+    if (drag?.id!==e.pointerId) return;
+    const state=drag;
+    drag=null;
+    root.classList.remove('is-dragging');
+    if (!state.moving) return;
+    const dx=state.x-e.clientX;
+    const step=e.type==='pointerup' && Math.abs(dx)>Math.min(55,width*.11) ? Math.sign(dx) : 0;
+    go(state.base+step);
+  }
+  for(const name of ['pointerup','pointercancel','lostpointercapture']) stage.addEventListener(name,finish);
+  stage.addEventListener('click',e => {
+    if (!active) return;
+    if (blockClick && e.detail) { e.preventDefault();return; }
+    const i=slides.indexOf(e.target.closest('.rv-slide'));
+    if (i>=0 && i!==index) {e.preventDefault();go(i);}
+  },true);
+  if ('ResizeObserver' in window) new ResizeObserver(resize).observe(screens[0]);
+  else window.addEventListener('resize',resize);
+  setMode(location.hash!=='#grille');
+  modes.hidden=false;
+  if (active && !reduced.matches && 'IntersectionObserver' in window) {
+    const entrance = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      entrance.disconnect();
+      if (!active) return;
+      root.classList.add('rv-arrive');
+      setTimeout(() => root.classList.remove('rv-arrive'), 1050);
+    });
+    entrance.observe(stage);
+  }
+}
