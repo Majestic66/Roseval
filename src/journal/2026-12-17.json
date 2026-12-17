@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-17",
+  "slug": "tri-naturel-javascript-references-produits",
+  "category": "Code",
+  "title": "Comment trier A2 avant A10 en JavaScript ?",
+  "excerpt": "Dans un catalogue, la poignée P-10 se glisse parfois entre P-1 et P-2. Corrigez le tri avec Intl.Collator et vérifiez le résultat sur deux pages.",
+  "image": "/portfolio/ap-design.webp",
+  "alt": "Page d’accueil d’AP Agencement Toulouse avec une cuisine aménagée et le lien Boutique dans le menu",
+  "tags": [
+    "JavaScript",
+    "E-commerce",
+    "Tri naturel",
+    "Intl.Collator"
+  ],
+  "summary": "Pour classer des références qui mélangent lettres et chiffres, créez un comparateur Intl.Collator avec l’option numeric activée. Appliquez-le au catalogue complet avant de découper les résultats en pages.",
+  "content": "## Pourquoi la dixième poignée passe-t-elle avant la deuxième ?\n\nImaginez une boutique de quincaillerie qui vend douze modèles de poignées. Sur la première page, trois emplacements sont disponibles. Le client voit **P-1, P-10 et P-11**. Il a pourtant sous les yeux un échantillon marqué P-2. Où est passée sa poignée ?\n\nPar défaut, la méthode sort() de JavaScript compare les chaînes de caractères dans l’ordre des unités de code UTF-16. Dans notre exemple, le préfixe P- est identique. Le premier chiffre qui suit suffit à départager P-10 et P-2. Le 1 arrive avant le 2, et la comparaison s’arrête là.\n\nLe **tri naturel** lit les chiffres consécutifs comme un nombre. Il compare donc 10 à 2. C’est utile aussi pour des fichiers nommés Photo 2 et Photo 10, ou pour des plans de cuisine classés par numéro de version.\n\n## Un exemple à essayer dans la console du navigateur\n\nCopiez ce bloc dans la console d’une page de test. Les références sont volontairement dans le désordre pour que vous puissiez comparer les trois résultats.\n\n```js\nconst refs = [\"P-10\", \"P-2\", \"P-11\", \"P-1\", \"P-3\", \"P-12\"];\nconst ordre = new Intl.Collator(\"fr\", { numeric: true });\n\nconst classique = [...refs].sort();\nconst naturel = [...refs].sort(ordre.compare);\n\nconsole.log(classique.slice(0, 3));\nconsole.log(naturel.slice(0, 3));\nconsole.log(naturel.slice(3, 6));\n```\n\nLa première ligne affiche P-1, P-10 et P-11. La deuxième donne **P-1, P-2 et P-3**. Sur la page suivante, vous retrouvez P-10, P-11 et P-12.\n\nLe comparateur est créé une seule fois. La notation [...refs] copie le tableau avant le tri, car sort() change directement l’ordre du tableau qu’on lui donne. Vous pouvez ainsi revenir à la sélection initiale, par exemple quand le client choisit « Ordre de la boutique ».\n\n## Le piège des pages triées séparément\n\nReprenez les trois premiers articles reçus dans l’exemple. Vous avez P-10, P-2 et P-11. Même avec un comparateur parfait, la première position reviendra à P-2. **P-1 se trouve dans le lot suivant.** Le navigateur ne peut pas faire remonter une référence qu’il n’a pas reçue.\n\nSi votre catalogue tient en mémoire, triez la liste complète avant d’en extraire les trois premiers produits. Si le serveur envoie déjà les résultats par pages, demandez à votre développeur d’appliquer la règle de tri côté serveur avant la pagination. Fournissez-lui les six références et les deux pages attendues. Ce petit jeu de données permet de vérifier que la boutique et son moteur de recherche suivent la même logique.\n\n## Que faire de P-02 et P-2 ?\n\nDans l’exemple, ordre.compare(\"P-02\", \"P-2\") renvoie zéro. Pour le classement numérique, les deux références sont à égalité. Elles peuvent pourtant correspondre à deux pièces distinctes dans votre stock.\n\nConservez les codes d’origine. Si les deux produits existent, choisissez une règle pour les départager, par exemple la référence la plus courte en premier, puis un identifiant unique en dernier recours. Un résultat de comparaison égal à zéro ne suffit jamais à décider de fusionner deux fiches.\n\n## Comment valider le tri avant la mise en ligne ?\n\n1. Créez les six fiches fictives sur une boutique de test. Affichez trois produits par page et choisissez le tri par référence.\n2. Vérifiez que P-3 termine la première page et que P-10 commence la suivante. Revenez en arrière et contrôlez que chaque référence apparaît une seule fois sur l’ensemble des deux pages.\n3. Ajoutez P-02. Vérifiez que les sept fiches restent accessibles et que P-2 et P-02 ouvrent chacune le bon produit.\n4. Passez au tri par prix. Pour ce mode, utilisez le montant numérique enregistré dans le catalogue. Le libellé affiché avec sa virgule et son symbole monétaire sert à la lecture.\n\nSi vous confiez la correction à un prestataire, joignez une capture de la fin de la première page et du début de la deuxième. C’est précisément à cette frontière qu’un tri local peut donner l’illusion que tout fonctionne.",
+  "quiz": {
+    "question": "Le serveur envoie P-10, P-2 et P-11. P-1 reste sur la deuxième page. Quelle correction fera apparaître P-1 en tête ?",
+    "options": [
+      "Activer le tri naturel dans chaque page reçue",
+      "Trier toutes les références sur le serveur avant de former les pages",
+      "Retirer le préfixe P- avant de trier les trois fiches reçues"
+    ],
+    "answer": 1,
+    "explanation": "Le navigateur ne dispose que de trois fiches. Le serveur doit établir l’ordre global pour inclure P-1 dans le premier envoi."
+  },
+  "takeaways": [
+    "Utilisez Intl.Collator avec numeric pour comparer les nombres inclus dans un libellé.",
+    "Triez avant de paginer et contrôlez la jonction entre deux pages.",
+    "Gardez les zéros en tête et identifiez chaque produit par une clé unique."
+  ],
+  "relatedLinks": [
+    {
+      "url": "/realisations/ap-design",
+      "label": "Découvrir le projet de boutique en ligne AP Design"
+    },
+    {
+      "url": "/blog/site-vitrine-vs-ecommerce",
+      "label": "Choisir entre un site vitrine et une boutique en ligne"
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://developer.mozilla.org/fr/docs/Web/JavaScript/Reference/Global_Objects/Intl/Collator/Collator",
+      "label": "MDN — Intl.Collator et son option numeric"
+    },
+    {
+      "url": "https://developer.mozilla.org/fr/docs/Web/JavaScript/Reference/Global_Objects/Array/sort",
+      "label": "MDN — Fonctionnement de sort() et modification du tableau"
+    },
+    {
+      "url": "https://tc39.es/ecma402/#sec-intl-collator-constructor",
+      "label": "Ecma International — Spécification ECMA-402 du constructeur Intl.Collator"
+    }
+  ]
+}
