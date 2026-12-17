@@ -3,17 +3,17 @@
     {
       "id": 11,
       "slug": "idees-publications-menuisier",
-      "title": "6 idées de publications pour montrer votre menuiserie",
-      "excerpt": "Montrez vos gestes, vos matières et vos réalisations avec des sujets simples à personnaliser.",
+      "title": "Menuisier, que publier sur les réseaux sociaux ? 6 idées",
+      "excerpt": "Un assemblage, une finition, une question fréquente… Trouvez six idées de publications à partir de ce qui se passe déjà dans votre atelier.",
       "content": "## La finition et la matière\n\nUn détail de finition : photographiez un assemblage ou une poignée et expliquez votre choix.\n\nUne matière : montrez le bois utilisé, son aspect et les conseils d’entretien adaptés.\n\n## Du geste à la réalisation\n\nUn geste : présentez une étape de fabrication avec une phrase sur son utilité.\n\nUne réalisation : expliquez le besoin, les contraintes et la solution réalisée.\n\n## Une question ou un chantier en cours\n\nUne question fréquente : répondez simplement à une interrogation de vos clients.\n\nUn chantier en cours : partagez une étape sans annoncer un résultat encore à venir. Choisissez ensuite un sujet dans l’atelier, ajoutez votre photo et adaptez le texte avant publication.",
-      "image": "/examples/architecture.webp",
+      "image": "/journal/idees-publications-menuisier.png",
       "date": "2026-09-28",
       "readTime": "2 min",
       "category": "Conseils artisans",
       "tags": [
-        "Bois & menuiserie",
-        "Artisans",
-        "Roseval Kits"
+        "Menuiserie",
+        "Réseaux sociaux",
+        "Idées de publications"
       ],
       "kit": true,
       "takeaways": [
@@ -31,22 +31,23 @@
         ],
         "answer": 1,
         "explanation": "Un gros plan attire le regard. Une phrase sur la façon dont les pièces se rejoignent aide le client à apprécier le travail."
-      }
+      },
+      "alt": "Échantillons de bois en éventail et cadre photo en verre rose"
     },
     {
       "id": 10,
       "slug": "presenter-chantier-renovation",
-      "title": "Présenter un chantier : du besoin au résultat",
-      "excerpt": "Une trame simple pour raconter une rénovation sans exagérer ses résultats.",
+      "title": "Comment présenter un chantier de rénovation avant et après ?",
+      "excerpt": "Du besoin initial aux finitions, voici comment associer les photos avant et après à un récit précis des travaux réalisés.",
       "content": "## Quel était le besoin ?\n\nCommencez par le besoin du client : quel espace fallait-il améliorer et pour quel usage ?\n\nPrésentez les contraintes réellement rencontrées : dimensions, circulation ou éléments à conserver.\n\n## Comment montrer la transformation ?\n\nPhotographiez l’avant et l’après depuis un angle comparable. Gardez une lumière aussi proche que possible pour rendre la comparaison lisible.\n\nDécrivez votre intervention et les matériaux retenus. Évitez les promesses de performance que vous ne pouvez pas vérifier.\n\n## Que vérifier avant de publier ?\n\nDemandez l’autorisation de publier les photos et retirez les informations personnelles visibles. Dans l’atelier, choisissez la composition Avant / après et importez vos deux images.",
-      "image": "/portfolio/ap-design.webp",
+      "image": "/journal/presenter-chantier-renovation.png",
       "date": "2026-09-28",
       "readTime": "2 min",
       "category": "Conseils artisans",
       "tags": [
-        "Rénovation & habitat",
-        "Artisans",
-        "Roseval Kits"
+        "Rénovation",
+        "Avant-après",
+        "Photos de chantier"
       ],
       "kit": true,
       "takeaways": [
@@ -64,22 +65,23 @@
         ],
         "answer": 0,
         "explanation": "Un repère fixe, comme l’angle d’une fenêtre, aide à comparer les deux images et à identifier ce qui a changé."
-      }
+      },
+      "alt": "Maison à moitié dessinée en filaire et à moitié construite"
     },
     {
       "id": 9,
       "slug": "photos-site-artisan",
-      "title": "Préparer les photos de votre site artisan",
-      "excerpt": "Les images à réunir pour expliquer votre métier et rassurer vos futurs clients.",
-      "content": "## Quatre vues pour raconter votre métier\n\nPréparez une sélection courte : une vue générale de réalisation, un détail de finition, un geste au travail et une photo de votre équipe si elle souhaite apparaître.\n\nNettoyez l’objectif, utilisez une lumière naturelle et évitez les arrière-plans qui détournent l’attention du travail.\n\n## Des images prêtes à publier\n\nPour chaque photo, notez le type de projet, votre intervention et les éléments à expliquer. Conservez les originaux pour le site et créez des versions adaptées aux réseaux.\n\nVérifiez que vous disposez des autorisations de diffusion nécessaires. Ne présentez pas une image de démonstration comme votre propre chantier.\n\n## Décliner la sélection sur vos supports\n\nUtilisez Roseval Kits pour créer une publication cohérente avec votre identité. Pour un site complet, réunissez aussi vos services, votre zone d’intervention et vos coordonnées.",
-      "image": "/portfolio/fl-renovation.webp",
+      "title": "Quelles retouches photo avec l’IA pour un site artisan ?",
+      "excerpt": "Quatre prises de vue pour votre site artisan et un exemple de retouche photo avec l’IA pour montrer les finitions sans dénaturer le résultat.",
+      "content": "**Recadrez la photo et corrigez l’exposition si nécessaire.** Si vous utilisez une IA pour modifier des photos de chantier, gardez une règle simple. Le client doit pouvoir retrouver sur place chaque détail qu’il voit à l’écran.\n\n## Peut-on effacer un défaut avec l’IA ?\n\nSur une photo de cuisine, un carton masque le bas d’un meuble. Un outil de remplissage génératif peut inventer la plinthe cachée. Déplacez le carton et reprenez la photo. Si vous ne pouvez plus revenir sur place, choisissez un cadrage plus serré.\n\nComparez l’original et la retouche côte à côte en zoomant sur les joints, les arêtes et le veinage du bois. Si une ligne a bougé ou qu’une finition a changé de couleur, revenez à l’original.\n\n## Quatre vues pour raconter votre métier\n\nPréparez une sélection courte : une vue générale de réalisation, un détail de finition, un geste au travail et une photo de votre équipe si elle souhaite apparaître.\n\nNettoyez l’objectif, utilisez une lumière naturelle et évitez les arrière-plans qui détournent l’attention du travail.\n\n## Des images prêtes à publier\n\nPour chaque photo, notez le type de projet, votre intervention et les éléments à expliquer. Conservez les originaux pour le site et créez des versions adaptées aux réseaux.\n\nVérifiez que vous disposez des autorisations de diffusion nécessaires. Ne présentez pas une image de démonstration comme votre propre chantier.\n\n## Décliner la sélection sur vos supports\n\nUtilisez Roseval Kits pour créer une publication cohérente avec votre identité. Pour un site complet, réunissez aussi vos services, votre zone d’intervention et vos coordonnées.",
+      "image": "/journal/photos-site-artisan.png",
       "date": "2026-09-28",
       "readTime": "2 min",
       "category": "Conseils artisans",
       "tags": [
-        "Communication",
-        "Artisans",
-        "Roseval Kits"
+        "Photos de chantier",
+        "Retouche photo par IA",
+        "Site artisan"
       ],
       "kit": true,
       "takeaways": [
@@ -97,22 +99,23 @@
         ],
         "answer": 2,
         "explanation": "L’original conserve les détails utiles pour créer plusieurs cadrages sans dépendre d’une version déjà réduite."
-      }
+      },
+      "alt": "Objectif photographique aux reflets violets et cuivrés"
     },
     {
       "id": 1,
       "slug": "seo-local-toulouse-2026",
-      "title": "SEO local à Toulouse : les priorités pour un artisan",
+      "title": "Comment améliorer son SEO local à Toulouse quand on est artisan ?",
       "excerpt": "Fiche Google, pages de services, réalisations et suivi des demandes : les priorités pour améliorer la visibilité locale d’un artisan à Toulouse.",
       "content": "Le référencement local aide une entreprise à être trouvée lorsqu’un client recherche une prestation dans sa zone d’intervention. Pour un artisan toulousain, le premier travail consiste à présenter clairement le métier, les services et les preuves du travail réalisé. Une position précise ne peut pas être promise.\n\n## 1. Vérifier la fiche Google et les coordonnées\n\nVérifiez le nom de l’entreprise, la catégorie correspondant réellement à votre activité, les horaires et le lien vers votre site. Indiquez une adresse accueillant du public uniquement si c’est le cas. Votre téléphone et votre zone d’intervention doivent rester cohérents entre la fiche et le site.\n\nGoogle explique que le classement local dépend principalement de la pertinence, de la distance et de la popularité. Votre travail sur les contenus peut améliorer la compréhension de votre activité ; il ne change pas votre distance par rapport à la personne qui cherche.\n\n## 2. Répondre à un besoin précis sur chaque page\n\nUne page de service doit permettre de comprendre ce que vous faites, pour qui, où et comment demander un devis. Par exemple, une page de rénovation peut expliquer les travaux pris en charge, montrer une réalisation et indiquer les informations à fournir pour une première estimation.\n\nÉvitez de reproduire exactement le même texte pour chaque commune. Une page locale se justifie lorsqu’elle apporte des informations propres au lieu ou à un projet réellement réalisé. La simple répétition du nom Toulouse ne rend pas une page plus utile.\n\n## 3. Montrer des réalisations et recueillir des retours\n\nPrésentez le besoin initial, le travail effectué et des photos que vous êtes autorisé à utiliser. Un exemple concret permet au visiteur de comparer votre prestation à son propre projet. Distinguez les résultats mesurés des impressions rapportées dans un témoignage.\n\nAprès une prestation, vous pouvez inviter vos clients à raconter leur expérience avec leurs propres mots, sans récompense ni exigence d’avis positif. Répondez aux retours avec des informations utiles. Une mention pertinente sur le site d’un partenaire ou d’un client peut également aider les visiteurs à vous découvrir.\n\n## 4. Vérifier l’accès aux pages\n\nLes pages importantes doivent fonctionner sur mobile, disposer de liens accessibles et présenter leur contenu sans obstacle. Contrôlez les erreurs de pages, les redirections d’anciennes adresses et le sitemap. Dans Search Console, vérifiez quelles pages sont indexées avant de conclure à un problème de positionnement.\n\n## 5. Mesurer les demandes, pas seulement les visites\n\nSuivez les clics et impressions dans Search Console, puis les demandes réellement reçues par formulaire, téléphone ou e-mail. Une hausse des visites n’est pas automatiquement une hausse de clients. Notez le service demandé, la zone et la suite donnée au contact dans votre suivi commercial.\n\nCommencez par une page de service prioritaire et une réalisation documentée. Comparez ensuite les requêtes et les contacts sur des périodes comparables, en tenant compte de la saisonnalité et du délai de réexploration des pages.",
-      "image": "/assets/toulouse-garonne.webp",
+      "image": "/journal/seo-local-toulouse-2026.png",
       "date": "2026-02-15",
       "readTime": "8 min",
       "category": "SEO",
       "tags": [
-        "SEO Local",
-        "Google My Business",
-        "Toulouse"
+        "SEO local",
+        "Fiche d’établissement Google",
+        "Artisans à Toulouse"
       ],
       "takeaways": [
         "Garder des coordonnées et une zone d’intervention cohérentes.",
@@ -150,7 +153,8 @@
         ],
         "answer": 1,
         "explanation": "Vérifiez les horaires, le téléphone et l’adresse publiée, puis testez le lien d’itinéraire si vous recevez du public."
-      }
+      },
+      "alt": "Repère de carte rose au-dessus de commerces en brique"
     },
     {
       "id": 6,
@@ -158,15 +162,14 @@
       "title": "Site web à petit budget à Toulouse : que comparer ?",
       "excerpt": "Comparez les formules Roseval à 39 € HT par mois et dès 399 € HT sur devis : pages, contenus, maintenance, accès et coûts à préciser.",
       "content": "Un site web à petit budget commence par un périmètre précis. Pour une petite entreprise, l’essentiel peut être de présenter les prestations, montrer quelques réalisations et faciliter une prise de contact. Le choix se fait sur le coût total et les livrables, pas uniquement sur le prix affiché.\n\n## La formule mensuelle Roseval\n\nLa formule simple commence à 39 € HT par mois pour 3 à 5 pages sur une base existante, avec une modification mensuelle et un engagement minimum de 12 mois. Au tarif de départ, le montant minimal sur cette période est de 468 € HT. Les modalités d’hébergement, de nom de domaine et de sortie sont précisées au devis.\n\n## La création sur devis\n\nLe projet sur mesure commence à 399 € HT. Le budget final dépend des pages, des contenus et des fonctions retenues. Il ne faut pas comparer directement ce prix de départ à douze mensualités sans vérifier que les deux périmètres correspondent. La maintenance à 50 € par mois est une prestation distincte.\n\n## Ce qui aide à maîtriser le budget\n\nPréparez votre logo, vos coordonnées, vos prestations et des photos utilisables. Classez vos exemples de réalisations et formulez l’action principale attendue du visiteur : appeler, demander un devis ou prendre contact. Un contenu prêt évite des allers-retours et aide à réserver le budget au travail réellement nécessaire.\n\n## Les points à demander dans le devis\n\n1. Le nombre de pages et les fonctionnalités prévues.\n2. Les textes, photos et éléments graphiques à fournir ou à produire.\n3. Les retours et modifications compris dans le projet.\n4. L’hébergement, le domaine et leurs renouvellements.\n5. Les accès, droits et fichiers remis à la livraison.\n6. Le suivi, la maintenance et les conditions de sortie.\n\n## Choisir une solution adaptée à son activité\n\nUne entreprise de rénovation peut commencer par ses prestations, quelques chantiers et un formulaire. Une boutique qui doit gérer un catalogue, des paiements et des livraisons a d’autres besoins. Décrivez votre fonctionnement avant de choisir une formule : cela permet de distinguer ce qui est utile au lancement de ce qui peut attendre.",
-      "image": "/examples/creatif.webp",
+      "image": "/journal/creation-site-internet-pas-cher-toulouse.png",
       "date": "2026-03-01",
       "readTime": "5 min",
       "category": "Web Design",
       "tags": [
-        "Site Pas Cher",
-        "Toulouse",
-        "Budget",
-        "Création Site"
+        "Création de site",
+        "Budget web",
+        "Toulouse"
       ],
       "takeaways": [
         "Comparer le périmètre et le coût sur une même durée.",
@@ -198,23 +201,23 @@
         ],
         "answer": 0,
         "explanation": "Additionnez création, hébergement, maintenance et options sur la même période. Vérifiez aussi les conditions de renouvellement."
-      }
+      },
+      "alt": "Pièces empilées devant une fenêtre de navigateur"
     },
     {
       "id": 7,
       "slug": "refonte-site-internet-artisan-occitanie",
-      "title": "Refonte de site internet pour artisan en Occitanie : Modernisez votre image",
-      "excerpt": "Votre ancien site ne vous apporte plus de clients ? La refonte de site pour artisan en Occitanie est la solution pour booster votre visibilité locale.",
-      "content": "## Où le visiteur hésite-t-il ?\n\nEn tant qu'artisan en Occitanie, votre site internet est souvent le premier contact avec vos futurs clients. Si votre site date d'il y a 5 ou 10 ans, il risque de donner une image vieillissante de votre savoir-faire.\n\n## Les priorités de la refonte\n\nLa refonte de site internet pour artisan permet de :\n- **Améliorer l'ergonomie mobile** (plus de 60% des recherches se font sur smartphone).\n- **Mettre en avant vos réalisations** avec des galeries photos modernes et rapides.\n- **Optimiser la conversion** avec des boutons de contact et de demande de devis clairs.\n\nQue vous soyez à Toulouse, Albi ou Carcassonne, nous vous accompagnons pour transformer votre vieux site en un véritable outil de vente adapté aux attentes des clients d'aujourd'hui.",
-      "image": "/journal/refonte-site-internet-artisan-occitanie.jpg",
+      "title": "Comment refaire son site d’artisan en Occitanie ?",
+      "excerpt": "Testez sur téléphone le parcours qui mène d’une photo de chantier à une demande de devis pour choisir les priorités de votre refonte.",
+      "content": "**Commencez par demander à quelqu’un de trouver une réalisation proche de son projet et de vous contacter depuis son téléphone.** Observez le premier endroit où cette personne hésite.\n\n## Du chantier au devis sur mobile\n\nUn visiteur cherche un artisan pour remplacer ses fenêtres à Albi. Il découvre une galerie de douze photos sans légende. Comment savoir si vous intervenez chez lui et si vous posez le type de fenêtre qu’il souhaite ?\n\nSous une réalisation pertinente, précisez le type de pose, la commune si vous pouvez la publier et la contrainte résolue. Ajoutez un bouton « Demander un devis pour mes fenêtres » qui ouvre le formulaire avec la prestation déjà sélectionnée.\n\n## Que faut-il refaire en priorité ?\n\n1. Si la galerie tarde à apparaître, réduisez le poids des photos envoyées au téléphone.\n2. Si la zone d’intervention est difficile à trouver, indiquez-la près des réalisations.\n3. Si le formulaire décourage le visiteur, limitez les champs obligatoires à ceux nécessaires pour lui répondre.\n\nRefaites le même exercice avec une autre personne. Allez jusqu’à la réception d’une demande de test dans votre boîte mail.",
+      "image": "/journal/refonte-site-internet-artisan-occitanie.png",
       "date": "2026-03-05",
       "readTime": "6 min",
       "category": "Web Design",
       "tags": [
-        "Refonte Site",
-        "Artisan",
-        "Occitanie",
-        "Visibilité"
+        "Refonte de site",
+        "Ergonomie mobile",
+        "Artisans en Occitanie"
       ],
       "summary": "Avant de refaire votre site, essayez de demander un devis depuis un téléphone. Repérez la première difficulté rencontrée et utilisez-la pour fixer une priorité à la refonte.",
       "quiz": {
@@ -231,23 +234,23 @@
         "Testez le parcours sur mobile.",
         "Conservez les pages utiles et leurs adresses.",
         "Vérifiez le formulaire après la refonte."
-      ]
+      ],
+      "alt": "Fenêtre de navigateur qui se décompose en cubes de verre"
     },
     {
       "id": 8,
       "slug": "prix-creation-site-vitrine",
-      "title": "Prix d’un site vitrine : comparer les offres Roseval",
+      "title": "Quel est le prix d’un site vitrine chez Roseval Design ?",
       "excerpt": "Site vitrine dès 399 € HT ou formule à 39 € HT par mois : comparez le périmètre, les frais récurrents et les conditions du devis Roseval.",
       "content": "Le prix d’un site vitrine dépend du nombre de pages, du contenu à préparer et des fonctionnalités. Chez Roseval Design, deux approches sont proposées : une formule simple mensuelle et une création sur devis. Voici les repères pour les comparer.\n\n## Formule simple : dès 39 € HT par mois\n\nCette formule prévoit 3 à 5 pages sur une base existante, une modification par mois et un engagement minimum de 12 mois. Au tarif de départ, le montant minimal est donc de 39 × 12 = 468 € HT. Le devis précise les éléments inclus et les conditions au-delà de cette période.\n\n## Projet sur mesure : dès 399 € HT\n\nCe montant est un prix de départ, pas un tarif universel pour tout site. Le devis définit les pages, les fonctionnalités, les contenus, les retours, le calendrier et les modalités de livraison. Une prestation supplémentaire peut modifier le budget.\n\n## Les frais récurrents à préciser\n\nL’hébergement, le nom de domaine et leurs renouvellements doivent être détaillés. La maintenance expert à 50 € par mois est une prestation distincte. Les accès remis, les droits sur les éléments créés et les conditions de sortie doivent également être définis avant de s’engager.\n\n## Comment comparer deux devis\n\nComparez d’abord la même durée et les mêmes livrables. Un prix mensuel et un prix de création ne couvrent pas nécessairement le même service. Faites préciser qui rédige les textes, prépare les images et réalise les mises à jour. Vérifiez aussi ce qui se passe si vous souhaitez ajouter une page ou changer de prestataire.\n\n## Les informations utiles pour une estimation\n\n1. Votre activité, votre public et votre zone d’intervention.\n2. Les pages nécessaires et l’action attendue du visiteur.\n3. Vos contenus disponibles : logo, photos, textes et réalisations.\n4. Les fonctions particulières et les intégrations attendues.\n5. Votre calendrier et le mode de suivi souhaité.\n\nCes éléments permettent de construire un devis compréhensible. Pour voir comment un site s’articule avec l’identité d’une entreprise, consultez les réalisations FL Rénovation, DPC Immobilier et AP Design.",
-      "image": "/portfolio/dpc-immobilier.webp",
+      "image": "/journal/prix-creation-site-vitrine.png",
       "date": "2026-03-10",
       "readTime": "7 min",
       "category": "Stratégie",
       "tags": [
-        "Prix Site",
-        "Tarifs",
-        "Site Vitrine",
-        "Budget"
+        "Prix site vitrine",
+        "Maintenance web",
+        "Devis"
       ],
       "takeaways": [
         "39 € HT par mois sur 12 mois représentent 468 € HT minimum au tarif de départ.",
@@ -279,22 +282,23 @@
         ],
         "answer": 1,
         "explanation": "Douze fois 39 € donnent 468 € HT. Pour décider, comparez aussi les services inclus et les conditions de sortie."
-      }
+      },
+      "alt": "Calculatrice en verre rose aux touches translucides"
     },
     {
       "id": 2,
       "slug": "site-vitrine-vs-ecommerce",
-      "title": "Site Vitrine vs E-commerce : Quel choix pour votre business ?",
-      "excerpt": "Guide complet pour choisir entre un site vitrine traditionnel et une boutique en ligne selon votre secteur d'activité et vos objectifs.",
-      "content": "Choisir entre un site vitrine et une plateforme e-commerce est une étape cruciale dans la vie de votre entreprise.\n\n## Du premier contact à la commande\n\nLe **site vitrine** est idéal si votre objectif est de présenter vos services, d'asseoir votre crédibilité et de générer des contacts (leads). C'est votre carte de visite numérique haute définition. Il est parfait pour les artisans, les consultants et les professions libérales.\n\nL'**e-commerce**, en revanche, est une véritable machine de vente. Il nécessite une gestion plus complexe (stocks, paiements, livraisons) mais offre une autonomie totale pour générer du chiffre d'affaires 24h/24.\n\n## Que doit pouvoir faire le client ?\n\nQuestions à se poser :\n- Souhaitez-vous encaisser des paiements directement en ligne ?\n- Avez-vous un catalogue produit physique ?\n- Votre activité repose-t-elle sur la prise de rendez-vous ou la vente directe ?\n\nChez Roseval Design, j'analyse votre business model pour vous orienter vers la solution la plus rentable immédiatement.",
-      "image": "/journal/site-vitrine-vs-ecommerce.jpg",
+      "title": "Site vitrine ou e-commerce pour une TPE ?",
+      "excerpt": "Faut-il encaisser en ligne ou recevoir une demande de devis ? Deux exemples pour décider quand une boutique en ligne justifie la gestion des stocks et des livraisons.",
+      "content": "**Choisissez un site vitrine si chaque projet demande un échange avant de fixer le prix. Une boutique en ligne devient utile quand le client peut choisir, payer et organiser la livraison sans vous appeler.**\n\n## Deux produits en bois, deux parcours\n\nUn escalier sur mesure exige des dimensions, un choix d’essence et souvent une visite. Montrez deux réalisations et proposez de joindre un plan à la demande de devis.\n\nUne étagère disponible en trois largeurs se prête à la vente directe. Affichez les dimensions, le prix et les frais de livraison avant le paiement. Prévoyez aussi qui mettra le stock à jour.\n\n## Comment décider si votre activité est mixte ?\n\nReprenez vos dix dernières commandes. Marquez celles que vous auriez pu honorer avec les seules informations d’une fiche produit. Si seules les étagères passent ce test, réservez le panier aux étagères et gardez un formulaire pour les escaliers.\n\nPour vérifier ce choix, demandez à une personne de commander deux étagères puis de faire chiffrer un escalier. Notez le premier écran où elle hésite entre les deux parcours.",
+      "image": "/journal/site-vitrine-vs-ecommerce.png",
       "date": "2026-02-10",
       "readTime": "6 min",
       "category": "Stratégie",
       "tags": [
-        "Site Vitrine",
+        "Site vitrine",
         "E-commerce",
-        "Business"
+        "Vente en ligne"
       ],
       "summary": "Le bon choix dépend du prochain geste de votre client. Si la commande nécessite une visite et un devis, une vitrine peut suffire. Pour des produits à prix fixe, un panier et un paiement en ligne peuvent simplifier la vente.",
       "quiz": {
@@ -311,22 +315,23 @@
         "Définissez l’action attendue du visiteur.",
         "Vérifiez si le prix peut être fixé avant tout échange.",
         "Anticipez la gestion du stock et de la livraison."
-      ]
+      ],
+      "alt": "Boutique miniature installée dans un chariot de courses"
     },
     {
       "id": 3,
       "slug": "ia-web-design-revolution",
-      "title": "L'IA dans le Web Design : Révolution ou Mode Passagère ?",
-      "excerpt": "Analyse des impacts de l'intelligence artificielle sur la création de sites web et les perspectives pour les agences digitales.",
-      "content": "## Explorer plusieurs directions\n\nL'intelligence artificielle n'est plus une promesse futuriste, c'est l'outil qui redéfinit le standard du web design en 2026.\n\nLoin de remplacer le créatif, l'IA agit comme un multiplicateur de force. Elle permet de générer des mises en page adaptatives en temps réel, d'optimiser les images pour un chargement instantané sans perte de qualité, et de personnaliser l'expérience utilisateur selon son comportement.\n\n## Passer de la maquette au site\n\nChez Roseval Design, j'intègre l'IA pour :\n- **Optimisation de la performance** : Code plus propre et plus rapide généré intelligemment.\n- **Expérience Utilisateur (UX)** : Chatbots intelligents capables de conseiller les clients comme des experts humains.\n- **Design Génératif** : Des visuels uniques et impactants créés spécifiquement pour votre marque.\n\nL'IA me permet de livrer des sites ultra-performants en un temps record, vous offrant un avantage compétitif majeur.",
-      "image": "/journal/ia-web-design-revolution.jpg",
+      "title": "Comment tester une maquette web créée avec l’IA générative ?",
+      "excerpt": "Comparez deux maquettes de page d’accueil générées avec le même brief et vérifiez sur mobile si vos visiteurs trouvent le bon bouton.",
+      "content": "**Donnez à l’IA le même contenu pour deux maquettes, puis comparez ce qu’une personne arrive à faire sur chaque version.** Un changement de texte entre les essais peut fausser la comparaison.\n\n## Un brief à essayer dans votre outil de création\n\n« Crée deux versions mobiles d’une page de photographe culinaire. Conserve le titre “Photos de carte pour restaurants”, trois photos et le bouton “Demander un devis”. Dans la première, ouvre sur une grande photo. Dans la seconde, place la proposition et le bouton avant les photos. Utilise uniquement les éléments fournis. »\n\nVérifiez que l’outil a conservé les vrais clichés. Une image générée à la place du portfolio rendrait la comparaison trompeuse.\n\n## Quel écran facilite la prise de contact ?\n\n1. Ouvrez les deux prototypes à la même largeur sur téléphone.\n2. Donnez une consigne concrète à un proche. « Tu ouvres un restaurant et tu veux connaître le prix de dix photos. Où appuies-tu ? »\n3. Notez le premier geste et les hésitations. Inversez l’ordre des écrans avec la personne suivante.\n\nSi tout le monde touche la photo pour demander un tarif, essayez un bouton explicite juste sous celle-ci. Vérifiez le lien et la lisibilité du bouton dans le site réalisé. Une maquette seule ne permet pas de mesurer la vitesse de la page.",
+      "image": "/journal/ia-web-design-revolution.png",
       "date": "2026-02-05",
       "readTime": "10 min",
       "category": "Innovation",
       "tags": [
-        "IA",
-        "Web Design",
-        "Automatisation"
+        "IA générative",
+        "Maquette web",
+        "UX mobile"
       ],
       "summary": "Utilisez l’IA pour explorer plusieurs pistes à partir du même brief. Pour départager les propositions, testez la lisibilité, la navigation et la cohérence avec votre identité sur un vrai écran de téléphone.",
       "quiz": {
@@ -343,23 +348,23 @@
         "Gardez un brief commun pour comparer les propositions.",
         "Testez sur un petit écran.",
         "Vérifiez le contenu et le fonctionnement avant publication."
-      ]
+      ],
+      "alt": "Cerveau en cristal rose et curseur de souris chromé"
     },
     {
       "id": 4,
       "slug": "pourquoi-avoir-site-web-2026",
-      "title": "Pourquoi avoir un site web est essentiel en 2026",
-      "excerpt": "Découvrez l'impact majeur d'une présence en ligne sur votre business et comment un site internet peut transformer votre entreprise.",
-      "content": "Dans un monde où plus de 4 milliards de personnes sont connectées à internet, avoir un site web n'est plus une option mais une nécessité absolue pour toute entreprise qui souhaite réussir. Votre site internet est votre ambassadeur numérique permanent.\n\n## Informer et rassurer les visiteurs\n\nPremièrement, votre site web est votre vitrine 24h/24. Contrairement à une boutique physique, il ne ferme jamais. Il travaille pour vous en permanence, captant l'attention de clients potentiels au moment exact où ils recherchent vos services.\n\nDeuxièmement, la crédibilité. En 2026, une entreprise sans site web professionnel est souvent perçue comme obsolète ou peu fiable. Votre présence en ligne est le gage de votre sérieux et de votre expertise.\n\n## Garder la main sur votre présence en ligne\n\nTroisièmement, la maîtrise de votre image. Contrairement aux réseaux sociaux où vous êtes soumis aux algorithmes, votre site web est votre territoire. Vous y contrôlez le message, le design et l'expérience client de A à Z.\n\nEnfin, l'acquisition de données. Votre site vous permet de comprendre précisément ce que vos clients recherchent, vous permettant d'ajuster votre offre pour maximiser vos profits.",
-      "image": "/journal/pourquoi-avoir-site-web-2026.jpg",
+      "title": "Pourquoi créer un site web quand on a déjà Instagram ?",
+      "excerpt": "Un client vous découvre sur Instagram. Voici comment le guider vers vos prestations, votre zone d’intervention et la bonne demande de devis.",
+      "content": "**Instagram peut faire découvrir votre travail. Une page de votre site peut réunir les informations nécessaires pour vous demander un devis sans parcourir des mois de publications.**\n\n## Que cherche la personne qui clique sur votre profil ?\n\nImaginez une tapissière qui publie la restauration d’un fauteuil. Une personne intéressée veut savoir si son propre fauteuil est accepté, si le transport est possible et quelles photos envoyer pour une estimation.\n\nFaites pointer le lien du profil vers une page qui présente la prestation, la zone desservie et un exemple de restauration. Ajoutez une consigne simple près du formulaire, par exemple « Joignez une vue de face et une photo du dessous du siège ».\n\n## Le test à faire depuis Instagram\n\nOuvrez le lien du profil sur votre téléphone. Cherchez les conditions de transport puis essayez de joindre les deux photos à une demande de test. Vérifiez que le message arrive avec ses pièces jointes.\n\nSi vous répondez encore souvent à la même question en message privé, ajoutez la réponse près de l’étape concernée. Vous pourrez aussi partager directement cette page dans vos réponses.",
+      "image": "/journal/pourquoi-avoir-site-web-2026.png",
       "date": "2026-02-20",
       "readTime": "7 min",
       "category": "Stratégie",
       "tags": [
-        "Site Web",
-        "Business",
-        "Présence En Ligne",
-        "Marketing Digital"
+        "Site professionnel",
+        "Instagram",
+        "Acquisition client"
       ],
       "summary": "Un site permet de réunir vos offres, vos réalisations et vos coordonnées à une adresse stable. Commencez par les questions que vous recevez le plus souvent avant un premier rendez-vous.",
       "quiz": {
@@ -376,24 +381,23 @@
         "Présentez clairement votre activité.",
         "Illustrez vos prestations avec des exemples.",
         "Testez les liens de contact régulièrement."
-      ]
+      ],
+      "alt": "Globe entouré de points lumineux reliés en orbite"
     },
     {
       "id": 5,
       "slug": "definition-importance-seo",
-      "title": "SEO : Définition et importance pour votre visibilité en ligne",
-      "excerpt": "Comprenez ce qu'est le SEO, pourquoi il est crucial pour votre site web et comment il peut booster votre trafic organique.",
-      "content": "## Comment fonctionne le référencement naturel ?\n\nLe SEO (Search Engine Optimization) est l'ensemble des techniques visant à positionner votre site en tête des résultats Google. C'est le canal d'acquisition le plus rentable sur le long terme car il apporte un trafic gratuit et hautement qualifié.\n\nEn 2026, le SEO ne se limite plus aux mots-clés. Google privilégie désormais l'E-E-A-T (Expérience, Expertise, Autorité, Fiabilité). Un contenu expert, bien structuré et rapide à charger sera toujours mieux classé.\n\n## Les trois piliers à travailler\n\nLes trois piliers d'un bon SEO :\n1. **Technique** : Un site responsive, sécurisé (HTTPS) et ultra-rapide (Core Web Vitals).\n2. **Contenu** : Des articles qui répondent réellement aux questions des utilisateurs, avec une sémantique riche et pertinente.\n3. **Netlinking** : La réputation de votre site via des liens provenant d'autres sites de confiance.\n\nInvestir dans le SEO, c'est construire un actif numérique qui prend de la valeur chaque jour, contrairement à la publicité payante qui s'arrête dès que vous coupez le budget.",
-      "image": "/journal/definition-importance-seo.jpg",
+      "title": "Qu’est-ce que le SEO ? Trois vérifications pour votre site",
+      "excerpt": "Découvrez comment le référencement naturel aide une page à être trouvée, puis vérifiez son accès, son contenu et les liens qui y mènent.",
+      "content": "**Le SEO, ou référencement naturel, regroupe les actions qui aident les moteurs de recherche à découvrir une page, à la comprendre et à la proposer en réponse à une recherche.** La position obtenue dépend aussi des autres résultats disponibles.\n\n## Quelle question votre page doit-elle résoudre ?\n\nPrenons une page intitulée « Nos services ». Un propriétaire cherche à faire réparer une porte en bois qui frotte. Si vous proposez cette prestation, un titre comme « Réparation de portes en bois » lui permet de reconnaître le service. Expliquez ensuite les types de réparation possibles et les photos utiles pour un devis.\n\n## Trois vérifications sur une page existante\n\n1. **Accès.** Dans l’outil d’inspection d’URL de Google Search Console, vérifiez si la page est indexée. Si elle est exclue, consultez le motif avant de la réécrire.\n2. **Contenu.** Lisez le titre et les premières lignes à voix haute. Peut-on identifier le service et la prochaine étape sans ouvrir le menu ?\n3. **Liens internes.** Depuis une réalisation pertinente, ajoutez un lien descriptif comme « Voir nos réparations de portes en bois ». Vérifiez qu’il ouvre la bonne page.\n\n## Comment suivre le résultat ?\n\nDans le rapport de performances, filtrez sur cette URL et comparez deux périodes de même durée. Regardez les requêtes, les impressions et les clics. Une hausse des impressions indique davantage d’apparitions dans les résultats. Pour savoir si elle vous apporte des clients, suivez aussi les demandes reçues.",
+      "image": "/journal/definition-importance-seo.png",
       "date": "2026-02-25",
       "readTime": "9 min",
       "category": "SEO",
       "tags": [
         "SEO",
-        "Référencement",
-        "Google",
-        "Visibilité",
-        "Trafic Organique"
+        "Référencement naturel",
+        "Liens internes"
       ],
       "summary": "Le référencement naturel aide les internautes à trouver vos pages depuis un moteur de recherche. Pour débuter, choisissez une question de client et construisez une page qui y répond avec précision.",
       "quiz": {
@@ -410,7 +414,8 @@
         "Associez une intention de recherche à chaque page.",
         "Soignez la navigation et la lisibilité.",
         "Suivez les requêtes qui amènent des visiteurs."
-      ]
+      ],
+      "alt": "Loupe sur une courbe et un histogramme lumineux"
     }
   ],
   "projects": [

@@ -4,8 +4,8 @@
   "category": "Développement logiciel",
   "title": "Comment éviter les doubles réservations dans un planning ?",
   "excerpt": "Une piste se libère à 20 h 30. Peut-on la réserver dès 20 h 30 ? Sept cas pratiques pour vérifier les horaires et un test à deux pour départager les demandes simultanées.",
-  "image": "/lanevo/reservations.webp",
-  "alt": "Agenda de démonstration de Lanevo avec les groupes, les pistes attribuées et la durée de chaque réservation",
+  "image": "/journal/eviter-doubles-reservations-planning.png",
+  "alt": "Deux créneaux superposés devant un calendrier en verre",
   "tags": [
     "Réservation",
     "Logiciel métier",

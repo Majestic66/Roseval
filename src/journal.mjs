@@ -15,7 +15,7 @@ export function collectPosts(archive) {
     check(filled(p.slug) && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p.slug),'slug');
     check(themes.includes(p.category),'catégorie');
     for (const key of ['title','excerpt','content','summary','alt']) check(filled(p[key]),key);
-    check(!posts.some(q=>q.slug===p.slug || q.title===p.title || q.excerpt===p.excerpt),'doublon');
+    check(!posts.some(q=>q.slug===p.slug || q.title===p.title || q.excerpt===p.excerpt || q.image===p.image),'doublon');
     check(/^\/[a-zA-Z0-9_/-]+\.(?:webp|jpe?g|png|avif)$/.test(p.image) && existsSync(new URL('../public'+p.image,import.meta.url)),'image');
     check(many(p.sources,2,s=>filled(s.label)&&new URL(s.url).protocol==='https:') && new Set(p.sources.map(s=>s.url)).size>=2,'sources');
     check(many(p.relatedLinks,1,l=>filled(l.label)&&/^\/(?!\/)[^\\\s]*$/.test(l.url)),'liens internes');

@@ -2,10 +2,10 @@
   "date": "2026-12-17",
   "slug": "tri-naturel-javascript-references-produits",
   "category": "Code",
-  "title": "Comment trier A2 avant A10 en JavaScript ?",
+  "title": "Comment trier A2 avant A10 en JavaScript avec Intl.Collator ?",
   "excerpt": "Dans un catalogue, la poignée P-10 se glisse parfois entre P-1 et P-2. Corrigez le tri avec Intl.Collator et vérifiez le résultat sur deux pages.",
-  "image": "/portfolio/ap-design.webp",
-  "alt": "Page d’accueil d’AP Agencement Toulouse avec une cuisine aménagée et le lien Boutique dans le menu",
+  "image": "/journal/tri-naturel-javascript-references-produits.png",
+  "alt": "Touches A2 et A10 surmontées de deux flèches de tri",
   "tags": [
     "JavaScript",
     "E-commerce",

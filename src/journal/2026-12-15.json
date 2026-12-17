@@ -2,16 +2,24 @@
   "date": "2026-12-15",
   "slug": "video-site-web-chargement-au-clic",
   "category": "Développement web",
-  "title": "Comment intégrer une vidéo sans alourdir son site web ?",
+  "title": "Comment charger une vidéo au clic sans ralentir la page ?",
   "excerpt": "Sur la page de Lanevo, une affiche de 95 ko présente un film de 6,43 Mo. Voici comment différer le chargement du MP4 et vérifier ce que reçoit le navigateur.",
-  "image": "/lanevo/affiche.webp",
-  "alt": "Affiche de la démonstration de Lanevo avec une boule de bowling sur une piste éclairée",
-  "tags": ["HTML", "Performance", "Vidéo"],
+  "image": "/journal/video-site-web-chargement-au-clic.png",
+  "alt": "Bouton de lecture au centre d’une pellicule rose",
+  "tags": [
+    "HTML",
+    "Performance",
+    "Vidéo"
+  ],
   "summary": "Pour une vidéo que le visiteur lance lui-même, affichez une image fixe, retirez la lecture automatique et utilisez preload=\"none\". Vérifiez ensuite les requêtes réseau, car le navigateur reste libre de suivre cette indication.",
   "content": "## Combien pèse le premier regard ?\n\nUne personne arrive sur votre site depuis son téléphone. Elle cherche votre numéro. Une autre veut voir votre logiciel en action. La même page doit rendre service aux deux. Le bon test consiste à regarder ce que la première télécharge pour une vidéo qu’elle ne verra jamais.\n\nPrenons **Lanevo**, le logiciel de bowling présenté sur ce site. Son film de 32 secondes pèse 6 426 305 octets dans la version web. La vignette WebP qui en montre la première scène pèse 95 090 octets. Ces tailles ont été relevées dans les fichiers du site le 15 décembre 2026.\n\nLe film est donc environ **68 fois plus lourd** que son affiche. Ce rapport compare deux fichiers. Il ne vous dit ni combien de secondes vous gagnerez, ni si le téléphone aurait récupéré tout le film. Certains navigateurs ne demandent qu’une partie du MP4 pour en lire les métadonnées. C’est cette requête qu’on va chercher.\n\n## Comment régler le lecteur avec ou sans code ?\n\nDans un éditeur visuel, ouvrez le bloc vidéo. Cherchez une option appelée « Image de couverture » ou « Poster ». Choisissez une image qui révèle le résultat, comme la vue finale d’une cuisine ou l’écran principal d’une application. Désactivez la lecture automatique et réglez le préchargement sur « Aucun » si l’éditeur le permet. Publiez une page de test. L’aperçu à l’intérieur de l’éditeur peut charger des ressources supplémentaires.\n\nEn HTML, voici un exemple à copier pour une vidéo au format 16/9. Remplacez les deux chemins par ceux de vos fichiers.\n\n```html\n<video controls playsinline preload=\"none\"\n  width=\"1280\" height=\"720\"\n  poster=\"/images/demo.webp\"\n  src=\"/videos/demo.mp4\"\n  style=\"width:100%;height:auto\"\n  aria-label=\"Démonstration du logiciel\">\n</video>\n```\n\nLes dimensions réservent de la place dans la page. **controls** affiche les commandes natives du lecteur. **playsinline** demande une lecture dans la page sur les appareils compatibles. Le piège consiste à ajouter autoplay=\"false\". En HTML, la simple présence de cet attribut active la demande de lecture automatique. Supprimez-le complètement.\n\nSi votre outil insère un lecteur externe dans une iframe, ces réglages HTML ne commandent pas la page du fournisseur. Cherchez un mode qui remplace l’image de couverture par le lecteur au clic. Testez aussi la commande au clavier. Une image avec un triangle dessiné dessus ne suffit pas pour lancer une vidéo.\n\n## Comment vérifier ce qui part avant la lecture ?\n\n1. Sur un ordinateur, ouvrez la page dans Chrome et affichez les outils de développement. Dans l’onglet Réseau, cochez « Désactiver le cache ». Gardez les outils ouverts.\n2. Rechargez la page, descendez jusqu’au lecteur et ne lancez rien. Filtrez les requêtes par le nom du MP4. Pour tester Lanevo, saisissez lanevo.mp4.\n3. Notez le nombre de lignes et la quantité transférée. Lancez la vidéo et observez ce qui change. Plusieurs requêtes partielles pour un même fichier sont possibles.\n4. Effacez le filtre et cherchez le nom de l’affiche. Sur notre exemple, c’est affiche.webp. Vérifiez aussi son poids. Une couverture exportée en très haute définition peut gâcher une bonne partie du bénéfice.\n\n**Aucune ligne MP4 avant le clic, puis une requête à la lecture ?** Le chargement différé fonctionne dans la configuration testée. Si une requête apparaît plus tôt, regardez la colonne « Initiateur ». Un script peut appeler la lecture dès que le bloc entre dans le champ de vision. Sur un lecteur externe, contrôlez également les requêtes vers le domaine du fournisseur.\n\n## Que doit comprendre le visiteur sans le son ?\n\nFaites un dernier essai sur téléphone avec le son coupé. En cinq secondes, un visiteur devrait pouvoir dire ce que la démo va lui apprendre, combien de temps elle dure et où appuyer. Pour Lanevo, le bouton indique 0:32 et le texte voisin explique que le logiciel permet de suivre les réservations, les pistes et les scores.\n\nSi une voix présente les étapes, prévoyez des sous-titres synchronisés. Si le geste à l’écran porte l’explication, décrivez-le aussi en texte. Par exemple, « Après le strike de Lina, un X apparaît sur la piste 12 et Tom prend la main » donne une information qu’un simple titre « Démo produit » laisse de côté.",
   "quiz": {
     "question": "Une affiche est visible, mais le MP4 part dès l’ouverture. Quel réglage vérifier en premier ?",
-    "options": ["La couleur du bouton de lecture", "La présence de l’attribut autoplay", "Le format du logo du site"],
+    "options": [
+      "La couleur du bouton de lecture",
+      "La présence de l’attribut autoplay",
+      "Le format du logo du site"
+    ],
     "answer": 1,
     "explanation": "La lecture automatique a priorité sur preload. Retirez autoplay, rechargez sans cache et comparez les requêtes. Si le fichier part toujours, vérifiez les scripts du lecteur."
   },
@@ -21,13 +29,31 @@
     "Gardez une commande de lecture accessible et une explication compréhensible sans le son."
   ],
   "relatedLinks": [
-    {"url": "/#logiciel", "label": "Faire le test sur la vidéo de Lanevo"},
-    {"url": "/blog/photos-site-artisan", "label": "Préparer les photos de votre site artisan"}
+    {
+      "url": "/#logiciel",
+      "label": "Faire le test sur la vidéo de Lanevo"
+    },
+    {
+      "url": "/blog/photos-site-artisan",
+      "label": "Préparer les photos de votre site artisan"
+    }
   ],
   "sources": [
-    {"url": "https://web.dev/articles/lazy-loading-video", "label": "web.dev — Chargement différé des vidéos et de leur affiche"},
-    {"url": "https://developer.mozilla.org/fr/docs/Web/HTML/Reference/Elements/video", "label": "MDN — Attributs de l’élément vidéo en HTML"},
-    {"url": "https://developer.chrome.com/docs/devtools/network/reference", "label": "Chrome DevTools — Examiner les requêtes réseau et désactiver le cache"},
-    {"url": "https://www.w3.org/WAI/media/av/planning/", "label": "W3C WAI — Prévoir les sous-titres et les transcriptions"}
+    {
+      "url": "https://web.dev/articles/lazy-loading-video",
+      "label": "web.dev — Chargement différé des vidéos et de leur affiche"
+    },
+    {
+      "url": "https://developer.mozilla.org/fr/docs/Web/HTML/Reference/Elements/video",
+      "label": "MDN — Attributs de l’élément vidéo en HTML"
+    },
+    {
+      "url": "https://developer.chrome.com/docs/devtools/network/reference",
+      "label": "Chrome DevTools — Examiner les requêtes réseau et désactiver le cache"
+    },
+    {
+      "url": "https://www.w3.org/WAI/media/av/planning/",
+      "label": "W3C WAI — Prévoir les sous-titres et les transcriptions"
+    }
   ]
 }
