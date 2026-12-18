@@ -14,7 +14,7 @@ const services = [
 const option = value => `<option value="${esc(value)}">${esc(value)}</option>`;
 const nav = [['/','Accueil'], ['/realisations','Réalisations'], ['/services','Services'], ['/#logiciel','Logiciel'], ['/#studio','Le studio'], ['/blog','Journal']];
 const cases = caseStudies.map(c => ({...c, ...data.projects.find(p => p.title === c.project)}));
-const categories = {'ap-design':'E-commerce','fl-renovation':'Site vitrine','dpc-immobilier':'Portail immobilier'};
+const categories = {'ap-design':'Site vitrine','fl-renovation':'Site vitrine','dpc-immobilier':'Portail immobilier'};
 const byName = name => cases.find(p => p.slug === name);
 const apDesign = byName('ap-design');
 const spotlight = [apDesign, byName('fl-renovation'), byName('dpc-immobilier')];
@@ -168,13 +168,13 @@ function banner(kicker,title,intro) {
   return `<div class="banner"><div class="wrap"><p class="kicker">${kicker}</p><h1>${title}<em>.</em></h1><p>${intro}</p></div></div>`;
 }
 const portfolio = gallery();
-const ecommerceExample = `<a class="sample" href="/realisations/ap-design">
-  <img src="${esc(apDesign.image)}" alt="Aperçu de la boutique AP Design" loading="lazy">
+const showcaseExample = `<a class="sample" href="/realisations/ap-design">
+  <img src="${esc(apDesign.image)}" alt="Aperçu du site vitrine AP Design" loading="lazy">
   <span>Découvrir le projet AP Design</span></a>`;
 const servicePage = banner('Expertises · Roseval Design','Services','Un site pour présenter votre travail, une boutique pour vendre ou un outil adapté à votre équipe.') +
   `<div class="wrap service-list">${services.map(([name,heading,detail],i)=>`<section id="service-${i+1}" data-in>
     <div><p class="kicker">${tools[i]}${name}</p><h2>${heading}</h2></div>
-    <div><p>${detail}</p><a class="text-link" href="/contact?besoin=${encodeURIComponent(name)}">${name === 'E-commerce' ? 'Demander un devis e-commerce' : 'Discuter de ce besoin'}</a>${i===1?ecommerceExample:''}</div>
+    <div><p>${detail}</p><a class="text-link" href="/contact?besoin=${encodeURIComponent(name)}">${name === 'E-commerce' ? 'Demander un devis e-commerce' : 'Discuter de ce besoin'}</a>${i===0?showcaseExample:''}</div>
   </section>`).join('')}</div>`;
 const contact = `<div class="wrap contact-grid">
   <div class="contact-copy"><p class="kicker">Contact · Toulouse</p>
@@ -186,7 +186,7 @@ export const studioRoutes = new Map([
   ['/', {title:'Sites web, e-commerce et SEO à Toulouse | Roseval Design',description:'Studio web indépendant à Toulouse. Sites vitrines, boutiques en ligne, SEO et GEO, et développement de logiciels métier sur demande.',body:home}],
   ['/services',{title:'Services web, SEO et logiciels métier | Roseval Design',description:'Choisissez votre accompagnement pour créer un site vitrine, une boutique en ligne, travailler votre visibilité ou étudier un logiciel métier.',body:servicePage}],
   ['/contact',{title:'Contact et demande de devis | Roseval Design',description:'Présentez votre projet à Antonny Freval Ros. Contact par formulaire, téléphone ou e-mail pour votre site web, boutique ou logiciel métier.',body:contact}],
-  ['/realisations',{title:'Réalisations web du studio | Roseval Design',description:'Parcourez les sites, applications et logiciels de Roseval Design, de la boutique AP Design au logiciel de bowling Lanevo.',body:portfolio,schema:[{'@type':'ItemList',itemListElement:projects.map((p,i)=>({'@type':'ListItem',position:i+1,name:p.title,url:new URL(p.href,origin).href}))}]}]
+  ['/realisations',{title:'Réalisations web du studio | Roseval Design',description:'Parcourez les sites, applications et logiciels de Roseval Design, du site vitrine AP Design au logiciel de bowling Lanevo.',body:portfolio,schema:[{'@type':'ItemList',itemListElement:projects.map((p,i)=>({'@type':'ListItem',position:i+1,name:p.title,url:new URL(p.href,origin).href}))}]}]
 ]);
 export function isEditorialPage(url) {
   return url === '/blog' || url.startsWith('/blog/') || Object.hasOwn(data.legal, url.slice(1)) || url.startsWith('/outils') || url.endsWith('-toulouse');
