@@ -17,14 +17,16 @@ assert(home.includes('href="#realisations"') && home.includes('id="realisations"
 assert(home.includes('id="studio"') && home.includes('href="/#studio"'));
 assert(home.indexOf('href="/realisations/ap-design"') < home.indexOf('href="/realisations/fl-renovation"'));
 assert(portfolio.includes('id="autres-projets"'));
+const {caseStudies} = await import('../src/case-studies.mjs');
 const {projects} = JSON.parse(await readFile('src/content.json','utf8'));
 for (const html of [home,portfolio]) {
   const links = [...html.matchAll(/<a class="rv-slide" draggable="false" href="([^"]+)"/g)].map(m=>m[1]);
   assert.equal(links.length,projects.length+1);
   assert.equal(new Set(links).size,links.length);
   assert(links.includes('/#logiciel'));
-  assert.equal(links.filter(href=>href.startsWith('/realisations/')).length,3);
-  assert.equal(links.filter(href=>href.startsWith('https://')).length,projects.length-3);
+  for(const c of caseStudies) assert(links.includes('/realisations/'+c.slug),c.slug);
+  assert.equal(links.filter(href=>href.startsWith('/realisations/')).length,caseStudies.length);
+  assert.equal(links.filter(href=>href.startsWith('https://')).length,projects.length-caseStudies.length);
   for (const project of projects) assert(html.includes('src="'+project.image+'"'),project.title);
   assert(html.includes('data-mode="grid"') && html.includes('data-mode="wheel"'));
 }
