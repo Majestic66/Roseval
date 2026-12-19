@@ -1,3 +1,4 @@
+import {caseStudies} from './case-studies.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {esc,data} from './templates.mjs';
@@ -29,10 +30,13 @@ export async function enhanceSearch(urls){
   if(url==='/web')html=html.replaceAll('Agence web à Toulouse, création de sites & SEO','Freelance web à Toulouse, sites & SEO');
   const title=html.match(/<title>(.*?)<\/title>/s)?.[1]||'Roseval Design',description=html.match(/<meta name="description" content="([^"]*)"/)?.[1]||'';
   const post=data.posts.find(p=>url==='/blog/'+p.slug);
-  const shareImage=post?new URL(post.image,origin).href:origin+'/og-image.jpg';
+  const study=caseStudies.find(c=>url==='/realisations/'+c.slug);
+  const project=study&&data.projects.find(p=>p.title===study.project);
+  const shareImage=post?new URL(post.image,origin).href:project?new URL(project.image,origin).href:origin+'/og-image.jpg';
+  if(project)html=html.replace(/<meta name="twitter:image" content="[^"]*">/,`<meta name="twitter:image" content="${shareImage}">`).replace(/<meta property="og:image" content="[^"]*">/,`<meta property="og:image" content="${shareImage}">`);
   if(post)html=html.replace('property="og:type" content="website"','property="og:type" content="article"').replace(/<meta name="twitter:image" content="[^"]*">/,`<meta name="twitter:image" content="${shareImage}">`).replace(/<meta property="og:image" content="[^"]*">/,`<meta property="og:image" content="${shareImage}">`);
   let extra='';const meta=(key,value,property=false)=>{if(!html.includes(`${property?'property':'name'}="${key}"`))extra+=`<meta ${property?'property':'name'}="${key}" content="${value}">`};
-  meta('robots','index, follow, max-image-preview:large');for(const [key,value]of Object.entries({'og:title':title,'og:description':description,'og:url':origin+url,'og:type':'website','og:site_name':'Roseval Design','og:locale':'fr_FR','og:image':shareImage,'og:image:alt':post?esc(post.alt||post.title):'Roseval Design — studio web et outils créatifs'}))meta(key,value,true);
+  meta('robots','index, follow, max-image-preview:large');for(const [key,value]of Object.entries({'og:title':title,'og:description':description,'og:url':origin+url,'og:type':'website','og:site_name':'Roseval Design','og:locale':'fr_FR','og:image':shareImage,'og:image:alt':post?esc(post.alt||post.title):project?esc('Aperçu du projet '+project.title):'Roseval Design — studio web et outils créatifs'}))meta(key,value,true);
   meta('twitter:card','summary_large_image');meta('twitter:title',title);meta('twitter:description',description);meta('twitter:image',shareImage);if(post){meta('article:published_time',post.date,true);if(post.dateModified)meta('article:modified_time',post.dateModified,true);meta('article:author',origin+(post.studioJournal?'/':'/#studio'),true);}
   const graph=[{'@type':'WebPage','@id':origin+url+'#webpage',url:origin+url,name:title.replaceAll('&amp;','&'),description:description.replaceAll('&amp;','&'),inLanguage:'fr-FR',isPartOf:{'@id':origin+'/#website'},about:organization}];
   if(['/kits','/kits/atelier','/roseval-plus'].includes(url)){graph.push({'@type':'Organization',...organization,name:'Roseval Design',url:origin+'/'},{'@type':'WebSite','@id':origin+'/#website',name:'Roseval Design',url:origin+'/',inLanguage:'fr-FR'},breadcrumb(title.replaceAll('&amp;','&'),url));}

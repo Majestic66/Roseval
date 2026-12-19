@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 const sitemap=await fs.readFile('dist/sitemap.xml','utf8');
 const urls=[...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>new URL(m[1]).pathname);
 assert.equal(new Set(urls).size,urls.length,'Sitemap sans doublons');
-assert.equal(urls.length,34+(await fs.readdir('src/journal')).filter(f=>f.endsWith('.json')).length);
+const {caseStudies}=await import('../src/case-studies.mjs');
+assert.equal(urls.length,31+caseStudies.length+(await fs.readdir('src/journal')).filter(f=>f.endsWith('.json')).length);
 const titles=new Set(),descriptions=new Set();
 for(const url of urls){
  const file=url==='/kits/atelier'?'dist/kits/atelier.html':path.join('dist',url,'index.html');
@@ -32,6 +33,17 @@ for(const slug of ['fl-renovation','dpc-immobilier','ap-design']){
  assert(page.includes('<h2>Le besoin</h2>')&&page.includes('<h2>Le travail réalisé</h2>'));
  assert(sitemap.includes('/realisations/'+slug));
  assert((await fs.readFile('dist/web/index.html','utf8')).includes('href="/realisations/'+slug+'"'));
+}
+for(const slug of ['beat-hunter','immo-inspect-express','ljdc']){
+ const html=await fs.readFile('dist/realisations/'+slug+'/index.html','utf8');
+ const c=caseStudies.find(c=>c.slug===slug);
+ const project=JSON.parse(await fs.readFile('src/content.json','utf8')).projects.find(p=>p.title===c.project);
+ assert(html.includes('src="'+project.image+'"'),slug);
+ assert(html.includes('href="'+project.link+'"'),slug);
+ assert(html.includes('property="og:image" content="https://rosevaldesign.com'+project.image+'"'),slug);
+ assert(html.includes('Architecture et compétences'),slug);
+ assert(!html.includes('<h2>Le retour du client</h2>'),slug);
+ assert(sitemap.includes('/realisations/'+slug+'</loc>'),slug);
 }
 for(const slug of ['seo-local-toulouse-2026','prix-creation-site-vitrine','creation-site-internet-pas-cher-toulouse']){
  const html=await fs.readFile('dist/blog/'+slug+'/index.html','utf8');

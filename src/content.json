@@ -470,17 +470,17 @@
     },
     {
       "title": "ImmoInspectExpress",
-      "category": "Application Web Immobilier",
+      "category": "Logiciel métier · PropTech",
       "image": "/portfolio/immo-inspect-express.webp",
       "link": "https://immo-inspect-express.vercel.app/",
-      "description": "Gestion et inspection immobilière rapide et intuitive."
+      "description": "Digitaliser les états des lieux, de l’inspection guidée au rapport PDF."
     },
     {
       "title": "Beat Hunter",
-      "category": "Application Musicale",
+      "category": "Jeu web · Simulation musicale",
       "image": "/portfolio/beat-hunter.webp",
       "link": "https://beat-hunter.vercel.app/",
-      "description": "Plateforme pour découvrir et partager des beats exceptionnels."
+      "description": "Construire un label, recruter des artistes et développer un empire musical virtuel."
     },
     {
       "title": "CVGenius",
@@ -491,10 +491,10 @@
     },
     {
       "title": "LJDC",
-      "category": "Application Web",
+      "category": "Jeux interactifs · Gamification",
       "image": "/portfolio/ljdc.webp",
       "link": "https://ljdc.vercel.app/",
-      "description": "Application web moderne et performante."
+      "description": "Les Boîtes de Carlos, Plinko et Bowling Slots dans un univers web ludique."
     }
   ],
   "testimonials": [

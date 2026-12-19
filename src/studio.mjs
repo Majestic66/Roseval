@@ -17,7 +17,7 @@ const cases = caseStudies.map(c => ({...c, ...data.projects.find(p => p.title ==
 const categories = {'ap-design':'Site vitrine','fl-renovation':'Site vitrine','dpc-immobilier':'Portail immobilier'};
 const byName = name => cases.find(p => p.slug === name);
 const apDesign = byName('ap-design');
-const spotlight = [apDesign, byName('fl-renovation'), byName('dpc-immobilier')];
+const spotlight = [apDesign, byName('fl-renovation'), byName('dpc-immobilier'), byName('beat-hunter'), byName('immo-inspect-express'), byName('ljdc')];
 const icon = (content, name = '') => `<svg class="icon ${name}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" aria-hidden="true">${content}</svg>`;
 const mail = icon('<rect x="2.8" y="5" width="18.4" height="14" rx="3"/><path d="m3.7 6.6 7 5.3q1.3 1 2.6 0l7-5.3"/>');
 const grid = icon('<rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/>');
@@ -45,7 +45,7 @@ const captions = {
 };
 const lastProjects = ['FL Rénovation','Cabinet Dentaire Montrabé','PrixFrance','Turf Predictor Pro'];
 const projects = [
-  ...spotlight.map(p => ({...p,category:categories[p.slug],description:p.work,href:'/realisations/'+p.slug})),
+  ...spotlight.map(p => ({...p,category:categories[p.slug] || p.category,description:p.description || p.work,href:'/realisations/'+p.slug})),
   {title:'Lanevo',category:'Logiciel métier',image:'/lanevo/overview.webp',href:'/#logiciel',
    description:'Réservations, pistes et scores réunis à l’accueil du bowling.'},
   ...more.map(p => {
