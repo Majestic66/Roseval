@@ -493,8 +493,8 @@
       "title": "CVGenius",
       "category": "Création de CV",
       "image": "/portfolio/cv-genius.webp",
-      "link": "https://cvgeniuspro.lovable.app/",
-      "description": "Choisir une mise en page et construire son CV étape par étape."
+      "link": "https://cvgeniuspro.vercel.app/",
+      "description": "Créer un CV, le comparer à une offre d’emploi et le télécharger gratuitement en PDF ou Word."
     },
     {
       "title": "LJDC",

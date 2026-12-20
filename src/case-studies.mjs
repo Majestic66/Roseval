@@ -64,13 +64,13 @@ export const caseStudies = [
   },
   {
     slug:'cv-genius',project:'CVGenius',
-    title:'CVGenius — création de CV en ligne | Roseval Design',
-    description:'Conception d’une application de création de CV avec choix du modèle, saisie guidée et personnalisation du document.',
-    need:'Aider une personne qui démarre son CV à se projeter dans un document fini avant de renseigner son parcours.',
-    work:'J’ai organisé la création autour du choix d’un modèle et d’une progression en cinq étapes.',
+    title:'CVGenius — éditeur de CV et analyse ATS | Roseval Design',
+    description:'Refonte de CVGenius par Roseval Design. Six modèles de CV, aperçu en direct, comparaison avec une offre d’emploi et export gratuit en PDF et Word.',
+    need:'Adapter un CV à plusieurs offres prend du temps. Il faut souvent reprendre le même parcours, modifier quelques compétences et vérifier que tout tient encore sur la page.',
+    work:'J’ai conçu un éditeur qui affiche les changements au fil de la saisie. On peut importer un CV, choisir parmi six modèles et dupliquer une version pour une nouvelle candidature. Sur mobile, un onglet permet de passer du formulaire à l’aperçu.',
     sections:[
-      ['Choisir sa mise en page','Les aperçus montrent les différences entre les modèles avant la saisie. Les colonnes, l’ordre des rubriques et les accents de couleur deviennent des critères de choix visibles.'],
-      ['Avancer étape par étape','Un indicateur situe la personne dans la création de son CV. Les actions de navigation restent au même endroit pour faciliter les retours et corrections.']
+      ['Comparer le CV à une annonce','L’application repère les mots de l’offre déjà présents dans le CV et signale les autres. Le candidat garde la main sur ce qu’il ajoute. Le score ATS explique les points à vérifier, sans prédire la réponse du recruteur.'],
+      ['Un PDF lisible et un vrai fichier Word','J’ai remplacé l’ancien export en image par un PDF A4 dont le texte peut être sélectionné, même sur plusieurs pages. Le fichier Word reste modifiable. La lecture des fichiers et l’analyse se font directement dans le navigateur.']
     ]
   }
 ];
@@ -87,7 +87,7 @@ const screenshots = {
   'trading-bot': ['Terminal de simulation','Paramètres de stratégie','Portefeuille virtuel'],
   'prixfrance': ['Évolution des prix','Recherche par catégorie','Comparaison de produits'],
   'turf-predictor-pro': ['Programme hippique','Réunions du jour','Historique des courses'],
-  'cv-genius': ['Accueil de CVGenius','Fonctionnalités du service','Choix du modèle de CV']
+  'cv-genius': ['Accueil de CVGenius','Choix du modèle et aperçu du CV','Analyse des mots-clés d’une offre']
 };
 const svg = paths => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths}"/></svg>`;
 const out = svg('M5 19 19 5M6 5h13v13');
