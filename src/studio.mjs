@@ -170,6 +170,42 @@ const conceptViews = [
   {src:'/concepts/gramont-tarifs.webp', label:'Simulateur de tarifs'},
   {src:'/concepts/gramont-restaurants.webp', label:'Chez Giovanni et Chez Domi'}
 ];
+const comparison = `<div class="concept-media">
+  <div class="media-tools" hidden>
+    <div class="media-switch" role="group" aria-label="Présentation du concept">
+      <button type="button" aria-pressed="true" data-view="compare">${icon('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 2v20M8 10l-2 2 2 2m8-4 2 2-2 2"/>')}Avant / Après</button>
+      <button type="button" aria-pressed="false" data-view="gallery">${icon('<rect x="6" y="3" width="15" height="15" rx="3"/><path d="m6 14 5-5 5 5 2-2 3 3M3 7v11a3 3 0 0 0 3 3h11"/>')}Galerie</button>
+    </div>
+    <div class="media-devices" role="group" aria-label="Format des captures">
+      <button type="button" data-device="desktop" aria-pressed="true" aria-label="Version ordinateur" title="Version ordinateur">${icon('<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v4M8 21h8"/>')}</button>
+      <button type="button" data-device="phone" aria-pressed="false" aria-label="Version mobile" title="Version mobile">${icon('<rect x="6.5" y="2" width="11" height="20" rx="2.5"/><path d="M11 19h2"/>')}</button>
+    </div>
+  </div>
+  <div class="comparison" hidden>
+    <div class="compare-dock">
+      <section class="compare-frame" aria-label="Comparer les deux sites du Bowling de Gramont">
+        <div class="compare-bar">
+          <a href="https://bowlingdegramont.fr/" target="_blank" rel="noopener noreferrer" aria-label="Avant, ouvrir le site original dans un nouvel onglet">Avant ${icon('<path d="M5 19 19 5M6 5h13v13"/>')}</a>
+          <button type="button" class="compare-expand" aria-haspopup="dialog">
+            <span>${icon('<path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/>')}Agrandir</span>
+            <span hidden>${icon('<path d="M5 5l14 14m0-14L5 19"/>')}Fermer</span>
+          </button>
+          <a href="${concept.link}" target="_blank" rel="noopener noreferrer" aria-label="Après, ouvrir la refonte dans un nouvel onglet">Après ${icon('<path d="M5 19 19 5M6 5h13v13"/>')}</a>
+        </div>
+        <div class="compare-surface">
+          <img class="after" width="1600" height="900" data-desktop="${concept.image}" data-phone="/concepts/gramont-mobile.webp" alt="Après, la refonte de Roseval avec une boule rouge et les accès aux tarifs et au jeu en 3D">
+          <img class="before" width="1600" height="900" data-desktop="/concepts/gramont-original.webp" data-phone="/concepts/gramont-original-mobile.webp" alt="Avant, la page d’accueil du site original du Bowling de Gramont">
+          <input type="range" min="0" max="100" step="1" value="50" aria-label="Part du site original visible" aria-describedby="compare-help">
+          <div class="compare-handle" aria-hidden="true">${icon('<path d="m9 6-6 6 6 6m6-12 6 6-6 6"/>')}</div>
+        </div>
+        <p id="compare-help">Faites glisser le curseur pour comparer les deux versions.</p>
+      </section>
+    </div>
+    <dialog class="compare-dialog" aria-label="Comparaison agrandie"></dialog>
+  </div>
+  ${screenshotGallery(concept,conceptViews,esc)}
+</div>`;
+
 const conceptPage = `<article class="wrap concept">
   <div class="project-lead">
     <div class="project-intro" data-in>
@@ -178,7 +214,7 @@ const conceptPage = `<article class="wrap concept">
       <p class="article-excerpt">J’ai repensé le site du Bowling de Gramont pour retrouver l’ambiance des pistes dès l’accueil. On peut tenter un strike en 3D, estimer le prix d’une soirée entre amis et découvrir les deux restaurants du complexe.</p>
       <a class="button visit-project" href="${concept.link}" target="_blank" rel="noopener noreferrer">Voir le concept en ligne ${icon('<path d="M5 19 19 5M6 5h13v13"/>')}<span class="sr-only"> (nouvel onglet)</span></a>
     </div>
-    ${screenshotGallery(concept,conceptViews,esc)}
+    ${comparison}
   </div>
 </article>`;
 const showcaseExample = `<a class="sample" href="/realisations/ap-design">
@@ -231,6 +267,9 @@ export function studioPage({url,title,description,body,schema=[],noindex=false})
   }
   if (url==='/concept' || url.startsWith('/realisations/')) {
     fields.extraHead += '<link rel="stylesheet" href="/assets/case-gallery.css?v=2"><script type="module" src="/assets/case-gallery.js?v=1"></script>';
+  }
+  if (url==='/concept') {
+    fields.extraHead += '<link rel="stylesheet" href="/assets/comparison.css?v=1"><script type="module" src="/assets/comparison.js?v=1"></script>';
   }
   return shell.replace(/{{(\w+)}}/g,(_,key)=>fields[key]);
 }
