@@ -463,10 +463,10 @@
     },
     {
       "title": "PrixFrance",
-      "category": "Données publiques",
+      "category": "Application web · Données publiques",
       "image": "/portfolio/prixfrance.webp",
-      "link": "https://prixfrance.lovable.app/",
-      "description": "Explorer les prix en France, rechercher un produit et comparer son évolution."
+      "link": "https://prixfrance.vercel.app/",
+      "description": "Comparer les prix du quotidien, suivre le coût de son panier et trouver les carburants les moins chers dans sa ville."
     },
     {
       "title": "Turf Predictor Pro",

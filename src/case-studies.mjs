@@ -42,13 +42,13 @@ export const caseStudies = [
   },
   {
     slug:'prixfrance',project:'PrixFrance',
-    title:'PrixFrance — recherche et comparaison de prix | Roseval Design',
-    description:'Un observatoire des prix qui rassemble recherche de produits, comparaison et visualisation des données en France.',
-    need:'Permettre au public de retrouver un produit et d’en comprendre l’évolution au milieu de données issues de sources différentes.',
-    work:'J’ai construit un parcours qui part du nom du produit, passe par les catégories puis ouvre sur la comparaison et les graphiques.',
+    title:'PrixFrance — comparateur de prix et de carburants | Roseval Design',
+    description:'Conception de PrixFrance, une application web de suivi des prix avec panier personnalisé, graphiques interactifs et recherche de carburants par commune.',
+    need:'Combien auraient coûté les mêmes courses il y a un an ? Où faire le plein aujourd’hui ? Ces deux questions demandent des données à des échelles et à des dates différentes.',
+    work:'J’ai conçu une interface qui part d’un produit ou d’une ville. Le panier animé donne accès à des prix réels. Chaque fiche précise ensuite l’unité, la période et la source du relevé.',
     sections:[
-      ['Passer de la recherche à la comparaison','Les catégories donnent un premier accès au catalogue. Le comparateur réunit les choix dans une même vue pour suivre leur évolution.'],
-      ['Expliquer les sources','Une rubrique dédiée à la méthodologie présente les données institutionnelles et la place des contributions citoyennes.']
+      ['Recalculer le même panier dans le temps','Le visiteur choisit ses produits et ses quantités. L’application recalcule leur coût à partir des prix mensuels de l’Insee. Pour comparer des évolutions, les courbes partent d’une base commune de 100 et les indices Eurostat restent identifiés.'],
+      ['Trouver une station dans sa commune','Sur mobile, chaque résultat indique le prix au litre, la date du relevé et un accès à l’itinéraire. Le classement écarte les carburants indisponibles et les prix vieux de plus de trente jours.']
     ]
   },
   {
@@ -85,7 +85,7 @@ const screenshots = {
   'ljdc': ['Choix de l’univers','Sélection des jeux enfants','Sélection des jeux adultes'],
   'immo-inspect-express': ['Visite interactive du logement','Étapes de l’inspection','Aperçu du rapport de démonstration'],
   'trading-bot': ['Terminal de simulation','Paramètres de stratégie','Portefeuille virtuel'],
-  'prixfrance': ['Évolution des prix','Recherche par catégorie','Comparaison de produits'],
+  'prixfrance': ['Accueil et prix du quotidien','Comparaison de trois séries sur cinq ans','Prix du gazole dans les stations de Toulouse'],
   'turf-predictor-pro': ['Programme hippique','Réunions du jour','Historique des courses'],
   'cv-genius': ['Accueil de CVGenius','Choix du modèle et aperçu du CV','Analyse des mots-clés d’une offre']
 };
