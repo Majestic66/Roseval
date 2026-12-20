@@ -45,7 +45,7 @@ export const caseStudies = [
     title:'Helpy Express, application d’entraide entre voisins | Roseval Design',
     description:'Pour Helpy Express, j’ai conçu une carte interactive et un ticket à déplier sur mobile pour demander un service ou proposer son aide dans le quartier.',
     need:'Le canapé est en bas de l’immeuble et il manque une paire de bras. Comment trouver quelqu’un dans les rues voisines sans afficher son adresse à tout le quartier ?',
-    work:'J’ai repris les codes des petites annonces de quartier. Sur la carte, un ticket couleur crème réunit le besoin, la durée et le montant proposé. Un pouce illustré, un trait de feutre et une bordure perforée lui donnent son identité.',
+    work:'J’ai repris les codes des petites annonces de quartier. Sur la carte, un ticket blanc réunit le besoin, la durée et le montant proposé. Le bleu cobalt souligne les actions principales. Le vert citron indique les options sélectionnées.',
     sections:[
       ['Un ticket à déplier du bout du pouce','Sur téléphone, on tire la languette du ticket pour rédiger une demande. On le replie pour retrouver la carte. Deux onglets permettent de passer de la recherche d’un voisin à la proposition d’un coup de main.'],
       ['Le quartier à la bonne échelle','On peut utiliser sa position, rechercher une adresse en France ou déplacer un repère sur la carte. Les membres choisissent leur rayon de recherche. Chaque demande montre une zone approximative et le voisin qui accepte reçoit l’adresse précise.'],
