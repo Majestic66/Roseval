@@ -1,0 +1,62 @@
+{
+  "date": "2026-12-20",
+  "slug": "creer-affiche-ia-identite-visuelle",
+  "category": "Design",
+  "title": "Comment créer une affiche avec l’IA sans perdre son identité visuelle ?",
+  "excerpt": "Cadrez la palette, la typographie et la hiérarchie avant de générer le visuel, puis composez les textes vous-même pour obtenir une affiche IA cohérente.",
+  "image": "/journal/creer-affiche-ia-identite-visuelle.webp",
+  "alt": "Affiche abstraite en verre rose composée sur une grille avec un compas, une règle et trois nuances de couleur",
+  "tags": [
+    "Affiche IA",
+    "Identité visuelle",
+    "Design graphique",
+    "Contraste"
+  ],
+  "summary": "Pour créer une affiche avec l’IA sans diluer votre marque, utilisez le générateur pour produire une matière visuelle, puis gardez la composition, les textes, le logo et les couleurs sous contrôle. Une mini-charte de cinq éléments et trois tests de lisibilité suffisent pour cadrer un premier visuel.",
+  "content": "**Demandez à l’IA de produire l’image de fond ou plusieurs directions, puis composez vous-même le message, la typographie et le logo.** Cette séparation évite les textes déformés, les variations de couleurs et les mises en page qui changent à chaque génération. Elle permet aussi de réutiliser les mêmes règles sur une série de publications.\n\nL’intérêt est réel. Dans son bilan publié le 9 décembre 2026, Google place « IA pour affiches » au sixième rang des recherches françaises en plus forte accélération dans la catégorie « IA pour… ». Un outil peut accélérer l’exploration, mais une affiche reconnaissable commence toujours par des choix de marque stables.\n\n## Commencez par le message, pas par le prompt\n\nImaginez une torréfaction qui organise une dégustation le samedi matin. Avant d’ouvrir un générateur, écrivez la phrase que le public doit retenir : **« Dégustation de trois cafés, samedi à 10 h »**. Ajoutez ensuite le lieu et l’action attendue, par exemple « Réserver une place ».\n\nUne affiche n’a pas besoin de raconter toute l’entreprise. Si le message principal, le lieu, la date et l’action sont déjà fixés, l’image peut soutenir cette information. Sans cette hiérarchie, le générateur risque de produire une scène séduisante qui ne répond à aucun objectif précis.\n\n## Verrouillez cinq éléments de votre identité visuelle\n\nPréparez une page de référence avec les éléments suivants :\n\n1. Le logo officiel sur fond clair et sur fond sombre.\n2. Une police pour les titres et une police pour les informations courantes.\n3. Trois couleurs avec leurs valeurs exactes.\n4. Un principe de composition, comme un texte aligné à gauche et une marge identique autour du visuel.\n5. Deux exemples existants que vous considérez vraiment représentatifs de la marque.\n\nCes ressources peuvent être enregistrées dans une bibliothèque de styles, de variables et de composants. La documentation de Figma présente justement les bibliothèques comme une source commune destinée à réutiliser les ressources et à maintenir la cohérence. Si vous travaillez seul, une simple page nommée « Référence de marque » dans votre fichier remplit déjà une grande partie de ce rôle.\n\nAdobe documente aussi, depuis novembre 2026, un assistant Firefly en version bêta capable de construire une marque depuis un logo ou une référence visuelle, puis de comparer un visuel à ces règles. Ce type d’aide peut accélérer le contrôle. Vérifiez tout de même les couleurs, les marges et l’usage du logo dans votre fichier de référence : une suggestion automatique ne remplace pas votre validation.\n\n## Exemple reproductible : générer la matière, composer l’affiche\n\nCréez un cadre vertical de 1 080 × 1 350 pixels pour cet exercice destiné au fil d’un réseau social. Le format est ici un choix de travail, pas une règle universelle.\n\n1. Réservez le tiers supérieur au titre et le bas à la date, au lieu et au bouton visuel.\n2. Demandez au générateur une nature morte de grains de café et de tasses, sans texte, sans logo et avec une zone calme dans le tiers supérieur.\n3. Importez l’image choisie dans votre outil de mise en page. Ne lui confiez ni le nom de la marque ni les informations pratiques.\n4. Ajoutez le titre, la date et l’action avec vos deux polices et vos trois couleurs prédéfinies.\n5. Placez le logo depuis votre fichier officiel, sans le redessiner ni le générer.\n6. Dupliquez le cadre et remplacez seulement l’image pour comparer deux directions avec exactement le même texte.\n\nVous obtenez ainsi un vrai test de design. Si la seconde version paraît meilleure, la différence vient de l’image et non d’un changement simultané de titre, de taille ou de couleur.\n\n## Vérifiez le contraste avant de publier\n\nPour une version destinée au Web, mesurez le contraste entre le texte et son arrière-plan. Les WCAG 2.2 demandent au niveau AA un rapport d’au moins **4,5:1 pour le texte courant** et **3:1 pour le texte de grande taille**. Un texte blanc placé sur une zone claire de la photo peut échouer même si le reste de l’image est sombre.\n\nAjoutez au besoin un aplat, un dégradé local ou une zone plus calme derrière le texte. Évitez de corriger la lisibilité avec une ombre très forte qui brouille les lettres. Vérifiez aussi l’affiche en niveaux de gris : si la date disparaît, la couleur seule faisait probablement tout le travail.\n\n## Le piège : générer l’affiche finale en une seule fois\n\nUn prompt comme « crée une affiche moderne avec mon logo, ma date et mon adresse » mélange création d’image, composition, typographie et respect de marque. Au moindre défaut, il devient difficile de corriger uniquement la date ou l’alignement sans modifier le reste.\n\nGardez donc les éléments éditables séparés. Le fond généré reste une image. Le titre, la date, le lieu, le logo et l’action restent des calques de mise en page. Vous pourrez corriger une faute, décliner le format ou améliorer le contraste sans relancer toute la création.\n\n## Trois tests pour valider le résultat\n\n1. **Test miniature** : affichez le visuel à 25 % de sa taille. Le sujet, la date et l’action doivent rester identifiables.\n2. **Test de trois secondes** : montrez l’affiche brièvement à une personne sans contexte, puis demandez-lui ce qui se passe, quand et ce qu’elle doit faire.\n3. **Test de série** : placez l’affiche à côté de deux anciennes publications. Masquez le logo. Les couleurs, la composition et le ton doivent encore permettre de reconnaître la même marque.\n\nSi le message est compris mais que la marque disparaît, revenez à la palette, aux polices et aux marges. Si la marque est reconnaissable mais que personne ne trouve la date, corrigez la hiérarchie. L’IA a alors rempli son rôle : fournir une matière à diriger, sans prendre la place de la décision graphique.",
+  "quiz": {
+    "question": "Quelle méthode facilite le plus la correction d’une date après validation du visuel ?",
+    "options": [
+      "Générer toute l’affiche avec le texte directement dans l’image",
+      "Générer le fond sans texte puis ajouter la date sur un calque séparé",
+      "Agrandir le prompt jusqu’à obtenir la bonne date",
+      "Transformer le logo en élément décoratif dans le fond"
+    ],
+    "answer": 1,
+    "explanation": "Une date conservée sur un calque éditable peut être corrigée sans modifier l’image, la composition générale ni le reste de l’identité visuelle."
+  },
+  "takeaways": [
+    "Écrivez le message et l’action attendue avant de générer la moindre image.",
+    "Verrouillez le logo, deux polices, trois couleurs, les marges et des références de marque.",
+    "Générez une matière visuelle sans texte puis composez les informations sur des calques séparés.",
+    "Contrôlez la miniature, la compréhension en trois secondes et le contraste avant publication."
+  ],
+  "relatedLinks": [
+    {
+      "url": "/blog/ia-web-design-revolution",
+      "label": "Tester une maquette web créée avec l’IA générative"
+    },
+    {
+      "url": "/blog/detecter-image-generee-ia-preuves-limites",
+      "label": "Vérifier la provenance d’une image générée ou modifiée par IA"
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://blog.google/intl/fr-fr/nouveautes-produits/explorez-obtenez-des-reponses/tendances-de-recherche-2026-sur-google-ce-qui-a-marque-les-francais/",
+      "label": "Google France — Tendances de recherche 2026, publié le 9 décembre 2026"
+    },
+    {
+      "url": "https://helpx.adobe.com/firefly/web/firefly-ai-assistant/build-and-work-with-brands.html",
+      "label": "Adobe Firefly — Construire et valider une marque avec l’assistant IA, bêta mise à jour en novembre 2026"
+    },
+    {
+      "url": "https://help.figma.com/hc/fr/articles/360041051154-Guide-des-biblioth%C3%A8ques-dans-Figma",
+      "label": "Figma — Guide des bibliothèques de composants, styles et variables"
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/quickref/#contrast-minimum",
+      "label": "W3C — WCAG 2.2, contraste minimal du texte"
+    }
+  ]
+}
