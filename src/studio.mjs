@@ -12,7 +12,7 @@ const services = [
   ['Logiciel métier', 'Simplifier le quotidien', 'Planning, réservations, suivi des demandes… On part de vos usages et on étudie la faisabilité d’un outil sur mesure.']
 ];
 const option = value => `<option value="${esc(value)}">${esc(value)}</option>`;
-const nav = [['/','Accueil'], ['/realisations','Réalisations'], ['/concept','Concept'], ['/services','Services'], ['/#logiciel','Logiciel'], ['/#studio','Le studio'], ['/blog','Journal']];
+const nav = [['/','Accueil'], ['/realisations','Réalisations'], ['/applications','Application'], ['/concept','Concept'], ['/services','Services'], ['/#logiciel','Logiciel'], ['/#studio','Le studio'], ['/blog','Journal']];
 const cases = caseStudies.map(c => ({...c, ...data.projects.find(p => p.title === c.project)}));
 const categories = {'ap-design':'Site vitrine','fl-renovation':'Site vitrine','dpc-immobilier':'Portail immobilier'};
 const byName = name => cases.find(p => p.slug === name);
@@ -31,7 +31,7 @@ const tools = [
 ];
 const credits = `<small>Panorama de Toulouse adapté pour ce site · <a href="https://commons.wikimedia.org/wiki/File:Toulouse_-_2017-10-20_-_Sunset_-_4781.jpg">Pierre-Selim Huard</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></small>`;
 
-const order = ['yvette-est-unique','ap-design','dpc-immobilier','beat-hunter','immo-inspect-express','ljdc','lanevo','trading-bot','cv-genius','fl-renovation','cabinet-dentaire','prixfrance','turf-predictor-pro'];
+const order = ['yvette-est-unique','helpy-express','ap-design','dpc-immobilier','beat-hunter','immo-inspect-express','ljdc','lanevo','trading-bot','cv-genius','fl-renovation','cabinet-dentaire','prixfrance','turf-predictor-pro'];
 const projects = [
   ...cases.map(p => ({...p,category:categories[p.slug] || p.category,href:'/realisations/'+p.slug})),
   {title:'Lanevo',category:'Logiciel métier',image:'/lanevo/overview.webp',href:'/#logiciel',
@@ -40,21 +40,25 @@ const projects = [
 const digits = n => String(n).padStart(2,'0');
 const arrow = icon('<path d="M3 12h18m-7-7 7 7-7 7"/>');
 const wheel = icon('<rect x="7" y="5" width="10" height="14" rx="1.5"/><path d="M4 7 1.5 8v8L4 17M20 7l2.5 1v8L20 17"/>');
-function gallery(front=false) {
+function gallery(front=false, items=projects, apps=false) {
   const title = front ? 'h2' : 'h1';
   const subtitle = front ? 'h3' : 'h2';
   return `<section class="rv-work" id="${front?'realisations':'autres-projets'}" aria-labelledby="rv-heading">
     <div class="wrap rv-top" id="grille">
-      <${title} id="rv-heading">Mes <em>réalisations.</em></${title}>
+      <${title} id="rv-heading">Mes <em>${apps?'applications':'réalisations'}.</em></${title}>
       <div class="rv-modes" role="group" aria-label="Affichage des projets" hidden>
         <button type="button" aria-pressed="true" data-mode="wheel">${wheel}Galerie 3D</button>
         <button type="button" aria-pressed="false" data-mode="grid">${grid}Grille</button>
       </div>
     </div>
-    <div class="rv-stage" role="group" aria-label="Sites, applications et logiciels">
+    ${front?'':`<nav class="wrap rv-filter" aria-label="Filtrer les réalisations">
+      <a href="/realisations" ${!apps?'aria-current="true"':''}>Toutes les réalisations</a>
+      <a href="/applications" ${apps?'aria-current="true"':''}>Application</a>
+    </nav>`}
+    <div class="rv-stage" role="group" aria-label="${apps?'Applications et logiciels':'Sites, applications et logiciels'}">
       <div class="rv-orbits" aria-hidden="true"><i></i><i></i></div>
 
-      ${projects.map((p,i) => `<article class="rv-slide">
+      ${items.map((p,i) => `<article class="rv-slide">
         <a class="rv-screen" href="${esc(p.href)}" tabindex="-1" aria-hidden="true" draggable="false">
           <img ${p.slug?'style="view-transition-name:project-'+p.slug+'" ':''}src="${esc(p.image)}" alt="" draggable="false" ${front||i>0?'loading="lazy"':'fetchpriority="high"'} decoding="async">
         </a>
@@ -63,7 +67,7 @@ function gallery(front=false) {
           <${subtitle} class="rv-title">${esc(p.title).replace("ImmoInspectExpress","ImmoInspect<wbr>Express")}</${subtitle}>
           <p class="rv-note">${esc(p.description)}</p>
           <div class="rv-actions">
-            ${p.link?`<a class="rv-action" href="${esc(p.link)}" target="_blank" rel="noopener noreferrer" aria-label="Visiter le site de ${esc(p.title)} (nouvel onglet)">Visiter le site ${arrow}</a>`:''}
+            ${p.link?`<a class="rv-action" href="${esc(p.link)}" target="_blank" rel="noopener noreferrer" aria-label="${apps?'Ouvrir l’application':'Visiter le site de'} ${esc(p.title)} (nouvel onglet)">${apps?'Ouvrir l’application':'Visiter le site'} ${arrow}</a>`:''}
             <a class="${p.link?'rv-details':'rv-action'}" href="${esc(p.href)}" aria-label="${p.link?'Voir la fiche et les captures de '+esc(p.title):'Découvrir Lanevo'}">${p.link?'Voir le projet':'Découvrir Lanevo'} ${arrow}</a>
           </div>
         </div>
@@ -71,13 +75,13 @@ function gallery(front=false) {
       <div class="rv-controls" hidden>
         <button type="button" aria-label="Projet précédent">${arrow}</button>
         <span class="rv-number">01</span>
-        <div class="rv-track">${projects.map(p=>`<button type="button" title="${esc(p.title)}" aria-label="Afficher ${esc(p.title)}"></button>`).join('')}</div>
-        <span>${digits(projects.length)}</span>
+        <div class="rv-track">${items.map(p=>`<button type="button" title="${esc(p.title)}" aria-label="Afficher ${esc(p.title)}"></button>`).join('')}</div>
+        <span>${digits(items.length)}</span>
         <button type="button" aria-label="Projet suivant">${arrow}</button>
       </div>
       <span class="sr-only" aria-live="polite" aria-atomic="true"></span>
     </div>
-    ${front?'<div class="wrap rv-all"><a class="text-link" href="/realisations#grille">Voir les '+projects.length+' projets en grille</a></div>':''}
+    ${front?'<div class="wrap rv-all"><a class="text-link" href="/realisations#grille">Voir les '+items.length+' projets en grille</a></div>':''}
   </section>`;
 }
 const colorways = ['Rose et violet', 'Bleu et turquoise', 'Or et corail'];
@@ -156,6 +160,8 @@ function banner(kicker,title,intro) {
   return `<div class="banner"><div class="wrap"><p class="kicker">${kicker}</p><h1>${title}<em>.</em></h1><p>${intro}</p></div></div>`;
 }
 const portfolio = gallery();
+const appSlugs = new Set(['helpy-express','immo-inspect-express','cv-genius','prixfrance','beat-hunter','ljdc','trading-bot','turf-predictor-pro','lanevo']);
+const applications = projects.filter(p=>appSlugs.has(p.slug || 'lanevo'));
 
 // A personal concept has its own page, outside the portfolio and client case studies.
 const concept = {
@@ -241,6 +247,12 @@ export const studioRoutes = new Map([
     body:conceptPage,
     schema:[{'@type':'CreativeWork',name:'Concept de refonte du site du Bowling de Gramont',author:{'@id':origin+'/#organization'},image:origin+concept.image,url:origin+'/concept',workExample:concept.link}]
   }],
+  ['/applications',{
+    title:'Applications web et logiciels sur mesure | Roseval Design',
+    description:'Découvrez les applications développées par Roseval Design à Toulouse, du radar de quartier Helpy Express à l’éditeur de CV et aux outils métier.',
+    body:gallery(false,applications,true),
+    schema:[{'@type':'ItemList',itemListElement:applications.map((p,i)=>({'@type':'ListItem',position:i+1,name:p.title,url:new URL(p.href,origin).href}))}]
+  }],
   ['/realisations',{title:'Réalisations web du studio | Roseval Design',description:'Parcourez les sites, applications et logiciels de Roseval Design, du site vitrine AP Design au logiciel de bowling Lanevo.',body:portfolio,schema:[{'@type':'ItemList',itemListElement:projects.map((p,i)=>({'@type':'ListItem',position:i+1,name:p.title,url:new URL(p.href,origin).href}))}]}]
 ]);
 export function isEditorialPage(url) {
@@ -262,8 +274,8 @@ export function studioPage({url,title,description,body,schema=[],noindex=false})
     graph:JSON.stringify({'@context':'https://schema.org','@graph':graph}).replaceAll('<','\\u003c'),
     navigation:nav.map(([href,label])=>`<a href="${href}"${(url===href || (href!=='/' && url.startsWith(href+'/')))?' aria-current="page"':''}>${label}</a>`).join('')
   };
-  if (url==='/' || url==='/realisations') {
-    fields.extraHead += '<link rel="stylesheet" href="/assets/portfolio.css?v=2"><script type="module" src="/assets/portfolio.js?v=2"></script>';
+  if (url==='/' || url==='/realisations' || url==='/applications') {
+    fields.extraHead += '<link rel="stylesheet" href="/assets/portfolio.css?v=apps1"><script type="module" src="/assets/portfolio.js?v=2"></script>';
   }
   if (url==='/concept' || url.startsWith('/realisations/')) {
     fields.extraHead += '<link rel="stylesheet" href="/assets/case-gallery.css?v=2"><script type="module" src="/assets/case-gallery.js?v=1"></script>';

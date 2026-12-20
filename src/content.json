@@ -441,6 +441,13 @@
       "description": "Site vitrine pour présenter des cuisines sur mesure, des réalisations et un parcours de demande de devis."
     },
     {
+      "title": "Helpy Express",
+      "category": "Application web · Entraide",
+      "image": "/portfolio/helpy-express.webp",
+      "link": "https://helpy-express.vercel.app/",
+      "description": "Un canapé à monter ou des courses à récupérer ? Helpy Express permet de demander un coup de main et de proposer son aide dans le quartier."
+    },
+    {
       "title": "Yvette est unique",
       "category": "Site vitrine · Personnalisation 3D",
       "image": "/portfolio/yvette-est-unique.webp",

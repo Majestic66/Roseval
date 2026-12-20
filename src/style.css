@@ -104,3 +104,14 @@ button.button.primary,.button.primary,.mobile-project-bar a:last-child{backgroun
 .project-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.75rem 1.2rem;margin-top:1rem}
 .project-actions .button.primary{padding:.75rem 1.15rem;color:#160f1d}
 .project-actions a:last-child{text-decoration:underline;text-underline-offset:4px;color:var(--violet)}
+
+@media(min-width:801px) and (max-width:980px){
+  .header{height:78px}
+  .nav-cta{margin-left:auto}
+  .menu-toggle{display:block}
+  .header nav{display:none;position:absolute;top:77px;left:0;right:0;background:#15121b;padding:24px;flex-direction:column;max-height:calc(100dvh - 78px);overflow:auto;border-bottom:1px solid var(--line)}
+  .header nav.open{display:flex;align-items:flex-start;font-size:1.12rem}
+}
+@media(min-width:981px) and (max-width:1120px){
+  .header nav{font-size:.82rem;gap:12px;white-space:nowrap}
+}

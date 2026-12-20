@@ -41,6 +41,18 @@ export const caseStudies = [
     ]
   },
   {
+    slug:'helpy-express',project:'Helpy Express',
+    title:'Helpy Express, application d’entraide entre voisins | Roseval Design',
+    description:'Refonte de l’application Helpy Express par Roseval Design. Découvrez le radar de quartier animé, les demandes de proximité et le suivi de mission sur mobile.',
+    need:'Quand le canapé arrive au pied de l’immeuble, on veut surtout savoir qui peut aider et dans combien de temps. Pour la personne qui propose son aide, ce sont la distance et la durée qui comptent.',
+    work:'J’ai repensé Helpy Express autour d’un radar de quartier. Sur le même écran, on peut décrire son besoin ou indiquer ses disponibilités. Sur téléphone, la navigation reste à portée de pouce pendant toute la mission.',
+    sections:[
+      ['Un quartier qui prend vie','J’ai dessiné le parcours autour d’un plan illustré en relief. Les portraits apparaissent à mesure que le rayon s’élargit. On peut ouvrir une fiche ou passer au plan géographique si on préfère se repérer par les rues.'],
+      ['Du premier message au service rendu','Après acceptation, le suivi réunit les détails utiles et un accès direct à la conversation. Le demandeur communique un code à quatre chiffres une fois le service rendu pour que le voisin puisse clôturer la mission.'],
+      ['Essayer les deux rôles','La démo permet de jouer les deux côtés de la rencontre sans créer de compte. On peut même simuler un désistement pour voir comment relancer sa demande. Les profils et les paiements y sont fictifs. L’espace connecté est séparé.']
+    ]
+  },
+  {
     slug:'prixfrance',project:'PrixFrance',
     title:'PrixFrance — comparateur de prix et de carburants | Roseval Design',
     description:'Conception de PrixFrance, une application web de suivi des prix avec panier personnalisé, graphiques interactifs et recherche de carburants par commune.',
@@ -76,6 +88,7 @@ export const caseStudies = [
 ];
 
 const screenshots = {
+  'helpy-express': ['Radar de quartier et demande express','Suivi d’une mission acceptée à Toulouse','Conversation de démonstration entre voisins','Profil et solde simulé'],
   'yvette-est-unique': ['Gravure laser sur bois','Broderie sur lin','Impression textile DTF','Personnalisation du médaillon en 3D'],
   'ap-design': ['Accueil de l’atelier','Prestations d’agencement','Cuisines réalisées'],
   'fl-renovation': ['Accueil de l’entreprise','Présentation du savoir-faire','Avis des clients'],

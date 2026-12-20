@@ -148,3 +148,8 @@
 }
 
 @media (max-width:390px){.rv-actions,.rv-3d .rv-actions{gap:.5rem .9rem}.rv-action,.rv-3d .rv-action{font-size:.945rem;padding:.75rem 1rem}.rv-details{font-size:.94rem}.rv-controls{gap:1.45vw}}
+
+.rv-work:has(.rv-filter) .rv-top {margin-bottom:1.15rem}
+.rv-filter {display:flex;align-items:center;gap:1.6rem;margin-bottom:clamp(1.5rem,2.8vw,3rem)}
+.rv-filter a {font-size:clamp(.9rem,1.1vw,1rem);padding:.52rem 0;text-decoration:none;color:var(--muted);border-bottom:2px solid transparent}
+.rv-filter a:hover,.rv-filter [aria-current] {color:var(--pink);border-color:currentColor}

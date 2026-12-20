@@ -305,7 +305,7 @@ h3 {font-size:clamp(1.7rem,2.7vw,3rem)}
 #autres-projets .cards {padding-block:2rem}
 #autres-projets h3 {font-size:clamp(1.55rem,2.1vw,2.4rem)}
 #autres-projets .card-img {border-radius:.95rem}
-@view-transition {navigation:auto}
+@media(prefers-reduced-motion:no-preference){@view-transition {navigation:auto}}
 ::view-transition-group(*) {animation-duration:.46s;animation-timing-function:cubic-bezier(.21,.82,.22,1)}
 ::view-transition-old(root) {animation:out .23s both}
 ::view-transition-new(root) {animation:emerge .42s .05s both}
@@ -655,8 +655,17 @@ footer nav a {text-decoration:none}
 [data-opening]:not([data-opening="landing"]) .stage {pointer-events:none}
 
 /* Navigation du studio */
-@media(min-width:761px) and (max-width:1150px) {
+@media(min-width:761px) and (max-width:1360px) {
   .mast .wrap {gap:1.25vw;grid-template-columns:auto 1fr auto}
-  .mast nav {justify-content:center;gap:clamp(.65rem,1.38vw,1.1rem);white-space:nowrap}
-  .mast nav a {font-size:clamp(.82rem,1.5vw,.98rem)}
+  .mast nav {justify-content:center;gap:clamp(.55rem,1.1vw,1.1rem);white-space:nowrap}
+  .mast nav a {font-size:clamp(.82rem,1.4vw,.98rem)}
 }
+
+@media(min-width:761px) and (max-width:1000px){
+  .mast .wrap {width:96%;gap:.6rem}
+  .mast .brand {font-size:clamp(1.25rem,2.4vw,1.6rem)}
+  .mast .contact-link {font-size:.85rem;padding:.54rem .72rem}
+  .mast nav a {font-size:clamp(.78rem,1.54vw,.88rem)}
+}
+@media(min-width:1361px){ .mast nav {gap:clamp(1.4rem,2.2vw,2.7rem)} }
+@media(max-width:760px){.nav-trigger:not([hidden]) + nav {max-height:calc(100dvh - var(--bar));overflow:auto}}

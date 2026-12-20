@@ -14,6 +14,12 @@ for (const html of [home, contact, portfolio, services, blog, concept]) {
   assert.equal((html.match(/aria-current="page"/g) || []).length,1);
   assert.doesNotMatch(html,/\{\{\w+\}\}/);
 }
+const apps = await page('applications/');
+assert(apps.includes('href="/applications" aria-current="page">Application</a>'));
+assert.equal(apps.match(/<a class="rv-screen" href="([^"]+)"/)[1],'/realisations/helpy-express');
+assert(apps.includes('href="https://helpy-express.vercel.app/"'));
+assert(!apps.includes('/realisations/ap-design') && !apps.includes('bowlingdegramont.vercel.app'));
+assert(portfolio.includes('href="/applications"') && portfolio.includes('/realisations/helpy-express'));
 assert(concept.includes('href="/concept" aria-current="page">Concept</a>'));
 assert(concept.includes('href="https://bowlingdegramont.vercel.app/" target="_blank" rel="noopener noreferrer"'));
 assert.equal((concept.match(/<img src="\/concepts\/gramont-/g)||[]).length,4);
