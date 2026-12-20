@@ -98,3 +98,9 @@ button.button.primary,.button.primary,.mobile-project-bar a:last-child{backgroun
 @media(max-width:760px){.hero h1{font-size:clamp(2rem,9vw,4.2rem)}.hero h1 em{margin-top:.1em}.header nav.open{gap:1.3rem;align-items:flex-start;font-size:1.12rem;background:#15121b}.nav-cta{font-size:.92rem;padding:.48rem 1rem}.mobile-project-bar a{font-size:.925rem}.hero-label,.eyebrow{font-size:.75rem;line-height:1.5}.hero-top .hero-coordinates{display:none}}
 @media(max-width:380px){.nav-wrap{width:93%;gap:.6rem}.nav-cta{padding:.45rem .8rem}}
 @media(prefers-reduced-motion:reduce){.studio-project:hover,.brand:hover .emblem{transform:none}}
+
+.project .project-image{display:block;aspect-ratio:16/9}
+.project .project-image img{object-fit:contain}
+.project-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.75rem 1.2rem;margin-top:1rem}
+.project-actions .button.primary{padding:.75rem 1.15rem;color:#160f1d}
+.project-actions a:last-child{text-decoration:underline;text-underline-offset:4px;color:var(--violet)}

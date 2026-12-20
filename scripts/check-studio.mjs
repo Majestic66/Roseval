@@ -20,15 +20,31 @@ assert(portfolio.includes('id="autres-projets"'));
 const {caseStudies} = await import('../src/case-studies.mjs');
 const {projects} = JSON.parse(await readFile('src/content.json','utf8'));
 for (const html of [home,portfolio]) {
-  const links = [...html.matchAll(/<a class="rv-slide" draggable="false" href="([^"]+)"/g)].map(m=>m[1]);
+  const links = [...html.matchAll(/<a class="rv-screen" href="([^"]+)"/g)].map(m=>m[1]);
   assert.equal(links.length,projects.length+1);
   assert.equal(new Set(links).size,links.length);
   assert(links.includes('/#logiciel'));
+  assert.equal(links[0],'/realisations/yvette-est-unique');
+  assert.equal(caseStudies.length,projects.length);
   for(const c of caseStudies) assert(links.includes('/realisations/'+c.slug),c.slug);
-  assert.equal(links.filter(href=>href.startsWith('/realisations/')).length,caseStudies.length);
-  assert.equal(links.filter(href=>href.startsWith('https://')).length,projects.length-caseStudies.length);
-  for (const project of projects) assert(html.includes('src="'+project.image+'"'),project.title);
+  for(const project of projects) {
+    assert(html.includes('src="'+project.image+'"'),project.title);
+    assert(html.includes('<a class="rv-action" href="'+project.link+'" target="_blank" rel="noopener noreferrer"'),project.title);
+  }
   assert(html.includes('data-mode="grid"') && html.includes('data-mode="wheel"'));
+}
+for (const c of caseStudies) {
+  const view=await page('realisations/'+c.slug+'/');
+  const project=projects.find(p=>p.title===c.project);
+  assert(view.includes('class="button visit-project" href="'+project.link+'"'),c.slug);
+  assert(view.includes('class="shot-viewer"') && view.includes('case-gallery.js'),c.slug);
+  const screens=[...view.matchAll(/<img src="(\/portfolio\/[^"]+)" width="320" height="180" alt="([^"]+)"/g)];
+  assert(screens.length>=3,c.slug);
+  const buffers=await Promise.all(screens.map(m=>readFile('dist'+m[1])));
+  for(const [i,b] of buffers.entries()) {
+    assert(b.toString('ascii',8,12)==='WEBP',c.slug);
+    assert(!buffers.slice(0,i).some(prev=>b.equals(prev)),c.slug+' duplicate');
+  }
 }
 const needs = html => Array.from(html.matchAll(/<option(?: [^>]*)?>([^<]+)<\/option>/g), m=>m[1]).sort();
 assert.deepEqual(needs(contact),needs(home));

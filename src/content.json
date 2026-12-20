@@ -441,32 +441,39 @@
       "description": "Site vitrine pour présenter des cuisines sur mesure, des réalisations et un parcours de demande de devis."
     },
     {
+      "title": "Yvette est unique",
+      "category": "Site vitrine · Personnalisation 3D",
+      "image": "/portfolio/yvette-est-unique.webp",
+      "link": "https://yvetteunique.vercel.app/",
+      "description": "De la gravure laser à la broderie, un atelier en ligne où personnaliser un médaillon en 3D avant de demander un devis."
+    },
+    {
       "title": "Trading Bot AI",
-      "category": "Application Web IA",
+      "category": "Simulation de trading",
       "image": "/portfolio/trading-bot.webp",
       "link": "https://tradingbotairosevaldesign.vercel.app/",
-      "description": "Outil de trading automatisé utilisant des agents d'intelligence artificielle."
+      "description": "Simuler des stratégies sur les marchés crypto et suivre un portefeuille virtuel."
     },
     {
       "title": "Cabinet Dentaire Montrabé",
-      "category": "Site Médical & Santé",
+      "category": "Site vitrine · Santé",
       "image": "/portfolio/cabinet-dentaire.webp",
       "link": "https://cabinetdentairemontrabe.vercel.app/",
-      "description": "Visibilité locale pour un cabinet dentaire proche de Toulouse."
+      "description": "Découvrir les praticiens et les soins, consulter les horaires et contacter le cabinet."
     },
     {
       "title": "PrixFrance",
-      "category": "Data Visualization",
+      "category": "Données publiques",
       "image": "/portfolio/prixfrance.webp",
       "link": "https://prixfrance.lovable.app/",
-      "description": "Analyse et visualisation de données INSEE pour le grand public."
+      "description": "Explorer les prix en France, rechercher un produit et comparer son évolution."
     },
     {
       "title": "Turf Predictor Pro",
-      "category": "Prédiction Turf",
+      "category": "Application sportive",
       "image": "/portfolio/turf-predictor-pro.webp",
       "link": "https://turf-ace-predictor.lovable.app/",
-      "description": "Site de prédictions hippiques pour les parieurs professionnels."
+      "description": "Consulter le programme des courses hippiques, les statistiques et les résultats."
     },
     {
       "title": "ImmoInspectExpress",
@@ -484,10 +491,10 @@
     },
     {
       "title": "CVGenius",
-      "category": "Générateur de CV IA",
+      "category": "Création de CV",
       "image": "/portfolio/cv-genius.webp",
       "link": "https://cvgeniuspro.lovable.app/",
-      "description": "Outil intelligent de création de CV pour les professionnels."
+      "description": "Choisir une mise en page et construire son CV étape par étape."
     },
     {
       "title": "LJDC",

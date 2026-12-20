@@ -5,15 +5,148 @@ export const caseStudies = [
   {slug:'ap-design',project:'AP Design',title:'Site vitrine et identité AP Design | Roseval Design',description:'Découvrez le site vitrine et l’identité visuelle d’AP Design, spécialiste de l’agencement, de la rénovation et des cuisines sur mesure.',need:'Présenter les prestations d’agencement et de rénovation, montrer les chantiers réalisés et faciliter les demandes de devis.',work:'Site vitrine, identité visuelle et supports de communication.',sections:[['Des réalisations au devis','Le site présente les cuisines sur mesure, les prestations de rénovation et des exemples de chantiers. Les visiteurs peuvent se faire une idée du travail et demander un devis pour leur projet.'],['Une identité cohérente sur le web et sur papier','Dans son témoignage, Allen évoque son image de marque, ses cartes de visite et les conseils reçus. Ces supports prolongent la même identité que le site.'],['Préparer un site pour votre activité','Rassemblez vos prestations, des photos de chantiers que vous êtes autorisé à publier et votre zone d’intervention. Précisez les informations dont vous avez besoin pour répondre à une demande de devis.']]},
 {"slug":"beat-hunter","project":"Beat Hunter","title":"Beat Hunter — jeu de management musical | Roseval Design","description":"Découvrez Beat Hunter, un jeu web de simulation musicale : gestion de label, contrats, production, économie virtuelle et progression.","need":"Rendre la gestion d’un label musical accessible et immersive, avec des décisions qui influencent la progression.","work":"Conception d’un jeu web de management musical, interface interactive et moteur de simulation.","sections":[["Une industrie musicale à explorer","Le joueur recrute des artistes, négocie les primes et royalties, produit des titres, organise des collaborations et des tournées. Les ressources et les choix de carrière structurent la progression."],["Une expérience évolutive","Missions, classements, statistiques, messagerie, marché des artistes, plateformes et défi rythmique enrichissent la boucle de jeu. Les sauvegardes permettent de reprendre une partie."],["Architecture et compétences","React 19, TypeScript, Vite et Vitest. Le code distingue notamment le moteur de jeu, les modules de production, les relations et les interfaces. Le projet illustre la conception de systèmes interactifs et la gestion d’états complexes."]]},
 {"slug":"immo-inspect-express","project":"ImmoInspectExpress","title":"Logiciel d’état des lieux immobilier | Roseval Design","description":"ImmoInspectExpress : application web d’état des lieux, inspection guidée, photos, signatures, rapports PDF et sauvegarde des brouillons.","need":"Structurer les observations sur le terrain et simplifier la préparation des rapports immobiliers.","work":"Conception d’un logiciel métier pour les états des lieux et inspections immobilières.","sections":[["Un parcours pensé pour le terrain","Le formulaire guide la saisie du bien, des compteurs, des pièces, du mobilier et des signatures. Des listes de contrôle adaptées aux pièces, des photos et des observations structurent la visite."],["Du brouillon au rapport","La sauvegarde locale permet de reprendre une inspection. Le parcours prévoit un aperçu du rapport, un export PDF et des options de partage, dont des liens protégés selon la configuration du service."],["Architecture et compétences","React 19, TypeScript, Vite, Tailwind CSS, jsPDF et Vitest. Le projet associe formulaires métier, persistance locale, génération documentaire et intégration d’API serverless."]]},
-{"slug":"ljdc","project":"LJDC","title":"Les Jeux de Carlos — jeux interactifs et gamification | Roseval Design","description":"LJDC réunit les Boîtes de Carlos, Plinko et Bowling Slots dans une plateforme web ludique pour les établissements de loisirs.","need":"Proposer une expérience de divertissement numérique adaptée à l’univers du bowling et à différents publics.","work":"Conception d’une plateforme de jeux interactifs, interfaces animées et navigation par catégories.","sections":[["Trois expériences dans un même univers","Les Boîtes de Carlos, Plinko et Bowling Slots disposent de parcours dédiés. La navigation par catégories organise les expériences pour différents publics."],["Une interface au service du jeu","La direction visuelle privilégie les interactions immédiates, les animations et la lisibilité des éléments de jeu. L’objectif est de prolonger l’expérience de divertissement du bowling."],["Architecture et compétences","React 19, TypeScript, Vite, React Router, Motion et Tailwind CSS. Le projet illustre la conception d’interfaces interactives, le routage et la gamification."]]}
+{"slug":"ljdc","project":"LJDC","title":"Les Jeux de Carlos — jeux interactifs et gamification | Roseval Design","description":"LJDC réunit les Boîtes de Carlos, Plinko et Bowling Slots dans une plateforme web ludique pour les établissements de loisirs.","need":"Proposer une expérience de divertissement numérique adaptée à l’univers du bowling et à différents publics.","work":"Conception d’une plateforme de jeux interactifs, interfaces animées et navigation par catégories.","sections":[["Trois expériences dans un même univers","Les Boîtes de Carlos, Plinko et Bowling Slots disposent de parcours dédiés. La navigation par catégories organise les expériences pour différents publics."],["Une interface au service du jeu","La direction visuelle privilégie les interactions immédiates, les animations et la lisibilité des éléments de jeu. L’objectif est de prolonger l’expérience de divertissement du bowling."],["Architecture et compétences","React 19, TypeScript, Vite, React Router, Motion et Tailwind CSS. Le projet illustre la conception d’interfaces interactives, le routage et la gamification."]]},
+  {
+    slug:'yvette-est-unique',project:'Yvette est unique',
+    title:'Yvette est unique — site vitrine et médaillon 3D | Roseval Design',
+    description:'Un site vitrine pour un atelier de gravure laser, de broderie et d’impression textile, avec un aperçu 3D personnalisé et une demande de devis.',
+    need:'Comment montrer la différence entre un prénom gravé dans le bois et le même prénom brodé sur du lin ? L’atelier voulait présenter ses techniques et aider les visiteurs à imaginer leur propre création.',
+    work:'J’ai conçu trois univers autour de la gravure, de la broderie et de l’impression DTF. Chaque page associe des exemples, des supports et les étapes de fabrication.',
+    sections:[
+      ['Un logo gravé à l’écran','À l’ouverture, le laser suit le contour des lettres du logo d’origine. Un point incandescent et des étincelles accompagnent le tracé. On peut passer la séquence ou la rejouer depuis l’accueil.'],
+      ['Le même prénom, deux matières','Le prénom Ava sert de fil conducteur. En passant du bois au textile, on voit comment la lumière, la couleur du fil et le grain du bois donnent un caractère différent au même lettrage.'],
+      ['Du médaillon au devis','Le visiteur saisit son texte, fait tourner la pièce et compare le bois, le métal doré et le métal argenté. Le bouton de demande de devis reprend le texte et la matière choisis. Le visiteur peut ensuite joindre ses images.']
+    ]
+  },
+  {
+    slug:'trading-bot',project:'Trading Bot AI',
+    title:'Roseval Trade — interface de simulation crypto | Roseval Design',
+    description:'Un terminal web de simulation pour explorer les marchés crypto, configurer des stratégies et suivre un portefeuille virtuel.',
+    need:'Sur un même écran, distinguer la valeur du portefeuille, la tendance du marché et les paramètres de la simulation.',
+    work:'J’ai organisé le terminal autour du solde virtuel, d’un graphique de cours et d’une liste de marchés. Les réglages de stratégie s’affichent à la demande.',
+    sections:[
+      ['Lire un marché','La sélection d’un actif et d’une période met à jour le graphique. Les variations et les valeurs hautes et basses donnent des repères pour la lecture.'],
+      ['Configurer une simulation','Un panneau réunit la paire de devises, la période et la stratégie choisie. Le portefeuille et l’historique permettent de consulter les opérations simulées. Aucun fonds réel n’est engagé.']
+    ]
+  },
+  {
+    slug:'cabinet-dentaire',project:'Cabinet Dentaire Montrabé',
+    title:'Site vitrine du Cabinet Dentaire Montrabé | Roseval Design',
+    description:'Présentation du cabinet dentaire de Montrabé, de son équipe, des soins proposés et du parcours de contact sur ordinateur et mobile.',
+    need:'Un patient doit pouvoir identifier le cabinet, trouver ses horaires et joindre le secrétariat depuis un téléphone.',
+    work:'J’ai regroupé la présentation des praticiens, les actes, les informations pratiques et le contact dans une navigation par sections.',
+    sections:[
+      ['Reconnaître le cabinet','Une photo de l’entrée donne un repère concret pour la première visite. Les fiches de l’équipe réunissent les noms et les présentations des praticiens.'],
+      ['Préparer sa visite','Les informations sur les soins, les horaires et les coordonnées restent accessibles depuis la navigation. Le numéro de téléphone est mis en évidence dès l’accueil.']
+    ]
+  },
+  {
+    slug:'prixfrance',project:'PrixFrance',
+    title:'PrixFrance — recherche et comparaison de prix | Roseval Design',
+    description:'Un observatoire des prix qui rassemble recherche de produits, comparaison et visualisation des données en France.',
+    need:'Permettre au public de retrouver un produit et d’en comprendre l’évolution au milieu de données issues de sources différentes.',
+    work:'J’ai construit un parcours qui part du nom du produit, passe par les catégories puis ouvre sur la comparaison et les graphiques.',
+    sections:[
+      ['Passer de la recherche à la comparaison','Les catégories donnent un premier accès au catalogue. Le comparateur réunit les choix dans une même vue pour suivre leur évolution.'],
+      ['Expliquer les sources','Une rubrique dédiée à la méthodologie présente les données institutionnelles et la place des contributions citoyennes.']
+    ]
+  },
+  {
+    slug:'turf-predictor-pro',project:'Turf Predictor Pro',
+    title:'Turf Predictor Pro — programme des courses hippiques | Roseval Design',
+    description:'Une application web pour consulter le programme hippique et parcourir les résultats des courses par date.',
+    need:'Pouvoir retrouver une réunion, suivre une course puis consulter les résultats des jours précédents.',
+    work:'J’ai séparé le programme, le suivi en direct et l’historique dans une interface sombre adaptée à la consultation de données sportives.',
+    sections:[
+      ['Retrouver une journée de courses','Les dates sont rassemblées en haut de l’historique. On peut revenir sur une journée sans parcourir le programme du jour.'],
+      ['Organiser les informations','Les vues distinguent les données de course et les analyses statistiques. Leur disponibilité dépend du flux de données hippiques.']
+    ]
+  },
+  {
+    slug:'cv-genius',project:'CVGenius',
+    title:'CVGenius — création de CV en ligne | Roseval Design',
+    description:'Conception d’une application de création de CV avec choix du modèle, saisie guidée et personnalisation du document.',
+    need:'Aider une personne qui démarre son CV à se projeter dans un document fini avant de renseigner son parcours.',
+    work:'J’ai organisé la création autour du choix d’un modèle et d’une progression en cinq étapes.',
+    sections:[
+      ['Choisir sa mise en page','Les aperçus montrent les différences entre les modèles avant la saisie. Les colonnes, l’ordre des rubriques et les accents de couleur deviennent des critères de choix visibles.'],
+      ['Avancer étape par étape','Un indicateur situe la personne dans la création de son CV. Les actions de navigation restent au même endroit pour faciliter les retours et corrections.']
+    ]
+  }
 ];
+
+const screenshots = {
+  'yvette-est-unique': ['Gravure laser sur bois','Broderie sur lin','Impression textile DTF','Personnalisation du médaillon en 3D'],
+  'ap-design': ['Accueil de l’atelier','Prestations d’agencement','Cuisines réalisées'],
+  'fl-renovation': ['Accueil de l’entreprise','Présentation du savoir-faire','Avis des clients'],
+  'dpc-immobilier': ['Accueil de l’agence','Biens à vendre','Parcours d’estimation immobilière'],
+  'cabinet-dentaire': ['Accueil du cabinet','Présentation des praticiens','Horaires et coordonnées'],
+  'beat-hunter': ['Tableau de bord du label','Recherche de nouveaux artistes','Missions et progression'],
+  'ljdc': ['Choix de l’univers','Sélection des jeux enfants','Sélection des jeux adultes'],
+  'immo-inspect-express': ['Visite interactive du logement','Étapes de l’inspection','Aperçu du rapport de démonstration'],
+  'trading-bot': ['Terminal de simulation','Paramètres de stratégie','Portefeuille virtuel'],
+  'prixfrance': ['Évolution des prix','Recherche par catégorie','Comparaison de produits'],
+  'turf-predictor-pro': ['Programme hippique','Réunions du jour','Historique des courses'],
+  'cv-genius': ['Accueil de CVGenius','Fonctionnalités du service','Choix du modèle de CV']
+};
+const svg = paths => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths}"/></svg>`;
+const out = svg('M5 19 19 5M6 5h13v13');
+const back = svg('M21 12H3m7-7-7 7 7 7');
+const controls = `<button type="button" class="shot-prev" aria-label="Capture précédente">${back}</button><button type="button" class="shot-next" aria-label="Capture suivante">${back}</button>`;
+function showcase(c,p,esc) {
+  const views = screenshots[c.slug].map((label,i)=>({
+    label:esc(label), src:i ? '/portfolio/'+c.slug+'-'+(i+1)+'.webp' : p.image
+  }));
+  const site = esc(new URL(p.link).hostname.replace(/^www\./,''));
+  return `<div class="project-lead">
+    <div class="project-intro" data-project="${c.slug}">
+      <p class="kicker">${esc(p.category)}</p>
+      <h1 class="article-title">${esc(c.project)}<em>.</em></h1>
+      <p class="article-excerpt">${esc(p.description)}</p>
+      <a class="button visit-project" href="${esc(p.link)}" target="_blank" rel="noopener noreferrer">Visiter le site ${out}<span class="sr-only"> de ${esc(c.project)} (nouvel onglet)</span></a>
+    </div>
+    <section class="shot-gallery" aria-label="Captures de ${esc(c.project)}" aria-roledescription="carrousel">
+      <div class="shot-window">
+        <div class="shot-chrome"><i aria-hidden="true"></i><a href="${esc(p.link)}" target="_blank" rel="noopener noreferrer">${site} ${out}</a><button type="button" class="shot-expand" aria-label="Agrandir la capture" hidden>${svg('M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6')}</button></div>
+        <a class="shot-main" href="${p.image}" aria-label="Agrandir la capture de ${esc(c.project)}"><img style="view-transition-name:project-${c.slug}" src="${p.image}" width="1600" height="900" alt="${esc(c.project)} — ${views[0].label}" fetchpriority="high"></a>
+      </div>
+      <div class="shot-caption">
+        <p aria-live="polite" aria-atomic="true"><b>01 / 0${views.length}</b> <span>${views[0].label}</span></p>
+        <div class="shot-arrows" hidden>${controls}</div>
+      </div>
+      <div class="shot-thumbs">${views.map(({src,label},i)=>`<a href="${src}" aria-label="Afficher la capture ${i+1} · ${label}" ${i===0?'aria-current="true"':''}><img src="${src}" width="320" height="180" alt="${label}" decoding="async"></a>`).join('')}</div>
+      <dialog class="shot-viewer" aria-label="Captures agrandies de ${esc(c.project)}">
+        <div class="shot-modal">
+          <div class="shot-toolbar"><span aria-live="polite"></span><button type="button" class="shot-close" aria-label="Fermer" autofocus>${svg('M5 5l14 14m0-14L5 19')}</button></div>
+          <div class="shot-full"><img alt=""></div>
+          <div class="shot-nav">${controls}<a href="${esc(p.link)}" target="_blank" rel="noopener noreferrer">Visiter le site ${out}</a></div>
+        </div>
+      </dialog>
+    </section>
+  </div>`;
+}
 
 export async function buildCasePages(write,data,esc){
   const origin='https://rosevaldesign.com';
   const crumbs=(items)=>({'@type':'BreadcrumbList',itemListElement:items.map(([name,url],i)=>({'@type':'ListItem',position:i+1,name,item:origin+url}))});
-  const cta='<div class="article-cta"><div><h2>Un projet pour votre entreprise ?</h2><p>Présentez votre activité, votre besoin et les contenus disponibles. Le périmètre et le budget sont définis au devis.</p></div><a class="button primary" href="/contact">Présenter mon projet ↗</a></div>';
+  const cta='<div class="article-cta"><div><h2>Un projet pour votre entreprise ?</h2><p>Parlez-moi de votre activité et de ce que vous souhaitez permettre à vos visiteurs.</p></div><a class="button primary" href="/contact">Présenter mon projet ↗</a></div>';
   for(const c of caseStudies){
-    const p=data.projects.find(p=>p.title===c.project),t=data.testimonials.find(t=>t.name===({'fl-renovation':'Laurent de FL Rénovation','dpc-immobilier':'David & Phaythoune de DPC Immobilier','ap-design':'Allen de AP Design'}[c.slug])),url='/realisations/'+c.slug;
-    await write(url,{title:c.title,description:c.description,body:`<article class="section wrap article"><a class="back-link" href="/realisations">← Toutes les réalisations</a><p class="eyebrow">${esc(p.category)}</p><h1 class="article-title">${esc(c.project)}</h1><p class="article-excerpt">${esc(c.work)}</p><img class="article-image" style="view-transition-name:project-${c.slug}" src="${p.image}" width="960" height="600" alt="Aperçu du projet ${esc(c.project)}" fetchpriority="high"><div class="prose"><h2>Le besoin</h2><p>${esc(c.need)}</p><h2>Le travail réalisé</h2><p>${esc(c.work)}</p>${c.sections.map(([h,text])=>`<h2>${esc(h)}</h2><p>${esc(text)}</p>`).join('')}${t?`<h2>Le retour du client</h2><blockquote>${esc(t.content)}</blockquote><p>${esc(t.name)}</p>`:''}<p><a href="${p.link}" target="_blank" rel="noopener noreferrer">Découvrir ${esc(c.project)} ↗</a></p><h2>Pour préparer votre projet</h2><ul><li><a href="/creation-site-web-toulouse">Création de sites web : périmètre et tarifs</a></li><li><a href="/identite-visuelle-toulouse">Création de logo et d’identité visuelle</a></li><li><a href="/blog/prix-creation-site-vitrine">Comparer les budgets d’un site vitrine</a></li></ul></div>${cta}<h2>Autres projets</h2><nav class="search-links" aria-label="Autres réalisations">${caseStudies.filter(x=>x!==c).map(x=>`<a href="/realisations/${x.slug}">${esc(x.project)}</a>`).join('')}</nav></article>`,schema:[crumbs([['Accueil','/'],['Réalisations','/realisations'],[c.project,url]]),{'@type':'CreativeWork','@id':origin+url+'#project',name:c.project,description:c.description,url:origin+url,image:origin+p.image,creator:{'@id':origin+'/#organization'},inLanguage:'fr-FR'}]});
+    const p=data.projects.find(p=>p.title===c.project);
+    const t=data.testimonials.find(t=>t.name===({'fl-renovation':'Laurent de FL Rénovation','dpc-immobilier':'David & Phaythoune de DPC Immobilier','ap-design':'Allen de AP Design'}[c.slug]));
+    const url='/realisations/'+c.slug;
+    const body=`<article class="section wrap article project-case">
+      <a class="back-link" href="/realisations#grille">${back} Toutes les réalisations</a>
+      ${showcase(c,p,esc)}
+      <div class="prose">
+        <h2>Le besoin</h2><p>${esc(c.need)}</p>
+        <h2>Le travail réalisé</h2><p>${esc(c.work)}</p>
+        ${c.sections.map(([h,text])=>`<h2>${esc(h)}</h2><p>${esc(text)}</p>`).join('')}
+        ${t?`<h2>Le retour du client</h2><blockquote>${esc(t.content)}</blockquote><p>${esc(t.name)}</p>`:''}
+        <p class="case-end"><a class="text-link" href="${esc(p.link)}" target="_blank" rel="noopener noreferrer">Visiter le site de ${esc(c.project)} ${out}</a></p>
+        <h2>Pour préparer votre projet</h2><ul><li><a href="/creation-site-web-toulouse">Création de sites web et tarifs</a></li><li><a href="/identite-visuelle-toulouse">Création de logo et d’identité visuelle</a></li><li><a href="/blog/prix-creation-site-vitrine">Comparer les budgets d’un site vitrine</a></li></ul>
+      </div>${cta}
+      <h2>Autres projets</h2><nav class="search-links" aria-label="Autres réalisations">${caseStudies.filter(x=>x!==c).map(x=>`<a href="/realisations/${x.slug}">${esc(x.project)}</a>`).join('')}</nav>
+    </article>`;
+    await write(url,{title:c.title,description:c.description,body,schema:[crumbs([['Accueil','/'],['Réalisations','/realisations'],[c.project,url]]),{'@type':'CreativeWork','@id':origin+url+'#project',name:c.project,description:c.description,url:origin+url,image:origin+p.image,mainEntityOfPage:origin+url,creator:{'@id':origin+'/#organization'},inLanguage:'fr-FR'}]});
   }
 }

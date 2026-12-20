@@ -1,6 +1,6 @@
 /* Each project remains a normal link in the grid, even without JavaScript. */
 .rv-work {
-  --frame:min(54vw,55rem,98svh);
+  --frame:min(52vw,53rem,90svh);
   --radius:clamp(.7rem,1.35vw,1.45rem);
   --ease:cubic-bezier(.2,.72,.24,1);
   position:relative; isolation:isolate; overflow:clip;
@@ -21,7 +21,7 @@
 .rv-stage {display:grid;position:relative;grid-template-columns:repeat(3,minmax(0,1fr));width:min(87.5%,91rem);margin:auto;gap:3rem 2rem}
 .rv-slide {text-decoration:none;min-width:0}
 .rv-screen {
-  position:relative;aspect-ratio:2.1;overflow:hidden;
+  display:block;position:relative;aspect-ratio:16/9;overflow:hidden;
   border-radius:var(--radius);padding:clamp(4px,.48vw,8px);
   background:linear-gradient(125deg,#433644,#1d1925 38%,#322943);
   box-shadow:inset 0 0 0 1px #fff3,0 1rem 2.5rem -1.5rem #000b;
@@ -30,16 +30,29 @@
 .rv-copy {margin-top:1.35rem}
 .rv-category {font-size:.77rem;letter-spacing:.15em;font-weight:500;line-height:1.5;color:var(--pink);text-transform:uppercase}
 .rv-work .rv-title {font-size:clamp(1.6rem,2.4vw,2.6rem);overflow-wrap:anywhere;margin:.36rem 0 .58rem}
+.rv-copy {container-type:inline-size}
+.rv-work .rv-slide:has([href$="/immo-inspect-express"]) .rv-title {font-size:clamp(1.6rem,min(2.4vw,11cqw),2.6rem)}
 .rv-note {color:var(--muted);font-size:1.045rem;line-height:1.42;text-wrap:pretty}
-.rv-action {display:inline-flex;gap:.6rem;font-weight:500;color:var(--pink);margin-top:1rem}
+
+.rv-actions {display:flex;align-items:center;gap:1.15rem;flex-wrap:wrap;margin-top:1.2rem}
+.rv-action,.rv-details {text-decoration:none;font-weight:500;display:inline-flex;gap:.55rem;align-items:center;justify-content:center;min-height:44px}
+.rv-action {padding:.78rem 1.28rem;background:var(--blend);color:var(--bg);border-radius:2rem;transition:box-shadow .3s var(--ease)}
+.rv-action:hover {box-shadow:0 6px 26px -8px var(--tint)}
+.rv-details {color:var(--pink);font-size:.975rem}
+.rv-details:hover {text-decoration:underline;text-underline-offset:.25rem}
+.rv-details svg {width:1em}
+.rv-work:not(.rv-3d) .rv-slide,.rv-work:not(.rv-3d) .rv-copy {display:flex;flex-direction:column}
+.rv-work:not(.rv-3d) .rv-copy {flex:1}
+.rv-work:not(.rv-3d) .rv-actions {margin-top:auto;padding-top:1.2rem}
+
 .rv-action svg {transform:rotate(-40deg);transition:transform .35s var(--ease)}
-.rv-slide:hover .rv-action svg {transform:translate(2px,-2px) rotate(-40deg)}
+.rv-action:hover svg {transform:translate(2px,-2px) rotate(-40deg)}
 .rv-all {text-align:center;margin-top:2.3rem}
 .rv-work:has(.rv-modes [data-mode=grid][aria-pressed=true]) .rv-all {display:none}
 .rv-3d .rv-stage {width:100%;grid-template-columns:minmax(0,1fr);gap:0;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
 .rv-3d .rv-slide {
   grid-area:1/1;display:grid;grid-template-rows:auto 1fr;justify-self:center;width:var(--frame);
-  pointer-events:none;perspective:calc(var(--frame)*1.65);perspective-origin:50% calc(var(--frame)*.238);
+  pointer-events:none;perspective:calc(var(--frame)*1.65);perspective-origin:50% calc(var(--frame)*.28125);
   outline:none;
 }
 .rv-3d .rv-screen {
@@ -57,14 +70,13 @@
 }
 .rv-3d .is-current .rv-copy {visibility:visible}
 .rv-3d .rv-title {font-size:clamp(2rem,3.65vw,4rem)}
+.rv-work.rv-3d .rv-slide:has([href$="/immo-inspect-express"]) .rv-title {font-size:clamp(1.5rem,min(3.65vw,calc((100cqw - 13rem) / 8.6)),4rem)}
 .rv-3d .rv-note {font-size:clamp(1.05rem,1.25vw,1.24rem);max-width:48ch}
-.rv-3d .rv-action {
-  grid-area:1/2/4/3;align-self:center;pointer-events:auto;margin:0;
-  background:var(--blend);color:var(--bg);border-radius:2rem;padding:.9rem 1.45rem;
-}
-.rv-3d .rv-slide:focus-visible .rv-action {outline:2px solid var(--pink);outline-offset:5px}
+.rv-3d .rv-actions {grid-area:1/2/4/3;align-self:center;pointer-events:auto;margin:0;flex-direction:column;gap:.4rem}
+.rv-3d .rv-action {padding:.9rem 1.45rem}
+.rv-3d .rv-slide:not(.is-current) .rv-actions {pointer-events:none}
 .rv-controls {
-  position:absolute;top:calc(var(--frame)/2.1 + clamp(2.5rem,3.3vw,3.25rem));left:50%;
+  position:absolute;top:calc(var(--frame)*.5625 + clamp(2.5rem,3.3vw,3.25rem));left:50%;
   transform:translate(-50%,-50%);z-index:12;gap:clamp(.65rem,1.2vw,1.1rem);
   font-size:.94rem;font-variant-numeric:tabular-nums;color:var(--soft)
 }
@@ -81,7 +93,7 @@
 .rv-track [aria-current]::before {height:1.4rem;width:3px;background:var(--blend);box-shadow:0 0 10px var(--pink)}
 .rv-orbits {display:none}
 .rv-3d .rv-orbits {
-  display:block;position:absolute;left:50%;top:calc(var(--frame)/4.2);transform:translate(-50%,-50%);
+  display:block;position:absolute;left:50%;top:calc(var(--frame)*.28125);transform:translate(-50%,-50%);
   width:calc(var(--frame)*1.84);height:calc(var(--frame)*.89);pointer-events:none;z-index:-1;
   background:radial-gradient(ellipse at 29% 42%,color-mix(in srgb,var(--tint) 25%,transparent),transparent 44%),
              radial-gradient(ellipse at 68% 57%,color-mix(in srgb,var(--glow) 29%,transparent),transparent 46%);
@@ -95,9 +107,11 @@
   .rv-stage {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:810px) {
+  .rv-work.rv-3d .rv-slide:has([href$="/immo-inspect-express"]) .rv-title,
+  .rv-work .rv-slide:has([href$="/immo-inspect-express"]) .rv-title {font-size:min(8vw,11cqw,2.2rem)}
   .rv-work {--frame:74vw}
   .rv-3d .rv-copy {display:flex;flex-direction:column;align-items:center;text-align:center}
-  .rv-3d .rv-action {margin-top:1.2rem}
+  .rv-3d .rv-actions {margin-top:1.2rem;flex-direction:row;justify-content:center;gap:.75rem 1.2rem}
   .rv-3d .rv-note {max-width:34ch}
 }
 @media(max-width:660px) {
@@ -107,7 +121,7 @@
   #rv-heading {font-size:clamp(2rem,10vw,3.2rem)}
   .rv-modes button {min-height:2.45rem;font-size:.9rem}
   .rv-controls {gap:2vw}
-  .rv-track button {width:min(4.05vw,1.3rem)}
+  .rv-track button {width:min(3.65vw,1.3rem)}
   .rv-controls>button {width:2.75rem;height:2.75rem}
   .rv-3d .rv-title {font-size:clamp(1.65rem,8vw,2.5rem)}
   .rv-3d .rv-copy {width:89.5vw;justify-self:center}
@@ -125,10 +139,12 @@
   @keyframes rv-enter {from {opacity:0;transform:translateY(1.6rem) scale(.93)}}
 }
 @media(min-width:1051px) and (max-height:850px) {
-  .inner .rv-work {--frame:min(52vw,87svh);padding-top:1.1rem}
+  .inner .rv-work {--frame:min(50vw,79svh);padding-top:1.1rem}
   .inner .rv-top {margin-bottom:2.25rem}
   .inner #rv-heading {font-size:clamp(2.7rem,4vw,4.1rem)}
   .inner .rv-3d .rv-copy {margin-top:5rem}
-  .inner .rv-controls {top:calc(var(--frame)/2.1 + 2.5rem)}
+  .inner .rv-controls {top:calc(var(--frame)*.5625 + 2.5rem)}
   .inner .rv-3d .rv-title {font-size:clamp(2rem,3vw,2.8rem)}
 }
+
+@media (max-width:390px){.rv-actions,.rv-3d .rv-actions{gap:.5rem .9rem}.rv-action,.rv-3d .rv-action{font-size:.945rem;padding:.75rem 1rem}.rv-details{font-size:.94rem}.rv-controls{gap:1.45vw}}

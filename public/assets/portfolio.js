@@ -43,14 +43,12 @@ function mount(root) {
     const old = slides[index];
     const changed = index !== wrap(next);
     index = wrap(next);
-    if (changed && document.activeElement===old) {
-      slides[index].removeAttribute('aria-hidden');
-      if (Math.abs(delta)>1) controls.lastElementChild.focus({preventScroll:true});
-      else slides[index].focus({preventScroll:true});
-    }
+    const transfer = changed && old.contains(document.activeElement);
+    const target = document.activeElement?.matches('.rv-details') ? '.rv-details' : '.rv-action';
+    if (transfer) controls.lastElementChild.focus({preventScroll:true});
     slides.forEach((slide,i) => {
       slide.classList.toggle('is-current',i===index);
-      slide.tabIndex = i === index ? 0 : -1;
+      slide.querySelectorAll('.rv-actions a').forEach(a => a.tabIndex = i===index ? 0 : -1);
       if (i===index) {
         ticks[i].setAttribute('aria-current','true');
         slide.removeAttribute('aria-hidden');
@@ -59,6 +57,9 @@ function mount(root) {
         slide.setAttribute('aria-hidden','true');
       }
     });
+    if (transfer && Math.abs(delta)<=1) {
+      (slides[index].querySelector(target) || slides[index].querySelector('.rv-action')).focus({preventScroll:true});
+    }
     controls.querySelector('.rv-number').textContent = String(index+1).padStart(2,'0');
     status.textContent = (index+1)+' sur '+total+' — '+ticks[index].title;
     if (instant || reduced.matches || Math.abs(delta)<.001) return paint(index);
@@ -99,7 +100,7 @@ function mount(root) {
         slide.removeAttribute('style');
         screens[i].removeAttribute('style');
         slide.removeAttribute('aria-hidden');
-        slide.removeAttribute('tabindex');
+        slide.querySelectorAll('.rv-actions a').forEach(a=>a.removeAttribute('tabindex'));
         slide.classList.remove('is-current');
       });
     }
@@ -138,7 +139,7 @@ function mount(root) {
 
   stage.addEventListener('pointerdown',e => {
     blockClick=false;
-    if (!active || !e.isPrimary || e.button!==0 || e.target.closest('button,.rv-action')) return;
+    if (!active || !e.isPrimary || e.button!==0 || e.target.closest('button,.rv-actions')) return;
     drag = {id:e.pointerId,x:e.clientX,y:e.clientY,start:position,base:index};
   });
   stage.addEventListener('pointermove',e => {
