@@ -3,16 +3,22 @@ import {readFile} from 'node:fs/promises';
 import {mesh, renderer} from '../dist/assets/rose.js';
 
 const page = path => readFile('dist/'+path+'index.html','utf8');
-const [home, contact, portfolio, services, blog] = await Promise.all(
-  ['', 'contact/', 'realisations/', 'services/', 'blog/'].map(page)
+const [home, contact, portfolio, services, blog, concept] = await Promise.all(
+  ['', 'contact/', 'realisations/', 'services/', 'blog/', 'concept/'].map(page)
 );
 
-for (const html of [home, contact, portfolio, services, blog]) {
+for (const html of [home, contact, portfolio, services, blog, concept]) {
+  assert.match(html,/href="\/concept"[^>]*>Concept<\/a>/);
   assert.match(html,/aria-controls="primary"/);
   assert.match(html,/<nav id="primary"/);
   assert.equal((html.match(/aria-current="page"/g) || []).length,1);
   assert.doesNotMatch(html,/\{\{\w+\}\}/);
 }
+assert(concept.includes('href="/concept" aria-current="page">Concept</a>'));
+assert(concept.includes('href="https://bowlingdegramont.vercel.app/" target="_blank" rel="noopener noreferrer"'));
+assert.equal((concept.match(/<img src="\/concepts\/gramont-/g)||[]).length,4);
+assert(concept.includes('class="shot-viewer"') && concept.includes('case-gallery.js'));
+for(const html of [home,portfolio]) assert.doesNotMatch(html,/bowlingdegramont\.vercel\.app|\/concepts\/gramont-/);
 assert(home.includes('href="#realisations"') && home.includes('id="realisations"'));
 assert(home.includes('id="studio"') && home.includes('href="/#studio"'));
 assert(home.indexOf('href="/realisations/ap-design"') < home.indexOf('href="/realisations/fl-renovation"'));

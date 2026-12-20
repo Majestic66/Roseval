@@ -97,7 +97,6 @@ function showcase(c,p,esc) {
   const views = screenshots[c.slug].map((label,i)=>({
     label:esc(label), src:i ? '/portfolio/'+c.slug+'-'+(i+1)+'.webp' : p.image
   }));
-  const site = esc(new URL(p.link).hostname.replace(/^www\./,''));
   return `<div class="project-lead">
     <div class="project-intro" data-project="${c.slug}">
       <p class="kicker">${esc(p.category)}</p>
@@ -105,25 +104,30 @@ function showcase(c,p,esc) {
       <p class="article-excerpt">${esc(p.description)}</p>
       <a class="button visit-project" href="${esc(p.link)}" target="_blank" rel="noopener noreferrer">Visiter le site ${out}<span class="sr-only"> de ${esc(c.project)} (nouvel onglet)</span></a>
     </div>
-    <section class="shot-gallery" aria-label="Captures de ${esc(c.project)}" aria-roledescription="carrousel">
+    ${screenshotGallery({...c,link:p.link,image:p.image},views,esc)}
+  </div>`;
+}
+
+export function screenshotGallery({project,slug,link,image},views,esc) {
+  const site = esc(new URL(link).hostname.replace(/^www\./,''));
+  return `<section class="shot-gallery" aria-label="Captures de ${esc(project)}" aria-roledescription="carrousel">
       <div class="shot-window">
-        <div class="shot-chrome"><i aria-hidden="true"></i><a href="${esc(p.link)}" target="_blank" rel="noopener noreferrer">${site} ${out}</a><button type="button" class="shot-expand" aria-label="Agrandir la capture" hidden>${svg('M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6')}</button></div>
-        <a class="shot-main" href="${p.image}" aria-label="Agrandir la capture de ${esc(c.project)}"><img style="view-transition-name:project-${c.slug}" src="${p.image}" width="1600" height="900" alt="${esc(c.project)} — ${views[0].label}" fetchpriority="high"></a>
+        <div class="shot-chrome"><i aria-hidden="true"></i><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">${site} ${out}</a><button type="button" class="shot-expand" aria-label="Agrandir la capture" hidden>${svg('M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6')}</button></div>
+        <a class="shot-main" href="${image}" aria-label="Agrandir la capture de ${esc(project)}"><img style="view-transition-name:project-${slug}" src="${image}" width="1600" height="900" alt="${esc(project)} — ${views[0].label}" fetchpriority="high"></a>
       </div>
       <div class="shot-caption">
         <p aria-live="polite" aria-atomic="true"><b>01 / 0${views.length}</b> <span>${views[0].label}</span></p>
         <div class="shot-arrows" hidden>${controls}</div>
       </div>
       <div class="shot-thumbs">${views.map(({src,label},i)=>`<a href="${src}" aria-label="Afficher la capture ${i+1} · ${label}" ${i===0?'aria-current="true"':''}><img src="${src}" width="320" height="180" alt="${label}" decoding="async"></a>`).join('')}</div>
-      <dialog class="shot-viewer" aria-label="Captures agrandies de ${esc(c.project)}">
+      <dialog class="shot-viewer" aria-label="Captures agrandies de ${esc(project)}">
         <div class="shot-modal">
           <div class="shot-toolbar"><span aria-live="polite"></span><button type="button" class="shot-close" aria-label="Fermer" autofocus>${svg('M5 5l14 14m0-14L5 19')}</button></div>
           <div class="shot-full"><img alt=""></div>
-          <div class="shot-nav">${controls}<a href="${esc(p.link)}" target="_blank" rel="noopener noreferrer">Visiter le site ${out}</a></div>
+          <div class="shot-nav">${controls}<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Visiter le site ${out}</a></div>
         </div>
       </dialog>
-    </section>
-  </div>`;
+    </section>`;
 }
 
 export async function buildCasePages(write,data,esc){

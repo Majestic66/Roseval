@@ -5,7 +5,8 @@ const sitemap=await fs.readFile('dist/sitemap.xml','utf8');
 const urls=[...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>new URL(m[1]).pathname);
 assert.equal(new Set(urls).size,urls.length,'Sitemap sans doublons');
 const {caseStudies}=await import('../src/case-studies.mjs');
-assert.equal(urls.length,31+caseStudies.length+(await fs.readdir('src/journal')).filter(f=>f.endsWith('.json')).length);
+assert(urls.includes('/concept'));
+assert.equal(urls.length,32+caseStudies.length+(await fs.readdir('src/journal')).filter(f=>f.endsWith('.json')).length);
 const titles=new Set(),descriptions=new Set();
 for(const url of urls){
  const file=url==='/kits/atelier'?'dist/kits/atelier.html':path.join('dist',url,'index.html');

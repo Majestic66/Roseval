@@ -1,6 +1,6 @@
 import {lanevo} from './lanevo.mjs';
 import {readFileSync} from 'node:fs';
-import {caseStudies} from './case-studies.mjs';
+import {caseStudies, screenshotGallery} from './case-studies.mjs';
 import {brand, contactForm, data, esc, flower, org} from './templates.mjs';
 
 const shell = readFileSync(new URL('./home.html', import.meta.url), 'utf8');
@@ -12,7 +12,7 @@ const services = [
   ['Logiciel métier', 'Simplifier le quotidien', 'Planning, réservations, suivi des demandes… On part de vos usages et on étudie la faisabilité d’un outil sur mesure.']
 ];
 const option = value => `<option value="${esc(value)}">${esc(value)}</option>`;
-const nav = [['/','Accueil'], ['/realisations','Réalisations'], ['/services','Services'], ['/#logiciel','Logiciel'], ['/#studio','Le studio'], ['/blog','Journal']];
+const nav = [['/','Accueil'], ['/realisations','Réalisations'], ['/concept','Concept'], ['/services','Services'], ['/#logiciel','Logiciel'], ['/#studio','Le studio'], ['/blog','Journal']];
 const cases = caseStudies.map(c => ({...c, ...data.projects.find(p => p.title === c.project)}));
 const categories = {'ap-design':'Site vitrine','fl-renovation':'Site vitrine','dpc-immobilier':'Portail immobilier'};
 const byName = name => cases.find(p => p.slug === name);
@@ -156,6 +156,31 @@ function banner(kicker,title,intro) {
   return `<div class="banner"><div class="wrap"><p class="kicker">${kicker}</p><h1>${title}<em>.</em></h1><p>${intro}</p></div></div>`;
 }
 const portfolio = gallery();
+
+// A personal concept has its own page, outside the portfolio and client case studies.
+const concept = {
+  slug:'bowling-de-gramont',
+  project:'Bowling de Gramont',
+  link:'https://bowlingdegramont.vercel.app/',
+  image:'/concepts/gramont-accueil.webp'
+};
+const conceptViews = [
+  {src:concept.image, label:'Accueil du bowling'},
+  {src:'/concepts/gramont-jeu.webp', label:'Défi de bowling en 3D'},
+  {src:'/concepts/gramont-tarifs.webp', label:'Simulateur de tarifs'},
+  {src:'/concepts/gramont-restaurants.webp', label:'Chez Giovanni et Chez Domi'}
+];
+const conceptPage = `<article class="wrap concept">
+  <div class="project-lead">
+    <div class="project-intro" data-in>
+      <p class="kicker">Concept indépendant</p>
+      <h1 class="article-title">Bowling <em>de Gramont.</em></h1>
+      <p class="article-excerpt">J’ai repensé le site du Bowling de Gramont pour retrouver l’ambiance des pistes dès l’accueil. On peut tenter un strike en 3D, estimer le prix d’une soirée entre amis et découvrir les deux restaurants du complexe.</p>
+      <a class="button visit-project" href="${concept.link}" target="_blank" rel="noopener noreferrer">Voir le concept en ligne ${icon('<path d="M5 19 19 5M6 5h13v13"/>')}<span class="sr-only"> (nouvel onglet)</span></a>
+    </div>
+    ${screenshotGallery(concept,conceptViews,esc)}
+  </div>
+</article>`;
 const showcaseExample = `<a class="sample" href="/realisations/ap-design">
   <img src="${esc(apDesign.image)}" alt="Aperçu du site vitrine AP Design" loading="lazy">
   <span>Découvrir le projet AP Design</span></a>`;
@@ -174,6 +199,12 @@ export const studioRoutes = new Map([
   ['/', {title:'Sites web, e-commerce et SEO à Toulouse | Roseval Design',description:'Studio web indépendant à Toulouse. Sites vitrines, boutiques en ligne, SEO et GEO, et développement de logiciels métier sur demande.',body:home}],
   ['/services',{title:'Services web, SEO et logiciels métier | Roseval Design',description:'Choisissez votre accompagnement pour créer un site vitrine, une boutique en ligne, travailler votre visibilité ou étudier un logiciel métier.',body:servicePage}],
   ['/contact',{title:'Contact et demande de devis | Roseval Design',description:'Présentez votre projet à Antonny Freval Ros. Contact par formulaire, téléphone ou e-mail pour votre site web, boutique ou logiciel métier.',body:contact}],
+  ['/concept',{
+    title:'Bowling de Gramont · Concept de refonte | Roseval Design',
+    description:'J’ai repensé le site du Bowling de Gramont à Toulouse. Découvrez ce concept indépendant avec un jeu en 3D, un simulateur de tarifs et les deux restaurants.',
+    body:conceptPage,
+    schema:[{'@type':'CreativeWork',name:'Concept de refonte du site du Bowling de Gramont',author:{'@id':origin+'/#organization'},image:origin+concept.image,url:origin+'/concept',workExample:concept.link}]
+  }],
   ['/realisations',{title:'Réalisations web du studio | Roseval Design',description:'Parcourez les sites, applications et logiciels de Roseval Design, du site vitrine AP Design au logiciel de bowling Lanevo.',body:portfolio,schema:[{'@type':'ItemList',itemListElement:projects.map((p,i)=>({'@type':'ListItem',position:i+1,name:p.title,url:new URL(p.href,origin).href}))}]}]
 ]);
 export function isEditorialPage(url) {
@@ -198,8 +229,8 @@ export function studioPage({url,title,description,body,schema=[],noindex=false})
   if (url==='/' || url==='/realisations') {
     fields.extraHead += '<link rel="stylesheet" href="/assets/portfolio.css?v=2"><script type="module" src="/assets/portfolio.js?v=2"></script>';
   }
-  if (url.startsWith('/realisations/')) {
-    fields.extraHead += '<link rel="stylesheet" href="/assets/case-gallery.css?v=1"><script type="module" src="/assets/case-gallery.js?v=1"></script>';
+  if (url==='/concept' || url.startsWith('/realisations/')) {
+    fields.extraHead += '<link rel="stylesheet" href="/assets/case-gallery.css?v=2"><script type="module" src="/assets/case-gallery.js?v=1"></script>';
   }
   return shell.replace(/{{(\w+)}}/g,(_,key)=>fields[key]);
 }
