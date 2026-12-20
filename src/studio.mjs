@@ -163,22 +163,32 @@ const portfolio = gallery();
 const appSlugs = new Set(['helpy-express','immo-inspect-express','cv-genius','prixfrance','beat-hunter','ljdc','trading-bot','turf-predictor-pro','lanevo']);
 const applications = projects.filter(p=>appSlugs.has(p.slug || 'lanevo'));
 
-// A personal concept has its own page, outside the portfolio and client case studies.
-const concept = {
-  slug:'bowling-de-gramont',
-  project:'Bowling de Gramont',
-  link:'https://bowlingdegramont.vercel.app/',
-  image:'/concepts/gramont-accueil.webp'
-};
-const conceptViews = [
-  {src:concept.image, label:'Accueil du bowling'},
-  {src:'/concepts/gramont-jeu.webp', label:'Défi de bowling en 3D'},
-  {src:'/concepts/gramont-tarifs.webp', label:'Simulateur de tarifs'},
-  {src:'/concepts/gramont-restaurants.webp', label:'Chez Giovanni et Chez Domi'}
-];
-const comparison = `<div class="concept-media">
+// Concepts indépendants, hors des réalisations clients.
+const concepts = [
+  {
+    slug:'amafolia', stem:'amafolia', project:'Amafolia',
+    link:'https://amafolia-concept.vercel.app/', original:'https://amafolia.fr/',
+    heading:'Amafolia<em>.</em>',
+    intro:'J’ai repensé le site d’Amafolia pour retrouver la lumière de la salle et l’ambiance des terrasses de Balma dès l’accueil. On peut parcourir les cartes, chercher un plat et choisir un espace pour une grande tablée.',
+    alt:'La salle de la brasserie à la lumière du bar, le soleil animé et la carte',
+    views:[['accueil','Accueil de la brasserie'],['maison','La maison et sa terrasse'],['carte','Carte du déjeuner et recherche'],['groupes','Les grandes tablées']]
+  },
+  {
+    slug:'bowling-de-gramont', stem:'gramont', project:'Bowling de Gramont',
+    link:'https://bowlingdegramont.vercel.app/', original:'https://bowlingdegramont.fr/',
+    heading:'Bowling <em>de Gramont.</em>',
+    intro:'J’ai repensé le site du Bowling de Gramont pour retrouver l’ambiance des pistes dès l’accueil. On peut tenter un strike en 3D, estimer le prix d’une soirée entre amis et découvrir les deux restaurants du complexe.',
+    alt:'La boule rouge et les accès aux tarifs et au jeu en 3D',
+    views:[['accueil','Accueil du bowling'],['jeu','Défi de bowling en 3D'],['tarifs','Simulateur de tarifs'],['restaurants','Chez Giovanni et Chez Domi']]
+  }
+].map(item=>({...item,image:'/concepts/'+item.stem+'-accueil.webp'}));
+
+function comparison(concept) {
+  const {stem}=concept;
+  const conceptViews=concept.views.map(([key,label])=>({src:'/concepts/'+stem+'-'+key+'.webp',label}));
+  return `<div class="concept-media">
   <div class="media-tools" hidden>
-    <div class="media-switch" role="group" aria-label="Présentation du concept">
+    <div class="media-switch" role="group" aria-label="Présentation du concept · ${concept.project}">
       <button type="button" aria-pressed="true" data-view="compare">${icon('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 2v20M8 10l-2 2 2 2m8-4 2 2-2 2"/>')}Avant / Après</button>
       <button type="button" aria-pressed="false" data-view="gallery">${icon('<rect x="6" y="3" width="15" height="15" rx="3"/><path d="m6 14 5-5 5 5 2-2 3 3M3 7v11a3 3 0 0 0 3 3h11"/>')}Galerie</button>
     </div>
@@ -189,9 +199,9 @@ const comparison = `<div class="concept-media">
   </div>
   <div class="comparison" hidden>
     <div class="compare-dock">
-      <section class="compare-frame" aria-label="Comparer les deux sites du Bowling de Gramont">
+      <section class="compare-frame" aria-label="Comparer les deux versions du site · ${concept.project}">
         <div class="compare-bar">
-          <a href="https://bowlingdegramont.fr/" target="_blank" rel="noopener noreferrer" aria-label="Avant, ouvrir le site original dans un nouvel onglet">Avant ${icon('<path d="M5 19 19 5M6 5h13v13"/>')}</a>
+          <a href="${concept.original}" target="_blank" rel="noopener noreferrer" aria-label="Avant, ouvrir le site original dans un nouvel onglet">Avant ${icon('<path d="M5 19 19 5M6 5h13v13"/>')}</a>
           <button type="button" class="compare-expand" aria-haspopup="dialog">
             <span>${icon('<path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/>')}Agrandir</span>
             <span hidden>${icon('<path d="M5 5l14 14m0-14L5 19"/>')}Fermer</span>
@@ -199,12 +209,12 @@ const comparison = `<div class="concept-media">
           <a href="${concept.link}" target="_blank" rel="noopener noreferrer" aria-label="Après, ouvrir la refonte dans un nouvel onglet">Après ${icon('<path d="M5 19 19 5M6 5h13v13"/>')}</a>
         </div>
         <div class="compare-surface">
-          <img class="after" width="1600" height="900" data-desktop="${concept.image}" data-phone="/concepts/gramont-mobile.webp" alt="Après, la refonte de Roseval avec une boule rouge et les accès aux tarifs et au jeu en 3D">
-          <img class="before" width="1600" height="900" data-desktop="/concepts/gramont-original.webp" data-phone="/concepts/gramont-original-mobile.webp" alt="Avant, la page d’accueil du site original du Bowling de Gramont">
-          <input type="range" min="0" max="100" step="1" value="50" aria-label="Part du site original visible" aria-describedby="compare-help">
+          <img class="after" width="1600" height="900" data-desktop="${concept.image}" data-phone="/concepts/${stem}-mobile.webp" alt="Après · ${concept.alt}">
+          <img class="before" width="1600" height="900" data-desktop="/concepts/${stem}-original.webp" data-phone="/concepts/${stem}-original-mobile.webp" alt="Avant · Accueil du site original · ${concept.project}">
+          <input type="range" min="0" max="100" step="1" value="50" aria-label="Part du site original visible" aria-describedby="compare-help-${stem}">
           <div class="compare-handle" aria-hidden="true">${icon('<path d="m9 6-6 6 6 6m6-12 6 6-6 6"/>')}</div>
         </div>
-        <p id="compare-help">Faites glisser le curseur pour comparer les deux versions.</p>
+        <p id="compare-help-${stem}">Faites glisser le curseur pour comparer les deux versions.</p>
       </section>
     </div>
     <dialog class="compare-dialog" aria-label="Comparaison agrandie"></dialog>
@@ -212,17 +222,23 @@ const comparison = `<div class="concept-media">
   ${screenshotGallery(concept,conceptViews,esc)}
 </div>`;
 
-const conceptPage = `<article class="wrap concept">
+}
+const conceptPage = concepts.map((concept,index)=>{
+  const tag=index===0?'h1':'h2';
+  const next=concepts[(index+1)%concepts.length];
+  return `<article class="wrap concept" id="${concept.stem}">
   <div class="project-lead">
     <div class="project-intro" data-in>
       <p class="kicker">Concept indépendant</p>
-      <h1 class="article-title">Bowling <em>de Gramont.</em></h1>
-      <p class="article-excerpt">J’ai repensé le site du Bowling de Gramont pour retrouver l’ambiance des pistes dès l’accueil. On peut tenter un strike en 3D, estimer le prix d’une soirée entre amis et découvrir les deux restaurants du complexe.</p>
+      <${tag} class="article-title">${concept.heading}</${tag}>
+      <p class="article-excerpt">${esc(concept.intro)}</p>
       <a class="button visit-project" href="${concept.link}" target="_blank" rel="noopener noreferrer">Voir le concept en ligne ${icon('<path d="M5 19 19 5M6 5h13v13"/>')}<span class="sr-only"> (nouvel onglet)</span></a>
+      <div class="concept-jump"><a class="text-link" href="#${next.stem}">${index ? 'Revenir à' : 'Voir aussi le'} ${next.project} ${index?'↑':'↓'}</a></div>
     </div>
-    ${comparison}
+    ${comparison(concept)}
   </div>
 </article>`;
+}).join('');
 const showcaseExample = `<a class="sample" href="/realisations/ap-design">
   <img src="${esc(apDesign.image)}" alt="Aperçu du site vitrine AP Design" loading="lazy">
   <span>Découvrir le projet AP Design</span></a>`;
@@ -242,10 +258,10 @@ export const studioRoutes = new Map([
   ['/services',{title:'Services web, SEO et logiciels métier | Roseval Design',description:'Choisissez votre accompagnement pour créer un site vitrine, une boutique en ligne, travailler votre visibilité ou étudier un logiciel métier.',body:servicePage}],
   ['/contact',{title:'Contact et demande de devis | Roseval Design',description:'Présentez votre projet à Antonny Freval Ros. Contact par formulaire, téléphone ou e-mail pour votre site web, boutique ou logiciel métier.',body:contact}],
   ['/concept',{
-    title:'Bowling de Gramont · Concept de refonte | Roseval Design',
-    description:'J’ai repensé le site du Bowling de Gramont à Toulouse. Découvrez ce concept indépendant avec un jeu en 3D, un simulateur de tarifs et les deux restaurants.',
+    title:'Amafolia & Bowling de Gramont · Concepts | Roseval Design',
+    description:'Comparez les sites d’Amafolia et du Bowling de Gramont à mes concepts de refonte. Faites glisser le curseur pour voir les versions mobile et ordinateur.',
     body:conceptPage,
-    schema:[{'@type':'CreativeWork',name:'Concept de refonte du site du Bowling de Gramont',author:{'@id':origin+'/#organization'},image:origin+concept.image,url:origin+'/concept',workExample:concept.link}]
+    schema:concepts.map(c=>({'@type':'CreativeWork',name:'Concept de refonte · '+c.project,author:{'@id':origin+'/#organization'},image:origin+c.image,url:origin+'/concept#'+c.stem,workExample:c.link}))
   }],
   ['/applications',{
     title:'Applications web et logiciels sur mesure | Roseval Design',
@@ -278,10 +294,10 @@ export function studioPage({url,title,description,body,schema=[],noindex=false})
     fields.extraHead += '<link rel="stylesheet" href="/assets/portfolio.css?v=apps1"><script type="module" src="/assets/portfolio.js?v=2"></script>';
   }
   if (url==='/concept' || url.startsWith('/realisations/')) {
-    fields.extraHead += '<link rel="stylesheet" href="/assets/case-gallery.css?v=2"><script type="module" src="/assets/case-gallery.js?v=1"></script>';
+    fields.extraHead += '<link rel="stylesheet" href="/assets/case-gallery.css?v=2"><script type="module" src="/assets/case-gallery.js?v=2"></script>';
   }
   if (url==='/concept') {
-    fields.extraHead += '<link rel="stylesheet" href="/assets/comparison.css?v=1"><script type="module" src="/assets/comparison.js?v=1"></script>';
+    fields.extraHead += '<link rel="stylesheet" href="/assets/comparison.css?v=2"><script type="module" src="/assets/comparison.js?v=2"></script>';
   }
   return shell.replace(/{{(\w+)}}/g,(_,key)=>fields[key]);
 }

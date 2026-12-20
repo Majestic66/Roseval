@@ -145,7 +145,7 @@
 .compare-handle .icon { width: 55%; height: 55%; stroke-width: 2; }
 .compare-surface input:active + .compare-handle { box-shadow: 0 0 0 7px #ffb1d642, 0 3px 20px #000a; }
 .compare-surface input:focus-visible + .compare-handle { box-shadow: 0 0 0 3px #10091b, 0 0 0 6px white; }
-#compare-help {
+[id^="compare-help-"] {
   font-size: .88rem;
   line-height: 1.3;
   color: #ded8e5;
@@ -174,7 +174,7 @@ html:has(.compare-dialog[open]) { overflow: hidden; }
   .compare-frame { padding-inline: 4px; }
   .compare-dock [data-format=phone] .compare-surface { width: min(100%, 28svh); }
   .compare-surface { --grip: 2.7rem; }
-  #compare-help { font-size: .8rem; }
+  [id^="compare-help-"] { font-size: .8rem; }
 }
 @media (max-width: 380px) {
   .media-switch .icon { display: none; }
@@ -197,3 +197,7 @@ html:has(.compare-dialog[open]) { overflow: hidden; }
   height: 100%;
 }
 .compare-surface input::-moz-range-thumb { width: 1px; border: 0; }
+
+.concept { scroll-margin-top: 5rem; }
+.concept + .concept { border-top: 1px solid var(--line); }
+.concept-jump { margin-top:1.55rem; font-size:.98rem; color:var(--muted) }

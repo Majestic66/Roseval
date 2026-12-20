@@ -6,7 +6,7 @@ for (const gallery of document.querySelectorAll('.shot-gallery')) {
   const full = modal.querySelector('img');
   const count = gallery.querySelector('.shot-caption b');
   const caption = gallery.querySelector('.shot-caption span');
-  const heading = document.querySelector('.project-intro h1').textContent.replace(/\.$/,'');
+  const heading = (gallery.closest('.project-lead')?.querySelector('.project-intro .article-title') || document.querySelector('.project-intro h1')).textContent.replace(/\.$/,'');
   const digits = n => String(n).padStart(2,'0');
   let index = 0;
   function show(n){

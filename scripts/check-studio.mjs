@@ -21,20 +21,30 @@ assert(apps.includes('href="https://helpy-express.vercel.app/"'));
 assert(!apps.includes('/realisations/ap-design') && !apps.includes('bowlingdegramont.vercel.app'));
 assert(portfolio.includes('href="/applications"') && portfolio.includes('/realisations/helpy-express'));
 assert(concept.includes('href="/concept" aria-current="page">Concept</a>'));
-assert(concept.includes('href="https://bowlingdegramont.vercel.app/" target="_blank" rel="noopener noreferrer"'));
-assert.equal((concept.match(/<img src="\/concepts\/gramont-/g)||[]).length,4);
-assert(concept.includes('class="shot-viewer"') && concept.includes('case-gallery.js'));
-assert(concept.includes('class="comparison"') && concept.includes('comparison.js'));
-assert(concept.includes('href="https://bowlingdegramont.fr/"'));
-assert(concept.includes('type="range" min="0" max="100" step="1" value="50"'));
-for (const device of ['desktop','phone']) {
-  const sources = [...concept.matchAll(new RegExp('data-'+device+'="(/concepts/[^"]+)"','g'))].map(m=>m[1]);
-  assert.equal(sources.length,2);
-  const pictures = await Promise.all(sources.map(src=>readFile('dist'+src)));
-  for (const p of pictures) assert.equal(p.toString('ascii',8,12),'WEBP');
-  assert(!pictures[0].equals(pictures[1]));
+assert(concept.includes('case-gallery.js') && concept.includes('comparison.js'));
+assert.equal((concept.match(/class="concept-media"/g)||[]).length,2);
+for (const [stem,original,after] of [
+  ['amafolia','amafolia.fr','amafolia-concept.vercel.app'],
+  ['gramont','bowlingdegramont.fr','bowlingdegramont.vercel.app']
+]) {
+  const block = concept.split('<article class="wrap concept" id="'+stem+'">')[1].split('</article>')[0];
+  assert(block.includes('href="https://'+after+'/" target="_blank" rel="noopener noreferrer"'));
+  assert(block.includes('href="https://'+original+'/"'));
+  assert(block.includes('class="shot-viewer"') && block.includes('class="comparison"'));
+  assert(block.includes('type="range" min="0" max="100" step="1" value="50"'));
+  assert(block.includes('aria-describedby="compare-help-'+stem+'"') && block.includes('id="compare-help-'+stem+'"'));
+  const captures = [...block.matchAll(new RegExp('<img src="(/concepts/'+stem+'-[^"]+)"','g'))].map(m=>m[1]);
+  assert.equal(new Set(captures).size,4);
+  for (const url of captures) assert.equal((await readFile('dist'+url)).toString('ascii',8,12),'WEBP');
+  for (const device of ['desktop','phone']) {
+    const sources = [...block.matchAll(new RegExp('data-'+device+'="(/concepts/'+stem+'-[^"]+)"','g'))].map(m=>m[1]);
+    assert.equal(sources.length,2);
+    const pictures = await Promise.all(sources.map(src=>readFile('dist'+src)));
+    for (const pic of pictures) assert.equal(pic.toString('ascii',8,12),'WEBP');
+    assert(!pictures[0].equals(pictures[1]));
+  }
+  for(const html of [home,portfolio,apps]) assert(!html.includes(after) && !html.includes('/concepts/'+stem+'-'));
 }
-for(const html of [home,portfolio]) assert.doesNotMatch(html,/bowlingdegramont\.vercel\.app|\/concepts\/gramont-/);
 assert(home.includes('href="#realisations"') && home.includes('id="realisations"'));
 assert(home.includes('id="studio"') && home.includes('href="/#studio"'));
 assert(home.indexOf('href="/realisations/ap-design"') < home.indexOf('href="/realisations/fl-renovation"'));
