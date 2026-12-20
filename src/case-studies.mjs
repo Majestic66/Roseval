@@ -43,13 +43,13 @@ export const caseStudies = [
   {
     slug:'helpy-express',project:'Helpy Express',
     title:'Helpy Express, application d’entraide entre voisins | Roseval Design',
-    description:'Refonte de l’application Helpy Express par Roseval Design. Découvrez le radar de quartier animé, les demandes de proximité et le suivi de mission sur mobile.',
-    need:'Quand le canapé arrive au pied de l’immeuble, on veut surtout savoir qui peut aider et dans combien de temps. Pour la personne qui propose son aide, ce sont la distance et la durée qui comptent.',
-    work:'J’ai repensé Helpy Express autour d’un radar de quartier. Sur le même écran, on peut décrire son besoin ou indiquer ses disponibilités. Sur téléphone, la navigation reste à portée de pouce pendant toute la mission.',
+    description:'Pour Helpy Express, j’ai conçu une carte interactive et un ticket à déplier sur mobile pour demander un service ou proposer son aide dans le quartier.',
+    need:'Le canapé est en bas de l’immeuble et il manque une paire de bras. Comment trouver quelqu’un dans les rues voisines sans afficher son adresse à tout le quartier ?',
+    work:'J’ai repris les codes des petites annonces de quartier. Sur la carte, un ticket couleur crème réunit le besoin, la durée et le montant proposé. Un pouce illustré, un trait de feutre et une bordure perforée lui donnent son identité.',
     sections:[
-      ['Un quartier qui prend vie','J’ai dessiné le parcours autour d’un plan illustré en relief. Les portraits apparaissent à mesure que le rayon s’élargit. On peut ouvrir une fiche ou passer au plan géographique si on préfère se repérer par les rues.'],
-      ['Du premier message au service rendu','Après acceptation, le suivi réunit les détails utiles et un accès direct à la conversation. Le demandeur communique un code à quatre chiffres une fois le service rendu pour que le voisin puisse clôturer la mission.'],
-      ['Essayer les deux rôles','La démo permet de jouer les deux côtés de la rencontre sans créer de compte. On peut même simuler un désistement pour voir comment relancer sa demande. Les profils et les paiements y sont fictifs. L’espace connecté est séparé.']
+      ['Un ticket à déplier du bout du pouce','Sur téléphone, on tire la languette du ticket pour rédiger une demande. On le replie pour retrouver la carte. Deux onglets permettent de passer de la recherche d’un voisin à la proposition d’un coup de main.'],
+      ['Le quartier à la bonne échelle','On peut utiliser sa position, rechercher une adresse en France ou déplacer un repère sur la carte. Les membres choisissent leur rayon de recherche. Chaque demande montre une zone approximative et le voisin qui accepte reçoit l’adresse précise.'],
+      ['Du premier message au service rendu','Dès que la mission est acceptée, les deux voisins peuvent discuter et suivre son avancement. Après le service, un code à quatre chiffres permet de clôturer la mission. Le montant reste indicatif et l’application ne traite aucun paiement.']
     ]
   },
   {
@@ -88,7 +88,7 @@ export const caseStudies = [
 ];
 
 const screenshots = {
-  'helpy-express': ['Radar de quartier et demande express','Suivi d’une mission acceptée à Toulouse','Conversation de démonstration entre voisins','Profil et solde simulé'],
+  'helpy-express': ['Le ticket de quartier sur la carte interactive','Test de localisation à Toulouse et rayon d’un kilomètre','Recherche d’adresse avec la Géoplateforme de l’IGN','Proposer son aide et choisir ses compétences'],
   'yvette-est-unique': ['Gravure laser sur bois','Broderie sur lin','Impression textile DTF','Personnalisation du médaillon en 3D'],
   'ap-design': ['Accueil de l’atelier','Prestations d’agencement','Cuisines réalisées'],
   'fl-renovation': ['Accueil de l’entreprise','Présentation du savoir-faire','Avis des clients'],
