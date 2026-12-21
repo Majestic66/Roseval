@@ -22,7 +22,63 @@ await buildSearchPages(write);
 await buildCasePages(write,data,esc);
 // The studio homepage already includes its own SEO metadata and layout.
 await enhanceSearch(urls.filter(url=>url!=='/'));
-await fs.writeFile('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.map(u=>{const post=data.posts.find(p=>u==='/blog/'+p.slug);return '<url><loc>https://rosevaldesign.com'+u+'</loc>'+(post?'<lastmod>'+(post.dateModified||post.date)+'</lastmod>':'')+'</url>'}).join('')+'</urlset>');
+const origin = 'https://rosevaldesign.com';
+const xml = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const posts = new Map(data.posts.map(p => ['/blog/'+p.slug,p]));
+const latest = [...posts.values()].map(p => p.dateModified || p.date).sort().at(-1);
+const entries = [];
+if (new Set(urls).size !== urls.length) throw Error('URL en double');
+for (const url of urls) {
+  const file = url === '/kits/atelier' ? 'dist/kits/atelier.html' : path.join('dist',url,'index.html');
+  let html = await fs.readFile(file,'utf8');
+  const canonical = origin+url;
+  if (!html.includes('rel="canonical" href="'+canonical+'"') || /name="robots" content="[^"]*noindex/i.test(html))
+    throw Error('Page non canonique ou non indexable : '+url);
+  const post = posts.get(url);
+  const modified = post ? post.dateModified || post.date : url === '/blog' ? latest : null;
+  const images = new Set();
+  for (const [,src] of html.matchAll(/<img\b[^>]*?\ssrc="(\/[^"]+)"/gi)) {
+    if (!(post && src === post.image || url.startsWith('/realisations/') && /^\/(portfolio|lanevo)\//.test(src) ||
+          url === '/concept' && src.startsWith('/concepts/'))) continue;
+    const image = new URL(src,origin);
+    if (image.origin !== origin) continue;
+    await fs.access(path.join('dist',image.pathname));
+    images.add(image.href);
+  }
+  entries.push('<url><loc>'+xml(canonical)+'</loc>'+
+    (modified ? '<lastmod>'+xml(modified)+'</lastmod>' : '')+
+    [...images].map(src => '<image:image><image:loc>'+xml(src)+'</image:loc></image:image>').join('')+'</url>');
+
+  const ref = id => ({'@id':id});
+  html = html.replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g,(tag,json) => {
+    const schema = JSON.parse(json);
+    for (const node of schema['@graph'] || []) {
+      if (node['@type'] === 'WebSite') {
+        node.publisher = ref(origin+'/#organization');
+        node.inLanguage = 'fr-FR';
+      }
+      if (node['@type'] !== 'WebPage') continue;
+      node['@id'] = canonical+'#webpage';
+      node.isPartOf = ref(origin+'/#website');
+      node.inLanguage = 'fr-FR';
+      if (url === '/') node.mainEntity = ref(origin+'/#organization');
+      if (post) node.mainEntity = ref(canonical);
+      if (url.startsWith('/realisations/')) node.mainEntity = ref(canonical+'#project');
+      if (images.size) node.primaryImageOfPage = {'@type':'ImageObject',url:[...images][0]};
+      if (modified) node.dateModified = modified;
+      if (url === '/blog') {
+        node.mainEntity = {'@type':'Blog',name:'Journal Roseval Design',url:canonical,
+          publisher:ref(origin+'/#organization'),blogPost:[...posts].map(([route,p]) =>
+            ({'@type':'BlogPosting','@id':origin+route,url:origin+route,headline:p.title,datePublished:p.date}))};
+      }
+    }
+    return '<script type="application/ld+json">'+JSON.stringify(schema).replaceAll('<','\\u003c')+'</script>';
+  });
+  await fs.writeFile(file,html);
+}
+await fs.writeFile('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n'+
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'+
+  entries.join('\n')+'\n</urlset>');
 await fs.writeFile('dist/robots.txt','User-agent: *\nAllow: /\n\nSitemap: https://rosevaldesign.com/sitemap.xml\n');
 // Use the same versioned icons across the studio, journal, Kits and Roseval+.
 const icons = [
