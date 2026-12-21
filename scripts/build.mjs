@@ -108,6 +108,70 @@ guide.push('');
 section('Réalisations et concepts',urls.filter(u => u === '/concept' || u === '/realisations' || u.startsWith('/realisations/')));
 section('Outils créatifs',urls.filter(u => /^\/(kits|outils|roseval-plus)(\/|$)/.test(u)));
 section('Journal',['/blog',...[...posts.keys()].sort((a,b) => posts.get(b).date.localeCompare(posts.get(a).date))]);
+// Use the original Markdown for articles and only public editorial blocks for pages.
+function readable(html) {
+  const entities = {amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:' '};
+  return html.replace(/<(script|style|svg|nav|form|button|figure)\b[^>]*>[\s\S]*?<\/\1>/gi,' ')
+    .replace(/<a\b[^>]*class="(?:back-link|button|text-link)[^"]*"[^>]*>[\s\S]*?<\/a>/gi,' ')
+    .replace(/<a href="\/web">←[^<]*<\/a>/g,'')
+    .replace(/<h[12]\b[^>]*>/gi,'\n\n#### ').replace(/<li\b[^>]*>/gi,'\n- ')
+    .replace(/<\/(?:p|h[1-6]|section|div|summary|blockquote)>|<br\s*\/?>/gi,'\n\n')
+    .replace(/<span class="service-plus"[^>]*>\+<\/span>/g,'')
+    .replace(/<[^>]+>/g,' ').replace(/&(#x[\da-f]+|#\d+|\w+);/gi,(raw,k) =>
+      k.startsWith('#') ? String.fromCodePoint(Number(k.slice(1).replace(/^x/i,'0x'))) : entities[k] || raw)
+    .split('\n').map(line=>line.trim().replace(/\s+/g,' ').replace(/^(- )✓\s*/,'$1').replace(/\s*CRÉATION SUR DEVIS ↗$/,''))
+    .filter(line=>!(/^(Avant|Après|Visiter le site|Découvrir le projet AP Design|Faites glisser le curseur.*|Le studio Roseval|Les outils créatifs)$/.test(line))).join('\n').replace(/\n{3,}/g,'\n\n').trim();
+}
+const topics = new Map();
+function addTopic(topic, title, route, body) {
+  if (!body.trim() || !urls.includes(route)) throw Error('Contenu public absent '+route);
+  if (!topics.has(topic)) topics.set(topic,[]);
+  topics.get(topic).push('### '+title+'\n\n'+origin+route+'\n\n'+body.trim());
+}
+const studio = 'Studio et prestations';
+addTopic(studio,'Roseval Design','/',guide[2]+'\n\n'+guide.filter(l=>l.startsWith('Contact professionnel') || l.startsWith('- Pack ')).join('\n'));
+for (const route of urls) {
+  const project = route.startsWith('/realisations/');
+  const tool = route.startsWith('/outils/');
+  if (!project && !tool && !['/services','/web','/concept','/contact'].includes(route) && !route.endsWith('-toulouse')) continue;
+  const html = await fs.readFile(path.join('dist',route,'index.html'),'utf8');
+  let main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] || '';
+  if (project) main = main.split('class="article-cta"')[0].replace(/<div\s*$/,'');
+  if (route === '/web') main = [...main.matchAll(/<section class="[^"]*\b(?:about|pricing|expertise)\b[^"]*"[^>]*>([\s\S]*?)<\/section>/g)].map(m=>m[1]).join('\n');
+  addTopic(project || route === '/concept' ? 'Réalisations et concepts' : tool ? 'Outils' : studio,
+    pageNames.get(route) || route,route,readable(main));
+}
+addTopic(studio,'Questions fréquentes','/web',data.faq.map(q=>'#### '+q.question+'\n\n'+q.answer).join('\n\n'));
+for (const [route,p] of [...posts].sort((a,b)=>b[1].date.localeCompare(a[1].date))) {
+  const parts = ['Publié le '+p.date+(p.dateModified?' · Mis à jour le '+p.dateModified:''),p.excerpt,p.content];
+  if (p.takeaways?.length) parts.push('#### À retenir',p.takeaways.map(t=>'- '+t).join('\n'));
+  if (p.quiz?.options?.[p.quiz.answer]) parts.push(p.quiz.question,p.quiz.options[p.quiz.answer],p.quiz.explanation);
+  for (const [heading,links] of [['Sources',p.sources],['Pour aller plus loin',p.relatedLinks]]) {
+    if (links?.length) parts.push('#### '+heading,links.map(l=>'- ['+clean(l.label)+']('+new URL(l.url,origin).href+')').join('\n'));
+  }
+  addTopic('Journal — '+p.category,p.title,route,parts.filter(Boolean).join('\n\n'));
+}
+const full = ['# Roseval Design','[Sommaire]('+origin+'/llms.txt)',...Array.from(topics,([name,items])=>'## '+name+'\n\n'+items.join('\n\n'))].join('\n\n')+'\n';
+await fs.writeFile('dist/llms-full.txt',full);
+guide.push('## Texte intégral','', '- [Contenu détaillé]('+origin+'/llms-full.txt)','');
+// Keep the complete export available while offering smaller, per-topic downloads.
+if (Buffer.byteLength(full) > 100_000) {
+  await fs.mkdir('dist/llms',{recursive:true});
+  for (const [name,items] of topics) {
+    const slug = name.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,'-');
+    const chunks = [];
+    for (const item of items) {
+      if (!chunks.length || Buffer.byteLength(chunks.at(-1)+item) > 80_000) chunks.push('# '+name+'\n');
+      chunks[chunks.length-1] += '\n'+item+'\n';
+    }
+    for (const [index,chunk] of chunks.entries()) {
+      const file = '/llms/'+slug+(index?'-'+(index+1):'')+'.txt';
+      await fs.writeFile('dist'+file,chunk);
+      guide.push('- ['+name+(chunks.length>1?' · '+(index+1):'')+']('+origin+file+')');
+    }
+  }
+  guide.push('');
+}
 await fs.writeFile('dist/llms.txt',guide.join('\n'),'utf8');
 const icons = [
   '<link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg?v=roseval1">',
