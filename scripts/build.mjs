@@ -27,6 +27,7 @@ const xml = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;'
 const posts = new Map(data.posts.map(p => ['/blog/'+p.slug,p]));
 const latest = [...posts.values()].map(p => p.dateModified || p.date).sort().at(-1);
 const entries = [];
+const pageNames = new Map(); let studioInfo;
 if (new Set(urls).size !== urls.length) throw Error('URL en double');
 for (const url of urls) {
   const file = url === '/kits/atelier' ? 'dist/kits/atelier.html' : path.join('dist',url,'index.html');
@@ -52,6 +53,10 @@ for (const url of urls) {
   const ref = id => ({'@id':id});
   html = html.replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g,(tag,json) => {
     const schema = JSON.parse(json);
+    for (const item of schema["@graph"] || []) {
+      if (item["@type"] === "WebPage" && item.name) pageNames.set(url,item.name.replace(/ *[|] Roseval Design$/, ""));
+      if (url === "/" && item["@id"] === origin+"/#organization") studioInfo = item;
+    }
     for (const node of schema['@graph'] || []) {
       if (node['@type'] === 'WebSite') {
         node.publisher = ref(origin+'/#organization');
@@ -81,6 +86,29 @@ await fs.writeFile('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n'
   entries.join('\n')+'\n</urlset>');
 await fs.writeFile('dist/robots.txt','User-agent: *\nAllow: /\n\nSitemap: https://rosevaldesign.com/sitemap.xml\n');
 // Use the same versioned icons across the studio, journal, Kits and Roseval+.
+// Rebuild the public Markdown directory from the same pages as the sitemap.
+const clean = value => String(value).replace(/\s+/g,' ').trim().replace(/[\\[\]]/g,'\\$&');
+const guide = ['# Roseval Design','',
+  '> Studio indépendant fondé par Antonny Freval Ros à Toulouse, en Occitanie. Création de sites vitrines et e-commerce, référencement SEO et GEO, identité visuelle et logiciels métier.',''];
+function section(title, routes) {
+  const links = routes.filter(route => urls.includes(route)).map(route => {
+    const post = posts.get(route);
+    const label = post?.title || pageNames.get(route) || route;
+    return '- ['+clean(label)+']('+origin+route+')'+(post ? ' — '+post.date : '');
+  });
+  if (links.length) guide.push('## '+title,'',...links,'');
+}
+section('Studio et contact',['/','/contact','/web']);
+if (studioInfo?.email) guide.push('Contact professionnel — '+studioInfo.email+' · '+(studioInfo.telephone || ''),'');
+section('Prestations',['/services','/creation-site-web-toulouse','/referencement-local-toulouse','/identite-visuelle-toulouse','/applications']);
+for (const offer of studioInfo?.hasOfferCatalog?.itemListElement || []) {
+  if (offer.itemOffered?.name && offer.description) guide.push('- '+clean(offer.itemOffered.name)+' — '+clean(offer.description));
+}
+guide.push('');
+section('Réalisations et concepts',urls.filter(u => u === '/concept' || u === '/realisations' || u.startsWith('/realisations/')));
+section('Outils créatifs',urls.filter(u => /^\/(kits|outils|roseval-plus)(\/|$)/.test(u)));
+section('Journal',['/blog',...[...posts.keys()].sort((a,b) => posts.get(b).date.localeCompare(posts.get(a).date))]);
+await fs.writeFile('dist/llms.txt',guide.join('\n'),'utf8');
 const icons = [
   '<link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg?v=roseval1">',
   ...[16,32,96].map(n => `<link rel="icon" type="image/png" sizes="${n}x${n}" href="/favicon-${n}x${n}.png?v=roseval1">`),
@@ -92,7 +120,7 @@ for (const name of await fs.readdir('dist', {recursive:true})) {
   const html = await fs.readFile(file, 'utf8');
   const updated = html.replace(/<head>.*?<\/head>/s, head => head
     .replace(/<link rel="(?:apple-touch-icon|icon)"[^>]*>\s*/g, '')
-    .replace('</head>', `  ${icons}\n</head>`));
+    .replace('</head>', `  <link rel="describedby" type="text/plain" href="/llms.txt">\n  ${icons}\n</head>`));
   await fs.writeFile(file, updated);
 }
 await protectPreview();
