@@ -242,10 +242,20 @@ const conceptPage = concepts.map((concept,index)=>{
 const showcaseExample = `<a class="sample" href="/realisations/ap-design">
   <img src="${esc(apDesign.image)}" alt="Aperçu du site vitrine AP Design" loading="lazy">
   <span>Découvrir le projet AP Design</span></a>`;
+const serviceGuides = {
+  'Site vitrine': ['/creation-site-web-toulouse', 'Création de sites web à Toulouse'],
+  'E-commerce': ['/blog/site-vitrine-vs-ecommerce', 'Site vitrine ou boutique en ligne ?'],
+  'SEO et GEO': ['/referencement-local-toulouse', 'Référencement local à Toulouse'],
+  'Logiciel métier': ['/applications', 'Exemples de logiciels sur mesure']
+};
+function serviceGuide(name) {
+  const guide = serviceGuides[name];
+  return guide ? `<p><a class="text-link" href="${guide[0]}">${esc(guide[1])}</a></p>` : '';
+}
 const servicePage = banner('Expertises · Roseval Design','Services','Un site pour présenter votre travail, une boutique pour vendre ou un outil adapté à votre équipe.') +
   `<div class="wrap service-list">${services.map(([name,heading,detail],i)=>`<section id="service-${i+1}" data-in>
     <div><p class="kicker">${tools[i]}${name}</p><h2>${heading}</h2></div>
-    <div><p>${detail}</p><a class="text-link" href="/contact?besoin=${encodeURIComponent(name)}">${name === 'E-commerce' ? 'Demander un devis e-commerce' : 'Discuter de ce besoin'}</a>${i===0?showcaseExample:''}</div>
+    <div><p>${detail}</p>${serviceGuide(name)}<a class="text-link" href="/contact?besoin=${encodeURIComponent(name)}">${name === 'E-commerce' ? 'Demander un devis e-commerce' : 'Discuter de ce besoin'}</a>${i===0?showcaseExample:''}</div>
   </section>`).join('')}</div>`;
 const contact = `<div class="wrap contact-grid">
   <div class="contact-copy"><p class="kicker">Contact · Toulouse</p>
