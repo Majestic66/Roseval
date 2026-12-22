@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-22",
+  "slug": "passkey-recuperation-compte",
+  "category": "Développement logiciel",
+  "title": "Comment ajouter une passkey sans bloquer la récupération de compte ?",
+  "excerpt": "Déployez les passkeys après une connexion vérifiée, autorisez plusieurs appareils et testez la récupération avant de retirer le mot de passe.",
+  "image": "/journal/passkey-recuperation-compte.webp",
+  "alt": "Grande clé en verre rose ouvrant un coffre chromé avec une seconde clé de récupération dans un écrin relié",
+  "tags": [
+    "Passkey",
+    "WebAuthn",
+    "Récupération de compte",
+    "Authentification sans mot de passe"
+  ],
+  "summary": "Ajoutez d’abord la passkey comme option après une authentification réussie, conservez une voie de secours contrôlée et permettez plusieurs passkeys par compte. Ne retirez l’ancien accès qu’après avoir testé la perte d’appareil, la révocation et la récupération.",
+  "content": "**Commencez par concevoir la récupération de compte, puis ajoutez la passkey comme une option de connexion.** Un utilisateur doit pouvoir enregistrer plusieurs passkeys, reconnaître ses appareils, révoquer un accès perdu et revenir dans son compte avec une méthode de secours proportionnée au risque. Retirer le mot de passe dès le premier déploiement transforme sinon une amélioration de sécurité en risque de blocage.\n\nLe sujet mérite l’attention des équipes françaises. Dans Google Trends France, la comparaison affiche sur 90 jours une moyenne relative de 8 pour « passkey » et de 4 pour « clé d’accès ». La requête associée « passkey c’est quoi » est indiquée en progression de 100 %. Sur 12 mois, les moyennes comparées sont de 29 et 14. Ces valeurs normalisées ne sont pas des volumes de recherche, mais elles montrent que le terme anglais reste le plus utilisé dans cette comparaison.\n\n## Que change réellement une passkey ?\n\nUne passkey repose sur WebAuthn. Lors de l’inscription, l’authentificateur crée une paire de clés. Le serveur conserve la clé publique et un identifiant de credential. La clé privée reste liée à l’authentificateur et n’est pas remise au site. À la connexion, le serveur envoie un défi unique que l’authentificateur signe ; le serveur vérifie ensuite cette signature avec la clé publique enregistrée.\n\nLe W3C a publié WebAuthn Level 3 comme recommandation le 25 août 2026. Le standard précise notamment la portée liée au domaine, les capacités des clients et les transports locaux ou hybrides. Cela ne transforme pas pour autant l’intégration en simple bouton frontal : le serveur doit vérifier le défi, l’origine, l’identifiant du site, la signature et les exigences de vérification de l’utilisateur.\n\nPour une petite équipe, utiliser une bibliothèque WebAuthn maintenue côté serveur reste généralement plus raisonnable que de réécrire ces vérifications cryptographiques. La décision importante porte alors sur les parcours et les données, pas sur la fabrication manuelle du protocole.\n\n## Concevez la sortie avant l’entrée\n\nPrenons une application fictive de planning utilisée par douze salariés. Aujourd’hui, chaque personne se connecte avec son adresse professionnelle, son mot de passe et un second facteur. L’équipe veut proposer les passkeys sans interrompre le travail le lundi matin.\n\nAvant tout développement, écrivez les réponses à quatre questions :\n\n1. Que se passe-t-il si le téléphone principal est perdu ?\n2. Comment un salarié ajoute-t-il une passkey sur son nouvel ordinateur ?\n3. Qui peut révoquer une passkey suspecte et avec quelle preuve ?\n4. Quelle méthode permet de récupérer le compte sans devenir plus facile à détourner que la connexion normale ?\n\nDans cet exemple, le mot de passe et le second facteur restent disponibles pendant la phase de transition. Après une connexion réussie, l’utilisateur peut créer une passkey sur son appareil. Il peut aussi enregistrer une deuxième passkey avant de perdre la première. Un responsable ne reçoit pas le pouvoir de contourner seul l’authentification : il peut déclencher une procédure documentée, mais la réactivation exige encore une preuve définie par l’entreprise.\n\n## Stockez plusieurs clés, jamais une seule case\n\nÉvitez une colonne passkey directement dans la table des utilisateurs. Un compte peut posséder plusieurs credentials : ordinateur du bureau, téléphone personnel autorisé ou clé matérielle. Créez une collection séparée liée à l’identifiant interne du compte.\n\nPour chaque passkey, conservez au minimum l’identifiant du credential, la clé publique, les transports déclarés si votre bibliothèque les utilise, la date de création, la dernière utilisation et un nom compréhensible comme « Mac du bureau ». Appliquez une contrainte d’unicité à l’identifiant du credential. Ne stockez ni empreinte digitale, ni visage : la vérification biométrique est réalisée localement par l’appareil.\n\nAffichez ensuite une page « Appareils et passkeys » qui permet de reconnaître et de révoquer chaque entrée. La FIDO Alliance rappelle qu’une suppression côté serveur n’efface pas automatiquement la passkey privée conservée sur l’appareil ou dans son fournisseur. Prévenez donc l’utilisateur qu’il peut aussi supprimer l’ancienne entrée dans son gestionnaire de passkeys.\n\n## Déployez sans imposer un saut dans le vide\n\nLe guide passkeys.dev recommande d’enrôler une passkey après une authentification suffisamment forte et de vérifier d’abord les capacités du navigateur et de l’appareil. Pour un déploiement progressif, utilisez ce parcours :\n\n1. L’utilisateur se connecte avec sa méthode actuelle.\n2. L’application propose la passkey, explique son fonctionnement et permet de refuser sans bloquer la session.\n3. Le serveur génère le défi d’enregistrement et l’associe temporairement à la session.\n4. Après la cérémonie WebAuthn, le serveur vérifie la réponse avant d’enregistrer la clé publique.\n5. L’application demande un nom d’appareil et propose immédiatement d’ajouter une seconde passkey ou de vérifier la méthode de secours.\n6. À la connexion suivante, la passkey apparaît dans le même parcours que l’identifiant grâce à l’interface conditionnelle lorsque le navigateur la prend en charge. La méthode historique reste accessible pendant la phase mesurée.\n\nNe promettez pas une compatibilité universelle à partir d’un seul test sur votre téléphone. Les appareils, navigateurs, gestionnaires de passkeys et politiques d’entreprise peuvent produire des parcours différents.\n\n## Le piège : une récupération plus faible que la passkey\n\nUne passkey résiste aux faux domaines parce que le credential est lié au site prévu. Mais si un attaquant peut remplacer toutes les passkeys avec un simple courriel facile à détourner, la récupération devient le chemin le plus faible du compte.\n\nAdaptez donc la récupération au niveau de risque. Pour un compte de démonstration sans donnée sensible, un lien envoyé à une adresse déjà vérifiée peut être acceptable. Pour la paie, la santé, la finance ou l’administration, une preuve supplémentaire, un délai, une notification sur les canaux existants ou une validation organisationnelle peuvent être nécessaires. Il n’existe pas une procédure correcte pour tous les produits.\n\nLa FIDO Alliance insiste sur ce point : une récupération solide est critique, sinon elle peut annuler la sécurité recherchée. Documentez aussi les actions du support. Une personne du support ne devrait pas improviser une exception parce qu’un appelant connaît le nom du dirigeant.\n\n## Testez six scénarios avant de retirer le mot de passe\n\nCréez deux comptes de test et deux appareils distincts, puis exécutez ces scénarios sur la version déployée :\n\n1. Création d’une première passkey après une connexion normale.\n2. Connexion avec cette passkey après fermeture complète de la session.\n3. Ajout d’une deuxième passkey depuis un autre appareil.\n4. Révocation de la première, puis refus de son utilisation et succès de la seconde.\n5. Perte simulée des deux appareils, exécution de la récupération et notification du titulaire.\n6. Changement d’adresse ou de nom affiché, puis contrôle de ce que montrent l’application et le gestionnaire de passkeys.\n\nNotez pour chaque cas le résultat attendu, le résultat observé et la trace serveur correspondante. Ne supprimez la méthode historique qu’après avoir défini un seuil d’adoption, analysé les échecs et validé la récupération avec des personnes qui n’ont pas participé au développement. **Une passkey réussie n’est pas seulement une connexion plus rapide : c’est un compte qui reste accessible sans créer une porte dérobée.**",
+  "quiz": {
+    "question": "Pourquoi faut-il autoriser plusieurs passkeys sur un même compte ?",
+    "options": [
+      "Pour augmenter artificiellement le nombre de connexions",
+      "Pour permettre un autre appareil ou une clé de secours si le premier accès disparaît",
+      "Pour stocker plusieurs copies de la biométrie sur le serveur",
+      "Pour éviter toute vérification côté serveur"
+    ],
+    "answer": 1,
+    "explanation": "Plusieurs credentials permettent de conserver un accès lorsqu’un appareil est perdu ou remplacé. Le serveur stocke leurs clés publiques et identifiants, pas les données biométriques de l’utilisateur."
+  },
+  "takeaways": [
+    "Proposez la passkey après une authentification réussie et gardez une voie de secours pendant le déploiement.",
+    "Associez plusieurs credentials nommés à chaque compte et permettez leur révocation individuelle.",
+    "Testez la perte d’appareil et la récupération avec le même sérieux que la connexion normale."
+  ],
+  "relatedLinks": [
+    {
+      "url": "/blog/securiser-agent-ia-no-code-approbation-humaine",
+      "label": "Limiter les actions sensibles d’un agent avec une approbation humaine"
+    },
+    {
+      "url": "/blog/eviter-doubles-reservations-planning",
+      "label": "Empêcher les conflits concurrents dans un logiciel de planning"
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://www.w3.org/TR/webauthn-3/",
+      "label": "W3C — Web Authentication Level 3, recommandation du 25 août 2026"
+    },
+    {
+      "url": "https://passkeys.dev/docs/use-cases/bootstrapping/",
+      "label": "passkeys.dev — Enrôlement, interface conditionnelle et solution de repli, mise à jour le 9 décembre 2026"
+    },
+    {
+      "url": "https://fidoalliance.org/wp-content/uploads/2024/05/Synced-Passkey-Deployment_-Emerging-Practices-for-Consumer-Use-Cases_2024-May-31.pdf#page=19",
+      "label": "FIDO Alliance — Gestion, révocation et récupération des passkeys synchronisées"
+    },
+    {
+      "url": "https://trends.google.fr/trends/explore?date=today%203-m&geo=FR&q=passkey,cl%C3%A9%20d%27acc%C3%A8s",
+      "label": "Google Trends — Comparaison France de passkey et clé d’accès sur 90 jours, vérifiée le 22 décembre 2026"
+    }
+  ]
+}
