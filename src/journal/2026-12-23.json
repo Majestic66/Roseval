@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-23",
+  "slug": "typescript-7-1-tester-mise-a-jour",
+  "category": "Code",
+  "title": "TypeScript 7.1 : comment tester la mise à jour sans casser son projet ?",
+  "excerpt": "TypeScript 7.1 vient de sortir. Isolez la mise à jour, comparez le typage, les tests et le build, puis gardez un retour arrière simple.",
+  "image": "/journal/typescript-7-1-tester-mise-a-jour.webp",
+  "alt": "Deux modules en verre rose sur des rails chromés, dont un inspecté par un scanner circulaire et un faisceau violet",
+  "tags": [
+    "TypeScript 7.1",
+    "Migration TypeScript",
+    "tsc",
+    "Tests de régression"
+  ],
+  "summary": "Ne mettez pas TypeScript 7.1 directement sur la branche principale. Créez une branche dédiée, enregistrez les résultats actuels du typage, des tests et du build, puis changez uniquement la version de TypeScript. La mise à jour est prête quand les nouveaux diagnostics sont expliqués, le logiciel se comporte comme avant et le retour arrière reste immédiat.",
+  "content": "**Oui, TypeScript 7.1 peut être testé dès maintenant, mais comme une modification de code et non comme une simple mise à jour d’outil.** Isolez la version dans une branche, capturez un état de référence, lancez exactement les mêmes contrôles avant et après, puis déployez un aperçu. Une compilation plus rapide ne compense jamais un diagnostic ignoré ou un outil incompatible.\n\nLa version 7.1 a été publiée le 17 décembre 2026. Dans Google Trends France, « typescript 7.1 » apparaît parmi les requêtes associées à TypeScript en forte progression : +120 % sur 90 jours et en « record » sur 12 mois. Ces indications sont normalisées et ne représentent pas un volume absolu. Elles justifient un guide daté, pas une promesse de trafic.\n\n## Qu’apporte TypeScript 7.1 concrètement ?\n\nTypeScript 7.1 poursuit le compilateur natif introduit avec la version 7.0. Microsoft annonce de nouvelles optimisations de temps et de mémoire, une API structurée en plusieurs points d’entrée, des content mappers pour les formats qui embarquent du JavaScript ou du TypeScript, ainsi qu’un paquet WebAssembly expérimental.\n\nLes mesures officielles sous `--noEmit`, avec quatre threads de vérification, montrent des gains très différents selon les projets : de 1,2 à 2,2 fois plus rapide entre les exemples publiés. Ce sont des résultats obtenus sur cinq bases de code précises, pas une estimation applicable à votre site ou votre logiciel. Mesurez donc votre propre projet sur la même machine et avec les mêmes commandes.\n\nLa mise à jour peut aussi révéler de nouveaux diagnostics. Les définitions du DOM ont évolué et certaines vérifications de types conditionnels distributifs sont plus strictes. Un build qui échoue n’indique pas automatiquement une régression du compilateur : il peut exposer une hypothèse déjà fragile dans le code.\n\n## Commencez par une photographie reproductible\n\nPrenons un exemple fictif : une application de devis possède une API Node.js, une interface web et 214 tests. Elle utilise TypeScript 7.0. L’équipe veut essayer 7.1 sans mélanger cette décision avec une mise à jour de React, du moteur de tests ou des types Node.\n\nSur la branche principale à jour, notez la version de Node et exécutez les contrôles que le projet utilise réellement. Les noms de scripts peuvent être adaptés, mais ils doivent rester identiques lors de la comparaison.\n\n```bash\nnode --version\nnpx tsc --version\nnpx tsc --noEmit --pretty false\nnpm test\nnpm run build\n```\n\nConservez le code de sortie, le premier diagnostic éventuel, la durée de trois exécutions du typage et le poids du build si ce dernier est pertinent. Trois mesures ne constituent pas une étude de performance, mais elles évitent de comparer un premier lancement à froid avec un second lancement déjà mis en cache.\n\n## Testez la mise à jour en six étapes\n\n1. Créez une branche dédiée avec `git switch -c chore/typescript-7-1`. Ne modifiez aucun autre paquet dans le même essai.\n2. Installez la série visée avec `npm install -D typescript@7.1`. Le fichier de verrouillage doit enregistrer la version effectivement résolue.\n3. Vérifiez immédiatement la commande utilisée avec `npx tsc --version`. Cette étape évite de mesurer par erreur une installation globale ou la version d’un autre dossier.\n4. Relancez le typage, les tests et le build avec les commandes de référence. Classez chaque différence en trois groupes : erreur de votre code, incompatibilité d’un outil ou comportement du compilateur à approfondir.\n5. Ouvrez l’application et reproduisez un parcours métier court. Dans notre exemple : créer un devis, ajouter deux lignes, calculer la TVA, enregistrer puis rouvrir le document. Le compilateur vérifie des types ; il ne valide pas ce parcours à votre place.\n6. Déployez un aperçu, puis contrôlez les journaux et la taille des fichiers produits. Si le projet reste propre, fusionnez le changement seul afin que son effet soit identifiable et réversible.\n\nPour les projets multi-paquets, exécutez aussi la commande depuis la racine utilisée par l’intégration continue. Tester uniquement un sous-dossier peut masquer une référence de projet ou une configuration héritée qui casse ailleurs.\n\n## Le piège : faire taire les nouveaux diagnostics\n\nAjouter une option d’ignorance générale dès la première erreur retire précisément l’information recherchée. `skipLibCheck` peut avoir une raison historique, mais ce n’est pas une preuve de compatibilité. De même, passer un type en `any` pour retrouver un build vert transforme parfois une alerte utile en défaut invisible.\n\nTraitez d’abord le premier nouveau diagnostic. Réduisez-le à un fichier ou à un petit exemple, puis consultez les changements de comportement documentés. S’il vient d’une définition DOM, vérifiez l’API réellement disponible dans vos navigateurs cibles. S’il concerne un type conditionnel, écrivez un cas qui doit compiler et un cas qui doit échouer.\n\nSoyez également prudent avec les content mappers. Ils peuvent améliorer l’analyse de fichiers Vue, Astro, Svelte, MDX ou CSS Modules, mais leur exécution en ligne de commande nécessite l’autorisation explicite `--runExternalCode`. Un mapper est du code externe : examinez le paquet, sa version et son éditeur avant de l’activer dans la CI.\n\n## Comment décider si la migration est validée ?\n\nUtilisez une grille simple. La version est acceptable si la commande locale et la CI utilisent bien TypeScript 7.1, si aucun diagnostic n’est masqué sans explication, si les tests et le build réussissent, si le parcours métier choisi fonctionne sur l’aperçu et si le retour à l’ancien commit restaure immédiatement la situation précédente.\n\nPour la performance, comparez la médiane de plusieurs exécutions sur la même machine. Notez séparément le typage complet, le mode incrémental et le pic de mémoire si ce dernier est votre problème. Une amélioration officielle de 20 % ne prouve rien pour un petit projet ; une absence de gain n’annule pas non plus les corrections et la compatibilité future.\n\nEnfin, gardez la mise à jour seule dans son commit. Si un problème apparaît après fusion, vous pourrez revenir en arrière sans retirer simultanément une fonctionnalité métier. **La bonne migration n’est pas celle qui produit le chiffre le plus spectaculaire : c’est celle dont chaque différence est comprise.**",
+  "quiz": {
+    "question": "Quelle est la première action utile avant d’installer TypeScript 7.1 dans un projet existant ?",
+    "options": [
+      "Activer immédiatement toutes les nouvelles options",
+      "Enregistrer les résultats actuels du typage, des tests et du build",
+      "Remplacer les diagnostics gênants par des types any",
+      "Mettre à jour en même temps le framework et le moteur de tests"
+    ],
+    "answer": 1,
+    "explanation": "Sans état de référence, il est impossible d’attribuer une différence à TypeScript 7.1. Les mêmes commandes, exécutées avant et après sur une branche dédiée, permettent d’identifier les nouveaux diagnostics et de mesurer le changement proprement."
+  },
+  "takeaways": [
+    "Isolez TypeScript 7.1 dans une branche et ne changez aucun autre paquet pendant le premier essai.",
+    "Comparez typage, tests, build et un parcours métier avec exactement les mêmes commandes.",
+    "Expliquez chaque nouveau diagnostic avant de fusionner et conservez un retour arrière simple."
+  ],
+  "relatedLinks": [
+    {
+      "url": "/blog/tri-naturel-javascript-references-produits",
+      "label": "Corriger un tri naturel en JavaScript avec Intl.Collator"
+    },
+    {
+      "url": "/blog/eviter-doubles-reservations-planning",
+      "label": "Tester les conflits de réservation dans un logiciel métier"
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://devblogs.microsoft.com/typescript/announcing-typescript-7-1/",
+      "label": "Équipe TypeScript — Annonce officielle de TypeScript 7.1, 17 décembre 2026"
+    },
+    {
+      "url": "https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/",
+      "label": "Équipe TypeScript — Compilateur natif, compatibilité et changements de TypeScript 7.0"
+    },
+    {
+      "url": "https://github.com/microsoft/typescript-go/blob/main/CHANGES.md",
+      "label": "Microsoft TypeScript — Différences intentionnelles du compilateur natif"
+    },
+    {
+      "url": "https://trends.google.fr/trends/explore?date=today%203-m&geo=FR&q=TypeScript,TypeScript%207",
+      "label": "Google Trends — TypeScript et TypeScript 7 en France sur 90 jours, vérifié le 23 décembre 2026"
+    }
+  ]
+}
