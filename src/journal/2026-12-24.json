@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-24",
+  "slug": "n8n-eviter-doublons-automatisation",
+  "category": "No-code",
+  "title": "Comment éviter les doublons dans une automatisation n8n ?",
+  "excerpt": "Évitez les doublons dans n8n avec un identifiant de demande stable et un upsert Airtable. Un test en trois envois permet de vérifier le résultat.",
+  "image": "/journal/n8n-eviter-doublons-automatisation.webp",
+  "alt": "Presse à gaufrer chromée marquant une carte en verre rose au point de convergence de deux lueurs violettes",
+  "tags": [
+    "n8n",
+    "Airtable",
+    "Automatisation no-code",
+    "Gestion des doublons",
+    "Upsert"
+  ],
+  "summary": "Utilisez le même identifiant chaque fois que n8n reçoit la même demande. Faites créer ou mettre à jour la fiche Airtable à partir de cet identifiant, puis rejouez l’envoi pour vérifier que la fiche reste unique.",
+  "content": "**Pour éviter les doublons dans n8n, réutilisez l’identifiant d’origine de chaque demande et choisissez une action qui crée ou met à jour la fiche à partir de cet identifiant.** Cette opération s’appelle un upsert. Ainsi, si un envoi est rejoué après une coupure, la même demande rejoint la même fiche.\n\n## Une coupure peut cacher un enregistrement réussi\n\nPrenons un atelier fictif qui reçoit ses demandes de devis par formulaire. n8n enregistre chaque demande dans Airtable. Un lundi, Airtable crée la fiche et la connexion coupe avant que n8n reçoive la réponse. Le tableau contient déjà la demande. Du point de vue du workflow, le résultat reste inconnu.\n\nAvec une action « Créer une fiche », le prochain essai peut ouvrir un deuxième dossier. Avec un upsert sur **ID demande**, Airtable cherche une correspondance sur ce champ. L’API documente trois résultats : zéro correspondance crée une fiche, une correspondance la met à jour et plusieurs correspondances renvoient une erreur.\n\n## Choisissez l’identifiant de la demande\n\nRécupérez l’identifiant de soumission fourni par le formulaire. Si vous avez plusieurs formulaires, préfixez-le par le nom de la source, par exemple **atelier:1048**. Toute relance de cette demande doit garder exactement cette valeur.\n\nLe courriel identifie souvent une personne, alors qu’une même personne peut envoyer deux demandes légitimes. Dans cet exemple, les demandes **atelier:1048** et **atelier:1049** doivent donner deux fiches, même si elles concernent la même adresse. L’heure de réception et l’identifiant d’exécution n8n peuvent changer à chaque tentative. Gardez-les pour le suivi des exécutions.\n\n## Configurez l’upsert Airtable dans n8n\n\n1. Dans une base Airtable de test, créez une table **Demandes** avec deux champs texte : **ID demande** et **Projet**. Vérifiez que chaque identifiant déjà présent correspond à une seule fiche.\n2. Dans n8n, partez d’un déclencheur manuel et ajoutez un nœud **HTTP Request**. Réglez la méthode sur **PATCH**, utilisez l’adresse de la table documentée par Airtable et configurez l’authentification avec un identifiant enregistré dans n8n, limité à la base de test et au droit d’écriture.\n3. Activez **Send Body** et choisissez **JSON**. Collez le corps ci-dessous pour l’exercice. Sur le vrai formulaire, mappez les deux valeurs depuis la soumission et arrêtez le traitement quand l’identifiant est vide.\n\n```json\n{\n  \"performUpsert\": { \"fieldsToMergeOn\": [\"ID demande\"] },\n  \"records\": [\n    {\n      \"fields\": {\n        \"ID demande\": \"atelier:1048\",\n        \"Projet\": \"Bibliothèque sur mesure\"\n      }\n    }\n  ]\n}\n```\n\nEnvoyez uniquement les champs dont le formulaire est responsable. Si l’équipe renseigne un statut ou une note dans Airtable, gardez ces champs hors du corps de la requête. Avec PATCH, Airtable conserve les champs omis.\n\n## Vérifiez le résultat avec trois envois\n\n1. Lancez le nœud sur une table de test vide avec **atelier:1048**. La réponse doit signaler une création dans **createdRecords**.\n2. Rejouez le même envoi. Vérifiez que l’identifiant Airtable de la fiche est identique, que la réponse ne signale aucune nouvelle création et que la table contient toujours une seule ligne.\n3. Envoyez ensuite **atelier:1049**. La table doit maintenant contenir deux lignes. Ce contrôle confirme que le filtre laisse passer une deuxième demande légitime.\n\nSi vous lancez plusieurs exécutions en parallèle, testez aussi deux envois simultanés du même identifiant. Le test séquentiel ne démontre pas à lui seul une garantie sous concurrence. Pour une opération où un doublon aurait de lourdes conséquences, privilégiez une destination qui documente une contrainte d’unicité adaptée ou faites traiter les écritures concernées par un seul consommateur.\n\n## Évitez de rejouer un courriel avec la fiche\n\nL’upsert protège l’écriture partagée ici. Un courriel de confirmation ou une notification ajoutée après ce nœud constitue une autre action. Si vous relancez le workflow entier, cette action peut partir à nouveau. Vérifiez le comportement de chaque étape avant d’activer des relances automatiques. Si le service d’envoi fournit une clé d’idempotence, conservez la même clé pour le même message. Sans mécanisme équivalent, prévoyez de vérifier l’état de l’envoi avant de relancer après un résultat incertain.",
+  "quiz": {
+    "question": "Airtable a créé la fiche atelier:1048, mais n8n a perdu la réponse. Comment reprendre l’écriture de cette demande ?",
+    "options": [
+      "Rejouer un upsert avec atelier:1048",
+      "Créer une fiche avec le nouvel identifiant d’exécution n8n",
+      "Remplacer atelier:1048 par le courriel du demandeur"
+    ],
+    "answer": 0,
+    "explanation": "L’identifiant de soumission reste le même après la coupure. Airtable retrouve la fiche correspondante. Un identifiant d’exécution peut changer et un courriel peut correspondre à plusieurs demandes."
+  },
+  "takeaways": [
+    "Faites correspondre une demande à un identifiant stable issu du formulaire.",
+    "Vérifiez qu’un même envoi laisse une seule fiche et qu’un nouvel identifiant en crée une autre.",
+    "Vérifiez séparément chaque action rejouée, y compris les notifications."
+  ],
+  "relatedLinks": [
+    {
+      "url": "/blog/securiser-agent-ia-no-code-approbation-humaine",
+      "label": "Encadrer les actions d’une automatisation no-code"
+    },
+    {
+      "url": "/blog/eviter-doubles-reservations-planning",
+      "label": "Éviter deux écritures concurrentes dans un planning"
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://airtable.com/developers/web/api/update-multiple-records",
+      "label": "Airtable — Mise à jour des fiches et option performUpsert"
+    },
+    {
+      "url": "https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.httprequest/",
+      "label": "n8n — Configurer le nœud HTTP Request"
+    },
+    {
+      "url": "https://docs.n8n.io/workflows/executions/all-executions/",
+      "label": "n8n — Examiner et relancer une exécution"
+    },
+    {
+      "url": "https://blog.n8n.io/idempotency-api/",
+      "label": "n8n — Concevoir des relances idempotentes"
+    }
+  ]
+}
