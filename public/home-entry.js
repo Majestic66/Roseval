@@ -298,9 +298,12 @@ function animateRose(scene,reduced) {
       }
     }
   }
+  let openedAt=0, fromAperture=0;
   function toggleWorld(){
     finish();
     if(portal.open)return;
+    openedAt=performance.now();
+    fromAperture=aperture;
     opened=!opened;
     if(opened)cacheViews();
 
@@ -312,8 +315,11 @@ function animateRose(scene,reduced) {
     bloom.setAttribute('aria-label',opened?'Refermer la rose':'Ouvrir la rose pour explorer les cinq univers. Faites glisser pour tourner.');
     explore.querySelector('.explore-name').textContent=opened?'Refermer':'Ouvrir la rose';
     if(opened) select(index);
-    if(opened) petals[index].focus({preventScroll:true});
-    else bloom.focus({preventScroll:true});
+    if(opened){
+      petals[index].focus({preventScroll:true});
+      const box=art.getBoundingClientRect();
+      if(box.top<0||box.bottom>innerHeight)art.scrollIntoView({block:'center',behavior:still?'instant':'smooth'});
+    }else bloom.focus({preventScroll:true});
     request();
   }
   petals.forEach((p,i)=>p.addEventListener('click',()=>enter(i)));
@@ -348,7 +354,9 @@ function animateRose(scene,reduced) {
   art.addEventListener('click',e=>{
     if(suppress && e.detail){e.stopPropagation();suppress=false;}
   },true);
-  bloom.addEventListener('click',toggleWorld);
+  bloom.addEventListener('click',()=>{
+    if(!opened || aperture>=.86)toggleWorld();
+  });
   const listeners = new AbortController();
   let active = !!root.dataset.opening, ready = false, started;
   // Only for browsers without WebGL2. These 48 frames are rendered from
@@ -460,8 +468,9 @@ function animateRose(scene,reduced) {
     frame = 0;
     if (document.hidden || !visible || (portal.open&&!moving)) return;
     if (active && openingFrame(now)) return;
-    if (last && now-last < (drag ? 14 : 31) && !still) return request();
-    const dt = last ? Math.min((now-last)/1000,.1) : .016;
+    if (last && now-last < (drag || moving || aperture!==Number(opened) ? 14 : 31) && !still) return request();
+    const elapsed=last?Math.max(0,(now-last)/1000):.016;
+    const dt=Math.min(.1,elapsed);
     last = now;
     if (gpu && !still && dt > .062 && ++slowFrames === 14) gpu.economize();
     const ease = still ? 1 : 1 - Math.exp(-dt * (drag ? 20 : 6));
@@ -473,11 +482,15 @@ function animateRose(scene,reduced) {
     const rest=[-.31+.115*Math.sin(time*.46)+y,.26+.145*Math.sin(time*.31)+x,-.42+spin+time*.061];
     if(!aperture || !basePose)basePose=rest;
     if(!opened&&aperture)basePose[2]+=Math.atan2(Math.sin(rest[2]-basePose[2]),Math.cos(rest[2]-basePose[2]))*ease;
-    aperture=still?Number(opened):clamp(aperture+(opened?1:-1)*dt/1.12);
+    if(still) aperture=Number(opened);
+    else if(aperture!==Number(opened)){
+      const age=Math.max(0,performance.now()-openedAt);
+      aperture=clamp(fromAperture+(opened?1:-1)*age/1120);
+    }
     const f=smooth(aperture);
     if(!portal.open){
       if(still || Math.abs(angle-turn)<.055)turn=angle;
-      else turn+=(angle-turn)*(1-Math.exp(-dt*6.8));
+      else turn+=(angle-turn)*(1-Math.exp(-elapsed*6.8));
     }
     art.style.setProperty('--turn',turn+'deg');
     art.classList.toggle('spread',aperture>.86);
