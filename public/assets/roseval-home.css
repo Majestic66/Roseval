@@ -669,3 +669,117 @@ footer nav a {text-decoration:none}
 }
 @media(min-width:1361px){ .mast nav {gap:clamp(1.4rem,2.2vw,2.7rem)} }
 @media(max-width:760px){.nav-trigger:not([hidden]) + nav {max-height:calc(100dvh - var(--bar));overflow:auto}}
+
+/* Iridescent threads behind the travelling rose. */
+.silk {
+  position:absolute;inset:-25%;z-index:-1;max-width:none;
+  width:150%;height:150%;color:var(--pink);pointer-events:none;
+  mask-image:radial-gradient(ellipse 49% 49%,#000 65%,transparent);
+  animation:silk 12s ease-in-out infinite alternate;
+}
+@keyframes silk {from{transform:rotate(-5deg) scale(.99)}to{transform:rotate(6deg) scale(1.05)}}
+[data-opening] .silk {opacity:var(--reveal,0)}
+.path {border-color:color-mix(in srgb,var(--pink) 28%,transparent)}
+.path::after {
+  content:"";position:absolute;inset:-1.6% -3%;border-radius:50%;
+  border:1px solid color-mix(in srgb,var(--violet) 16%,transparent);transform:rotate(4deg);
+  mask-image:linear-gradient(100deg,#000,transparent 34%,transparent 66%,#000);
+}
+.art-controls .scatter {
+  width:auto;min-height:44px;display:flex;align-items:center;gap:.56rem;
+  font-size:.94rem;color:var(--muted);transition:color .35s;
+}
+.scatter span {font-size:1.55rem;color:var(--pink);transition:transform .65s;line-height:1}
+.scatter:hover {color:white}
+.scatter:hover span {transform:rotate(135deg)}
+.pitch h1 em {background-size:190% 100%;background-image:linear-gradient(110deg,var(--pink) 4%,var(--violet) 39%,#fff5ff 50%,var(--pink) 60%,var(--violet));animation:flow 1.08s .07s both,iridescence 9s 2.2s ease-in-out infinite alternate}
+@keyframes iridescence {0%,19%{background-position:0 50%}85%,100%{background-position:100% 50%}}
+:is(.still,.away) :is(.silk,.pitch h1 em) {animation-play-state:paused}
+.front .button,.inner .button {position:relative;isolation:isolate;overflow:hidden;box-shadow:inset 0 1px 1px #fffd,0 6px 38px -15px color-mix(in srgb,var(--tint) 48%,transparent)}
+:is(.front,.inner) .button::after {
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+  background:linear-gradient(115deg,transparent 30%,#fff9,transparent 65%);
+  transform:translateX(-110%);
+}
+:is(.front,.inner) .button:is(:hover,:focus-visible)::after {transform:translateX(110%);transition:transform .85s}
+.front .field,.closer {position:relative;isolation:isolate}
+.front .field::before,.closer::before {
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse 43% 46% at 75% 55%,color-mix(in srgb,var(--glow) 14%,transparent),transparent);
+}
+.closer::before {background:radial-gradient(ellipse 46% 65% at 50% 48%,color-mix(in srgb,var(--tint) 14%,transparent),transparent)}
+.closer .emblem {filter:drop-shadow(0 0 15px var(--tint))}
+.front .field .lace {
+  position:absolute;top:0;right:-3%;width:30%;z-index:-1;pointer-events:none;
+  color:var(--pink);opacity:.45;
+  mask-image:radial-gradient(ellipse at 65% 30%,black 4%,transparent 70%);
+}
+@supports (animation-timeline:view()){
+  .front:not(:has(.scene.still)) .lace {animation:spin-lace linear both;animation-timeline:view()}
+  @keyframes spin-lace {from{rotate:-16deg}to{rotate:50deg}}
+}
+.front .field-shot {perspective:1150px}
+.front .field-shot img {transform:rotateY(-7deg) rotateX(3deg);transition:transform .7s cubic-bezier(.2,.8,.2,1),box-shadow .65s;box-shadow:0 26px 52px -25px color-mix(in srgb,var(--glow) 46%,transparent),0 0 0 5px #ffffff08}
+.front .field-shot:is(:hover,:focus-visible) img {transform:none;box-shadow:0 14px 55px -20px color-mix(in srgb,var(--tint) 45%,transparent)}
+.front .field-pick button[aria-pressed=true] {border-image:var(--blend) 1}
+#rv-choice {font-family:Outfit,system-ui,sans-serif!important;background:linear-gradient(123deg,#24192cfa,#130f1afb)!important;border-color:#ffcbe644!important;box-shadow:0 14px 52px #09041170!important}
+#rv-choice button {font-family:inherit!important}
+#rv-choice button:hover {background:var(--pink)!important}
+[data-opening]:not([data-opening="landing"]) #rv-choice {visibility:hidden}
+@media(min-width:950px){
+  .front:has(#rv-choice) .scatter {display:none}
+  .front #rv-choice {display:grid;grid-template-columns:1fr auto;column-gap:1.35rem;align-items:center;left:46%!important;transform:translateX(-50%);width:min(670px,58vw)!important;padding:13px 20px!important}
+  .front #rv-choice div {grid-row:1/3;grid-column:2}
+  .front #rv-choice p {margin:2px 0 0!important;line-height:1.32!important}
+  .front #rv-choice button {min-width:6.25rem}
+}
+@media(max-width:950px){
+  .front .field-shot img {transform:none}
+  .front .field .lace {width:29%;opacity:.28}
+  #rv-choice {padding:12px 15px!important;font-size:13px!important}
+  #rv-choice p {margin:3px 0 8px!important}
+}
+@media(max-width:760px){
+  .art-controls {gap:1.25rem}
+  .tones::after {right:-.65rem}
+  .art-controls .scatter {gap:.24rem;font-size:.81rem}
+  .scatter span {font-size:1.14rem}
+  .silk {mask-image:radial-gradient(ellipse 50% 34%,black 70%,transparent)}
+  .front .field .lace {width:45%;opacity:.25;top:1rem}
+}
+@media(max-width:419px){
+  .art-controls {gap:.9rem;flex-wrap:wrap;justify-content:center}
+  .art-controls .tones {gap:.1rem}
+  .tones::after {right:-.45rem}
+  .scatter span {display:none}
+}
+@media(max-width:359px){
+  .art-controls {row-gap:0}
+  .art-controls .scatter {order:3;justify-content:center;width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+  .front .field-shot img {transform:none}
+  .pitch h1 em {background-image:var(--blend)}
+}
+
+@media (min-width:761px) and (max-width:1180px){
+  .pitch .intro {max-width:87%}
+}
+@media (min-width:761px) and (max-width:949px){
+  .front:has(#rv-choice) .stage {padding-bottom:11rem}
+  .front:has(#rv-choice) .scroll-link {visibility:hidden}
+}
+@media (max-width:760px){
+  .front:has(#rv-choice) .stage {justify-content:start;padding-top:calc(var(--bar) + .75rem);padding-bottom:10.8rem}
+  .front:has(#rv-choice) .art {width:min(90vw,clamp(15rem,100svh - 33.5rem,27rem))}
+  .front:has(#rv-choice) .deck {margin-top:.65rem}
+  .front:has(#rv-choice) .intro {margin-bottom:1rem}
+}
+
+@media(max-width:389px) {
+  .front:has(#rv-choice) .art {width:min(90vw,clamp(14.5rem,100svh - 35.5rem,25rem))}
+  .front:has(#rv-choice) .stage {padding-bottom:12.5rem}
+}
+@media(min-width:950px) and (max-width:1080px) {
+  .front #rv-choice {left:44%!important;width:55vw!important}
+}

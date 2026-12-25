@@ -94,7 +94,13 @@ function animateRose(scene,reduced) {
   let still = reduced.matches, visible = true, frame = 0, last = 0, time = 0;
   let targetTone = 0, tone = 0, targetSpin = 0, spin = 0;
   let tiltX = 0, tiltY = 0, x = 0, y = 0, drag = null, gpu = null;
-  let slowFrames = 0;
+  let slowFrames = 0, scroll=0, burst=1;
+  let arrival=still?1:0;
+  const release = scene.querySelector('.scatter');
+  release.addEventListener('click',scatter);
+  function scatter(){
+    if(!still && gpu && !active){burst=0; request();}
+  }
   // Drive the opening and the interactive rose on one clock and one canvas.
   const logo = scene.querySelector('.opening-logo');
   const art = scene.querySelector('.art');
@@ -219,9 +225,14 @@ function animateRose(scene,reduced) {
     x += (tiltX-x)*ease;
     y += (tiltY-y)*ease;
     tone += (targetTone-tone)*ease;
+    if(!still){
+      burst=Math.min(1,burst+dt/1.76);
+      arrival=Math.min(1,arrival+dt/1.3);
+      scroll+=(Math.min(1,Math.max(0,scrollY/innerHeight))-scroll)*ease;
+    }
     if (gpu) {
       gpu.draw(-.31 + .115*Math.sin(time*.46) + y, .26+.145*Math.sin(time*.31)+x,
-        -.42 + spin + time*.061, .5*Math.sin(time*.65), tone);
+        -.42 + spin + time*.061, .5*Math.sin(time*.65)+.32*Math.sin(Math.PI*burst), tone,1,time,spin,scroll,burst,arrival);
       if (!bloom.classList.contains('rendering')) bloom.classList.add('rendering');
     } else {
       bloom.style.setProperty('--angle', spin+'rad');
@@ -232,10 +243,11 @@ function animateRose(scene,reduced) {
   function motion(value) {
     if (value) finish();
     still = value;
+    release.hidden=still || !gpu;
     scene.classList.toggle('still', still);
     switcher.title = still ? 'Activer l’animation' : 'Mettre l’animation en pause';
     switcher.setAttribute('aria-label', switcher.title);
-    if (still) { tiltX = x; tiltY = y; targetSpin = spin; }
+    if (still) { arrival=1; burst=1; tiltX = x; tiltY = y; targetSpin = spin; }
     request();
   }
   scene.querySelector('.art-controls').hidden = false;
@@ -245,14 +257,19 @@ function animateRose(scene,reduced) {
   buttons.forEach((button,i) => button.addEventListener('click', () => {
     finish();
     targetTone = i;
+    scatter();
     root.dataset.tone = String(i);
     buttons.forEach(b => b.setAttribute('aria-pressed',String(b===button)));
     request();
   }));
   bloom.tabIndex = 0;
+  bloom.addEventListener('pointerup',e=>{
+    if(drag?.id===e.pointerId && Math.abs(e.clientX-drag.x)<8) scatter();
+  });
   bloom.setAttribute('role','group');
-  bloom.setAttribute('aria-label','Rose en trois dimensions. Faites glisser ou utilisez les flèches du clavier pour la tourner.');
+  bloom.setAttribute('aria-label','Rose en trois dimensions. Faites glisser ou utilisez les flèches du clavier pour la tourner. Touchez la rose ou appuyez sur Entrée pour disperser les pétales.');
   bloom.addEventListener('keydown',e => {
+    if (e.key==='Enter'||e.key===' '){e.preventDefault();scatter();return;}
     if (!['ArrowLeft','ArrowRight','Home'].includes(e.key)) return;
     e.preventDefault();
     targetSpin = e.key==='Home' ? (gpu ? -time*.061 : 0) : targetSpin + (e.key==='ArrowRight' ? -.39 : .39);
@@ -282,13 +299,16 @@ function animateRose(scene,reduced) {
     last = 0;
     request();
   }).observe(bloom);
-  window.addEventListener('resize', () => { gpu?.resize(); request(); }, {passive:true});
+  const resizeArt = () => { gpu?.resize(); request(); };
+  window.addEventListener('resize', resizeArt, {passive:true});
+  if ('ResizeObserver' in window) new ResizeObserver(resizeArt).observe(art);
   async function load() {
     try {
-      const {renderer} = await import('/assets/rose.js?v=eclosion1');
+      const {renderer} = await import('/assets/rose.js?v=petales1');
       gpu = renderer(canvas);
     } catch { gpu=null; }
     if (!gpu && active && root.dataset.opening) loadFilm();
+    release.hidden=still || !gpu;
     ready = true;
     request();
   }
@@ -297,6 +317,7 @@ function animateRose(scene,reduced) {
     finish();
     gpu=null;
     bloom.classList.remove('rendering');
+    release.hidden=true;
   });
   canvas.addEventListener('webglcontextrestored', load);
   load();

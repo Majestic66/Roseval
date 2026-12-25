@@ -107,7 +107,30 @@ const opening = `<div class="opening">
   <svg class="opening-logo" viewBox="0 0 100 100" aria-hidden="true"><g>${signature}</svg>
   <button type="button" class="opening-skip" aria-label="Passer l’animation">Passer ${icon('<path d="m6 5 10 7-10 7Z M19 5v14"/>')}</button>
 </div>`;
+// Follow the crest of a twisted ribbon with a fine fan of light.
+const silk = `<svg class="silk" viewBox="-250 -250 1500 1500" aria-hidden="true" fill="none">
+  <defs><linearGradient id="thread" x1="0" y1="0" x2="1" y2="0">
+    <stop stop-color="var(--pink)" stop-opacity="0"/>
+    <stop offset=".18" stop-color="var(--pink)"/>
+    <stop offset=".4" stop-color="var(--tint)"/>
+    <stop offset=".76" stop-color="var(--violet)"/>
+    <stop offset="1" stop-color="var(--glow)" stop-opacity="0"/>
+  </linearGradient></defs>
+  <g stroke="url(#thread)">${Array.from({length:15},(_,j)=>
+    `<path opacity="${j===0 ? .85 : .19}" d="M-240 ${888+j*9} C ${-60+j*10} ${452+j*9}, ${840-j*21} ${1076-j*11}, ${1230+j*7} ${-12+j*4}"/>`).join('')}</g>
+  <g fill="currentColor">${Array.from({length:108},(_,j)=>{
+    const a=2.399963*j,r=445+Math.sin(j*17)*132;
+    return `<circle cx="${Math.round(500+Math.sin(a)*r*1.17)}" cy="${Math.round(500+r*Math.cos(a))}" r="${[.8,1,1.3,1.85][j%4]}" opacity="${(j%7+1)*.11}"/>`;
+  }).join('')}</g>
+</svg>`;
+// Echo the eight arms of the original monogram in wireframe.
+const lace = `<svg class="lace" aria-hidden="true" viewBox="-200 -200 400 400" stroke="currentColor" fill="none" stroke-width=".58">
+  <defs><g id="filament">${Array.from({length:8},(_,i)=>
+   `<ellipse cx="70" rx="${111-i*3}" ry="${64-i*3}" transform="rotate(${i*1.6})"/>`).join('')}</g></defs>
+  ${Array.from({length:8},(_,i)=>`<use href="#filament" transform="rotate(${i*45})"/>`).join('')}
+</svg>`;
 const sculpture = `<div class="art">
+  ${silk}
   <div class="orbit" aria-hidden="true"><div class="path"><span></span><span></span></div></div>
   <div class="bloom">
     <img src="/assets/rose-cristal.webp" width="1100" height="1100" fetchpriority="high" alt="Rose sculptée en verre aux reflets irisés">
@@ -116,6 +139,7 @@ const sculpture = `<div class="art">
   <div class="dust" aria-hidden="true">${'<i></i>'.repeat(8)}</div>
 </div>`;
 const controls = `<div class="art-controls" hidden>
+  <button type="button" class="scatter" hidden><span aria-hidden="true">✧</span> Envolée de pétales</button>
   <div role="group" aria-label="Couleur de la rose" class="tones">${colorways.map((name,i)=>`<button type="button" data-tone="${i}" aria-label="${name}" title="${name}" aria-pressed="${i === 0}"><span></span></button>`).join('')}</div>
   <button type="button" class="motion" aria-label="Mettre l’animation en pause" title="Mettre l’animation en pause">${pause}${play}</button>
 </div>`;
@@ -132,7 +156,7 @@ const home = `<section class="scene" aria-labelledby="opening-title">
     <div class="deck"><a class="scroll-link" href="#metiers">${mouse}Défiler</a>${controls}</div>
   </div>
 </section>
-${fieldGuide()}
+${fieldGuide(lace)}
 ${gallery(true)}
 ${lanevo}
 <section id="expertises" class="services-home">
@@ -301,7 +325,7 @@ export function studioPage({url,title,description,body,schema=[],noindex=false})
     credits:body.includes('/assets/toulouse-garonne.webp') ? credits : '', robots:noindex?'noindex, follow':'index, follow, max-image-preview:large',
     title:esc(title), description:esc(description),canonical,body:editorial ? content.replaceAll('href="/web#contact"', 'href="/contact"').replaceAll('href="/web#about"', 'href="/#studio"').replaceAll('href="/web#portfolio"', 'href="/realisations"').replaceAll('href="/web"', 'href="/"') : content,
     layout:url==='/'?'front':editorial?'case editorial':url.startsWith('/realisations/')?'case':'inner',
-    extraHead:url==='/' ? entry+'<link rel="stylesheet" href="/lanevo/section.css"><script type="module" src="/lanevo/gallery.js"></script><link rel="preload" href="/assets/rose-cristal.webp" as="image"><link rel="modulepreload" href="/assets/rose.js?v=eclosion1">' : (url==='/blog'||url.startsWith('/blog/'))?'<link rel="stylesheet" href="/journal-roseval.css"><script type="module" src="/journal-roseval.js"></script>':url==='/contact'?'<script type="module" src="/assets/main.js?v=contacts-2"></script>':'',
+    extraHead:url==='/' ? entry+'<link rel="stylesheet" href="/lanevo/section.css"><script type="module" src="/lanevo/gallery.js"></script><link rel="preload" href="/assets/rose-cristal.webp" as="image"><link rel="modulepreload" href="/assets/rose.js?v=petales1">' : (url==='/blog'||url.startsWith('/blog/'))?'<link rel="stylesheet" href="/journal-roseval.css"><script type="module" src="/journal-roseval.js"></script>':url==='/contact'?'<script type="module" src="/assets/main.js?v=contacts-2"></script>':'',
     graph:JSON.stringify({'@context':'https://schema.org','@graph':graph}).replaceAll('<','\\u003c'),
     navigation:nav.map(([href,label])=>`<a href="${href}"${(url===href || (href!=='/' && url.startsWith(href+'/')))?' aria-current="page"':''}>${label}</a>`).join('')
   };

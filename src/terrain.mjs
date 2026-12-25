@@ -6,7 +6,7 @@ const paths=[
  ['Immobilier','De l’annonce à la visite.','Une famille repère un bien. Elle veut retrouver les photos, vérifier la surface et proposer un créneau sans recopier la référence. Le formulaire peut transmettre le bien choisi à votre agence.','DPC Immobilier · Portail immobilier','/portfolio/dpc-immobilier.webp','/realisations/dpc-immobilier','Préparer mon projet','/contact?besoin=Site%20vitrine&amp;metier=immobilier','immobilier'],
  ['Loisirs et accueil','Qui arrive, et quand ?','À l’accueil du bowling, les réservations se croisent avec les arrivées sans rendez-vous. J’ai conçu Lanevo pour suivre les pistes, les groupes et les scores depuis un même écran.','Lanevo · Logiciel de bowling','/lanevo/overview.webp','/#logiciel','Étudier mon logiciel','/logiciel-metier-sur-mesure','loisirs']
 ];
-export function fieldGuide(){return `<section class="wrap field" id="metiers" aria-labelledby="field-title">
+export function fieldGuide(ornament=''){return `<section class="wrap field" id="metiers" aria-labelledby="field-title">${ornament}
  <p class="kicker">Votre métier</p><h2 id="field-title">Une journée <em>sur le terrain.</em></h2>
  <div class="field-pick" role="group" aria-label="Choisir votre métier" hidden>${paths.map(([name],i)=>`<button type="button" aria-controls="cas-${i}" aria-pressed="${!i}">${name}</button>`).join('')}</div>
  ${paths.map(([name,title,copy,caseName,image,link,call,href,sector],i)=>`<article id="cas-${i}" class="field-view" data-field="${sector}">
@@ -40,3 +40,4 @@ export const software={
  <div class="field-tail"><a class="button" href="/contact?besoin=Logiciel%20m%C3%A9tier">Demander un devis logiciel</a><a class="text-link" href="/applications">Voir les applications</a></div></section>
  </article>`
 };
+
