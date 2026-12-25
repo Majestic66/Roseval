@@ -151,7 +151,7 @@ function animateRose(scene,reduced) {
   }
   let loaded,stage;
   function prepare(){
-    loaded??=import('/assets/worlds.js?v=planet1').then(module=>{
+    loaded??=import('/assets/worlds.js?v=planet2').then(module=>{
       stage=module.theatre(portal);
       if(portal.open)stage.show(currentRoom);
     }).catch(()=>{

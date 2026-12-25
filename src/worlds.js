@@ -256,7 +256,8 @@ export function theatre(portal){
   return {action,input(v){name=v;action(state)},update(now,dt,t,mob){
    renderer.shadowMap.needsUpdate=true;
    mount.rotation.y=-yaw+.12+t*1.6;mount.rotation.x=tilt+.06;
-   camera.position.set(0,.1,(mob?max(9.8,3.75/camera.aspect):7.94)*(1-zoom)+1.2*t);camera.lookAt(0,mob?0:-.23,0);camera.fov=mob?51:41
+   const compact=clamp((820-host.clientHeight)/420,0,1);
+   camera.position.set(0,.1,((mob?max(9.8,3.75/camera.aspect):7.94)+compact*.78)*(1-zoom)+1.2*t);camera.lookAt(0,(mob?0:-.23)-compact*.22,0);camera.fov=mob?51:41
   }}
  }
 
@@ -377,8 +378,9 @@ export function theatre(portal){
    }
    if(!finished&&t>2.42){finished=true;portal.querySelectorAll('.actions3d')[3].querySelectorAll('button').forEach(b=>b.disabled=false);board(score===10?'STRIKE':score+' / 10');status(score===10?'Strike ! 10 quilles':score+' quilles sur 10')}
    const dolly=clamp((t-.05)/2.62,0,1);const walk=6.9*dolly*dolly*(3-2*dolly);
-   camera.position.set(yaw*6+track*.3,1.43+tilt*1.35+incoming,6.95-walk-zoom*4+incoming*1.6);
-   camera.lookAt(0,.38,-3.3-walk*.76);camera.fov=mob?65:46;
+   const compact=clamp((720-host.clientHeight)/340,0,1)*(1-dolly);
+   camera.position.set(yaw*6+track*.3,1.43+tilt*1.35+incoming,6.95-walk-zoom*4+incoming*1.6+1.32*compact);
+   camera.lookAt(0,.38-1.06*compact,-3.3-walk*.76);camera.fov=mob?65:46;
    return launch!==null&&t<3.4
   }}
  }
