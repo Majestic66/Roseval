@@ -33,7 +33,7 @@ export function theatre(portal){
  let yaw=0,tilt=0,zoom=0,aim=0,pitch=0,dist=0;
  const draw=()=>{if(!frame&&active&&!document.hidden)frame=requestAnimationFrame(tick)};
  const tour=navigator3D(portal,camera,draw,reduce,()=>idx,on=>{screenPress=null;pointer=null;last=0;renderer.shadowMap.needsUpdate=true});
- let materials,finish,shine,display,screenPress;
+ let materials,finish,shine,display,screenPress,flight;
  const reset=()=>{aim=pitch=dist=0;draw()};
  function resize(){
   const w=host.clientWidth,h=host.clientHeight;
@@ -44,6 +44,7 @@ export function theatre(portal){
  }
  function tick(now){
   frame=0;if(!active||!portal.open||!actor)return;
+  if(flight){flight.paint(flight.progress);return}
   const elapsed=(now-last)/1000,dt=last?min(.12,elapsed):.016;last=now;
   if(elapsed>.036&&elapsed<.3&&quality>.64&&++slow===7){quality*=.79;slow=0;materials.degrade();resize()}
   const ease=reduce()?1:1-Math.exp(-dt*11);
@@ -58,7 +59,7 @@ export function theatre(portal){
  }
  function clear(){
   if(!scene)return;
-  tour.stop();materials.dispose();shine?.dispose();
+  flight=null;tour.stop();materials.dispose();shine?.dispose();
   const resources=new Set();
   scene.traverse(m=>{if(m.geometry)resources.add(m.geometry);if(m.material){resources.add(m.material);for(const key of ['map','roughnessMap','normalMap'])if(m.material[key])resources.add(m.material[key])}m.shadow?.dispose()});
   for(const item of resources)item.dispose();
@@ -118,7 +119,7 @@ export function theatre(portal){
    ray.setFromCamera(new T.Vector2((e.clientX-b.left)*2/b.width-1,1-2*(e.clientY-b.top)/b.height),camera);
    const targets=[];scene.traverseVisible(o=>{if(o.isMesh)targets.push(o)});
    const hit=ray.intersectObjects(targets,false)[0];
-   if(hit?.object.userData.site)portal.querySelectorAll('.webview')[idx].click();
+   if(hit?.object.userData.site)portal.querySelector('.screen-go').click();
    return
   }
   if(!e.isPrimary||!pointer)return;
@@ -197,7 +198,7 @@ export function theatre(portal){
  function installScreen(i){
   // The actual project capture doubles as a clickable screen at eye level.
   const [x,y,z,rotation,w]=[
-   [-4.78,1.66,3.8,PI/2,3.72],[-5.58,.1,.8,PI/2,3.7],[.153,1.15,.22,-PI/2,1.08],
+   [-4.685,1.66,3.8,PI/2,3.72],[-5.58,.1,.8,PI/2,3.7],[.153,1.15,.22,-PI/2,1.08],
    [-4.8,2.88,-11.85,0,3.9],[-.26,1.85,7.44,PI,2.12]
   ][i];
   const shell=group(x,y,z),image=portal.querySelectorAll('.webview img')[i];
@@ -635,5 +636,45 @@ export function theatre(portal){
    camera.lookAt(0,1.37,-.75);camera.fov=mob?65:46;return Math.abs(mode-phase)>.001
   }}
  }
- return {show,hide}
+ // Drive the real camera along the screen normal. Walking and orbit inputs
+ // remain untouched so a reversed flight returns to the exact original pose.
+ function focusScreen(){
+  if(!actor||!scene||flight)return;
+  pointer=screenPress=null;tour.release();
+  const here=camera.position.clone(),orientation=camera.quaternion.clone(),fov=camera.fov;
+  const closeUp=display.children.find(o=>o.userData.site);
+  const {width,height}=closeUp.geometry.parameters;
+  const turn=display.getWorldQuaternion(new T.Quaternion());
+  const normal=new V(0,0,1).applyQuaternion(turn);
+  const centre=closeUp.getWorldPosition(new V()),destination=new V();
+  const inRoom=display.visible&&tour.active;
+  const state={
+   progress:0,inRoom,
+   bounds(){
+    const w=host.clientWidth,h=host.clientHeight;
+    const scale=min(w*.91/width,h*.83/height);
+    return {left:(w-width*scale)/2,top:(h-height*scale)/2,width:width*scale,height:height*scale}
+   },
+   paint(t){
+    if(flight!==state)return;
+    state.progress=t;
+    camera.position.copy(here);camera.quaternion.copy(orientation);camera.fov=fov;
+    if(inRoom){
+     // Fit the glass in both portrait and landscape, including after a rotation.
+     const reach=max(height/.83,width/(.91*camera.aspect))*.5/Math.tan(fov*PI/360);
+     destination.copy(centre).addScaledVector(normal,reach);
+     camera.position.lerp(destination,t);
+     camera.quaternion.slerp(turn,1-(1-t)**2);
+    }else camera.fov=fov*(1-.18*t);
+    camera.updateProjectionMatrix();renderer.render(scene,camera)
+   },
+   release(){
+    if(flight!==state)return;
+    camera.position.copy(here);camera.quaternion.copy(orientation);camera.fov=fov;
+    flight=null;last=0;draw()
+   }
+  };
+  flight=state;return state
+ }
+ return {show,hide,focusScreen}
 }

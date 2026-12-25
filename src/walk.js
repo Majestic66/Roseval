@@ -49,7 +49,7 @@ export function navigator3D(portal,camera,draw,reduce,activeIndex,onMode){
  };
  const dirs={z:[0,-1],w:[0,-1],arrowup:[0,-1],s:[0,1],arrowdown:[0,1],a:[-1,0],q:[-1,0],arrowleft:[-1,0],d:[1,0],arrowright:[1,0]};
  portal.addEventListener('keydown',e=>{
-  if(e.target.matches('input,textarea')||e.ctrlKey||e.altKey||e.metaKey||activeIndex()<0)return;
+  if(portal.classList.contains('browsing')||e.target.matches('input,textarea')||e.ctrlKey||e.altKey||e.metaKey||activeIndex()<0)return;
   const k=e.key.toLowerCase();
   if(k==='escape'&&walking){e.preventDefault();e.stopPropagation();mode(false);return}
   if(!Object.hasOwn(dirs,k)||(!walking&&k.startsWith('arrow')))return;
@@ -59,6 +59,7 @@ export function navigator3D(portal,camera,draw,reduce,activeIndex,onMode){
  window.addEventListener('blur',release);document.addEventListener('visibilitychange',release);
  return {
   get active(){return walking},
+  release,
   stop(){mode(false);phase=1;release()},
   home(){spawn();draw()},
   adjust(delta){zoom=clamp(zoom+delta,-.14,.36);draw()},

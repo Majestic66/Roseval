@@ -1,3 +1,4 @@
+import {projectBrowser} from '/project-screen.js?v=studio1';
 // Preserve bookmarks to the studio and its earlier pricing, FAQ and process sections.
 const studioSections = new Set(['hero', 'services', 'portfolio', 'about', 'pricing', 'process', 'testimonials', 'faq', 'contact']);
 function routeStudioBookmark() {
@@ -150,8 +151,9 @@ function animateRose(scene,reduced) {
     plate.style.rotate=(initial+f*(step-360*Math.round(step/360)))+'deg';
   }
   let loaded,stage;
+  const viewer=projectBrowser(portal,()=>stage,()=>still);
   function prepare(){
-    loaded??=import('/assets/worlds.js?v=atelier1').then(module=>{
+    loaded??=import('/assets/worlds.js?v=studio1').then(module=>{
       stage=module.theatre(portal);
       if(portal.open)stage.show(currentRoom);
     }).catch(()=>{
@@ -160,6 +162,7 @@ function animateRose(scene,reduced) {
     });
   }
   function room(i){
+    viewer.reset();
     currentRoom=(i+rooms.length)%rooms.length;
     rooms.forEach((item,j)=>item.hidden=j!==currentRoom);
     const shot=rooms[currentRoom].querySelector('.webview img');
@@ -205,7 +208,7 @@ function animateRose(scene,reduced) {
       moving=false;
       if(inward){
         portal.style.clipPath='none';
-        back.focus({preventScroll:true});
+        if(!viewer.open)back.focus({preventScroll:true});
       }else{
         portal.close();
         camera=0;
@@ -247,14 +250,14 @@ function animateRose(scene,reduced) {
   nav[0].addEventListener('click',()=>cycle(-1));
   nav[1].addEventListener('click',()=>cycle(1));
   back.addEventListener('click',leave);
-  portal.addEventListener('cancel',e=>{e.preventDefault();leave()});
+  portal.addEventListener('cancel',e=>{e.preventDefault();if(viewer.open)viewer.close();else leave()});
   portal.addEventListener('keydown',e=>{
-    if(e.target.matches('input'))return;
+    if(viewer.open||e.target.matches('input'))return;
     if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
       e.preventDefault();cycle(e.key==='ArrowRight'?1:-1);
     }
   });
-  portal.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{
+  portal.querySelectorAll('a:not(.webview)').forEach(a=>a.addEventListener('click',()=>{
     if(a.target==='_blank')return;
     if(portal.open){portal.close();moving=false;camera=0;bloom.style.removeProperty('transform');
       scene.classList.remove('diving');scene.style.removeProperty('--fade');
