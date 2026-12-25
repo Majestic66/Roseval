@@ -121,7 +121,7 @@ h3 {font-size:clamp(1.7rem,2.7vw,3rem)}
 .nav-trigger {display:none}
 
 /* The first screen is one continuous stage. */
-.scene {isolation:isolate;position:relative;overflow:hidden;background:var(--bg)}
+.scene {isolation:isolate;position:relative;overflow:hidden;overflow:clip;background:var(--bg)}
 .stage {
   position:relative;
   display:grid;
