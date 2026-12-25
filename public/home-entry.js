@@ -98,8 +98,35 @@ function animateRose(scene,reduced) {
   let arrival=still?1:0;
   const release = scene.querySelector('.scatter');
   release.addEventListener('click',scatter);
+  let crystal;
+  function fallbackGlass(){
+    if(!crystal){
+      const style=document.createElement('link');
+      style.rel='stylesheet';
+      style.href='/assets/crystal.css?v=1';
+      document.head.append(style);
+      crystal=document.createElement('div');
+      crystal.className='crystal';
+      crystal.setAttribute('aria-hidden','true');
+      for(let i=0;i<8;i++) crystal.append(document.createElement('i'));
+      scene.querySelector('.art').append(crystal);
+    }
+    crystal.hidden=false;
+  }
   function scatter(){
-    if(!still && gpu && !active){burst=0; request();}
+    if(still || active) return;
+    if(gpu){burst=0; request();return;}
+    if(!crystal || !crystal.animate)return;
+    for(const [i,p] of Array.from(crystal.children).entries()){
+      const dx=crystal.clientWidth/2-p.offsetLeft,dy=crystal.clientHeight/2-p.offsetTop;
+      p.getAnimations().filter(a=>a.id==='spray').forEach(a=>a.cancel());
+      p.animate([
+        {translate:(dx*.78-p.offsetWidth/2)+'px '+(dy*.78-p.offsetHeight/2)+'px',scale:.1,rotate:'0deg',opacity:0},
+        {opacity:1,offset:.24},
+        {translate:(-dx*.12-p.offsetWidth/2)+'px '+(-dy*.12-p.offsetHeight/2)+'px',scale:1.16,offset:.63},
+        {translate:'-50% -50%',scale:1,rotate:getComputedStyle(p).rotate,opacity:1}
+      ],{id:'spray',duration:1150+i*55,easing:'cubic-bezier(.16,.67,.22,1)'});
+    }
   }
   // Drive the opening and the interactive rose on one clock and one canvas.
   const logo = scene.querySelector('.opening-logo');
@@ -243,7 +270,8 @@ function animateRose(scene,reduced) {
   function motion(value) {
     if (value) finish();
     still = value;
-    release.hidden=still || !gpu;
+    if(still) crystal?.getAnimations({subtree:true}).filter(a=>a.id==='spray').forEach(a=>a.cancel());
+    release.hidden=still || (!gpu && !crystal?.animate);
     scene.classList.toggle('still', still);
     switcher.title = still ? 'Activer l’animation' : 'Mettre l’animation en pause';
     switcher.setAttribute('aria-label', switcher.title);
@@ -307,8 +335,10 @@ function animateRose(scene,reduced) {
       const {renderer} = await import('/assets/rose.js?v=petales1');
       gpu = renderer(canvas);
     } catch { gpu=null; }
+    if(!gpu) fallbackGlass();
+    else if(crystal) crystal.hidden=true;
     if (!gpu && active && root.dataset.opening) loadFilm();
-    release.hidden=still || !gpu;
+    release.hidden=still || (!gpu && !crystal?.animate);
     ready = true;
     request();
   }
@@ -317,7 +347,8 @@ function animateRose(scene,reduced) {
     finish();
     gpu=null;
     bloom.classList.remove('rendering');
-    release.hidden=true;
+    fallbackGlass();
+    release.hidden=still || !crystal.animate;
   });
   canvas.addEventListener('webglcontextrestored', load);
   load();
