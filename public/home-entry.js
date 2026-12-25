@@ -26,7 +26,7 @@ if (mast) {
   toggle.hidden = false;
   function setMenu(open) {
     toggle.setAttribute('aria-expanded', String(open));
-    toggle.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
+    toggle.setAttribute('aria-label', document.documentElement.lang==='en'?(open?'Close menu':'Open menu'):open ? 'Fermer le menu' : 'Ouvrir le menu');
   }
   toggle.addEventListener('click', () => setMenu(toggle.getAttribute('aria-expanded') !== 'true'));
   document.addEventListener('click', e => {

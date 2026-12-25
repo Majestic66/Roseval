@@ -1,3 +1,4 @@
+import {tradeFR,tradeEN,isTrade,trades} from './trades.mjs';
 import {caseStudies} from './case-studies.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -20,6 +21,7 @@ const css=`<style>.search-content{max-width:1100px;margin:60px auto;padding:32px
 const breadcrumb=(name,url)=>({'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Accueil',item:origin+'/'},{'@type':'ListItem',position:2,name,item:origin+url}]});
 const sections=items=>items.map(([h,p])=>`<section><h2>${esc(h)}</h2><p>${esc(p)}</p></section>`).join('');
 export async function buildSearchPages(write){
+ await write(tradeFR,trades(false,css));await write(tradeEN,trades(true,css));
  const national='/creer-site-web';
  const summary='Créez votre site internet avec un freelance partout en France. Comparez le site vitrine dès 399 € HT et la boutique en ligne dès 900 € HT. Devis gratuit.';
  await write(national,{title:'Créer un site web professionnel dès 399 € HT | Roseval Design',description:summary,
@@ -33,7 +35,7 @@ export async function buildSearchPages(write){
  <h1>Créer un site web <em>professionnel</em></h1>
  <p class="search-lead">Que doit pouvoir faire votre client depuis son téléphone ? Demander un devis, réserver un créneau ou acheter un produit ? Cette première décision détermine les pages à créer et le budget à prévoir.</p>
  <p>Je suis Antonny Freval Ros, développeur web indépendant basé près de Toulouse. J’accompagne à distance les artisans, les indépendants et les PME partout en France.</p>
- <h2>Combien coûte la création d’un site internet ?</h2>
+ <p>Vous travaillez dans le bâtiment ? <a href="/devis-site-internet-artisan">Préparer un devis de site pour artisan</a> · <a href="/en/web-design-for-trades" lang="en">Web design for tradespeople</a></p><h2>Combien coûte la création d’un site internet ?</h2>
  <div class="choices"><section><h3>Recevoir des demandes de devis</h3><strong>Site vitrine dès 399 € HT</strong><p>Un ébéniste qui réalise des bibliothèques sur mesure peut montrer trois chantiers, expliquer le choix des matériaux et inviter le visiteur à envoyer les dimensions de son mur.</p><a class="button primary" href="/contact?besoin=Site%20vitrine">Chiffrer mon site vitrine</a></section>
  <section><h3>Vendre et encaisser en ligne</h3><strong>Site e-commerce dès 900 € HT</strong><p>Si le même atelier vend des étagères en série, le client doit pouvoir choisir une longueur, vérifier les frais de livraison et payer. Le devis dépend du catalogue et des intégrations.</p><a class="button primary" href="/contact?besoin=E-commerce">Chiffrer ma boutique</a></section></div>
  <p>Pour un site simple de 3 à 5 pages, la formule mensuelle démarre à 39 € HT par mois avec 12 mois d’engagement minimum, soit 468 € HT sur la première année au tarif de départ. Le périmètre diffère du sur-mesure. Vérifiez sur le devis les frais de domaine, d’hébergement et de maintenance.</p>
@@ -73,9 +75,10 @@ export async function enhanceSearch(urls){
   extra+=`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@graph':graph}).replaceAll('<','\\u003c')}</script>`;
   html=html.replace('</head>',extra+'</head>');
   if(['/blog/prix-creation-site-vitrine','/blog/site-vitrine-vs-ecommerce','/blog/photos-site-artisan','/blog/pourquoi-avoir-site-web-2026'].includes(url))html=html.replace('</main>', '<nav class="wrap" aria-label="Création web" style="padding-block:2rem"><a class="text-link" href="/creer-site-web">Créer un site web avec Roseval · Tarifs, étapes et devis</a></nav></main>');
+  if(['/blog/refonte-site-internet-artisan-occitanie','/blog/prix-creation-site-vitrine','/blog/photos-site-artisan','/blog/idees-publications-menuisier','/blog/presenter-chantier-renovation','/realisations/ap-design','/creation-site-web-toulouse','/kits'].includes(url))html=html.replace('</main>','<nav class="wrap" aria-label="Devis artisan" style="padding-block:1.6rem"><a class="text-link" href="/devis-site-internet-artisan">Création ou refonte de votre site d’artisan · Préparer un devis</a></nav></main>');
   if(url==='/roseval-plus')html=html.replace('</main>',`</main>${css}<section class="search-content" aria-labelledby="tools-guide"><h2 id="tools-guide">Les outils Roseval +, en détail</h2><p>Créez une identité, des carrousels, des mockups et un kit de lancement dans votre navigateur. Découvrez les possibilités et les étapes de chaque outil.</p><nav class="search-links" aria-label="Guides des générateurs">${tools.map(t=>`<a href="/outils/${t.slug}">${esc(t.name)}</a>`).join('')}</nav><p class="search-note">Sans inscription · Créations enregistrées sur cet appareil · Sauvegarde par export</p></section>`);
   else if(url==='/kits')html=html.replace('</main>',`${css}<section class="search-content"><h2>Des publications adaptées à votre métier</h2><p>Roseval Kits propose 30 directions créatives, 8 palettes et 6 formats pour les cuisinistes, menuisiers et professionnels de la rénovation. Importez vos photos, personnalisez les textes et exportez vos visuels en PNG. Les packs de démonstration sont gratuits et utilisables hors ligne.</p><h2>Quelle différence avec Roseval + ?</h2><p>Kits part de sujets métier et de photos de réalisations. Roseval + réunit la création d’identité, les carrousels et les mockups pour coordonner votre communication.</p><a href="/outils">Découvrir les générateurs Roseval + ↗</a></section></main>`);
-  else if(!Object.hasOwn(data.legal, url.slice(1)) && url !== '/blog' && !url.startsWith('/blog/') && !['/creer-site-web','/services','/applications','/concept','/contact','/kits/atelier'].includes(url) && !url.startsWith('/realisations'))html=html.replace('</main>',`${css}<div class="search-content">${links()}</div></main>`);
+  else if(!Object.hasOwn(data.legal, url.slice(1)) && url !== '/blog' && !url.startsWith('/blog/') && !isTrade(url) && !['/creer-site-web','/services','/applications','/concept','/contact','/kits/atelier'].includes(url) && !url.startsWith('/realisations'))html=html.replace('</main>',`${css}<div class="search-content">${links()}</div></main>`);
   await fs.writeFile(file,html);
  }
  // The animation is embedded in the homepage; it is not a separate search destination.

@@ -1,3 +1,4 @@
+import {isTrade,localize} from './trades.mjs';
 import {lanevo} from './lanevo.mjs';
 import {readFileSync} from 'node:fs';
 import {caseStudies, screenshotGallery} from './case-studies.mjs';
@@ -255,7 +256,7 @@ function serviceGuide(name) {
 const servicePage = banner('Expertises · Roseval Design','Services','Un site pour présenter votre travail, une boutique pour vendre ou un outil adapté à votre équipe.') +
   `<div class="wrap service-list">${services.map(([name,heading,detail],i)=>`<section id="service-${i+1}" data-in>
     <div><p class="kicker">${tools[i]}${name}</p><h2>${heading}</h2></div>
-    <div><p>${detail}</p>${i===0?'<p><a class="text-link" href="/creer-site-web">Créer un site web partout en France · Tarifs et étapes</a></p>':''}${serviceGuide(name)}<a class="text-link" href="/contact?besoin=${encodeURIComponent(name)}">${name === 'E-commerce' ? 'Demander un devis e-commerce' : 'Discuter de ce besoin'}</a>${i===0?showcaseExample:''}</div>
+    <div><p>${detail}</p>${i===0?'<p><a class="text-link" href="/creer-site-web">Créer un site web partout en France · Tarifs et étapes</a></p>':''}${serviceGuide(name)}<a class="text-link" href="/contact?besoin=${encodeURIComponent(name)}">${name === 'E-commerce' ? 'Demander un devis e-commerce' : 'Discuter de ce besoin'}</a>${i===0?'<p><a class="text-link" href="/devis-site-internet-artisan">Devis pour artisans du bâtiment</a></p>'+showcaseExample:''}</div>
   </section>`).join('')}</div>`;
 const contact = `<div class="wrap contact-grid">
   <div class="contact-copy"><p class="kicker">Contact · Toulouse</p>
@@ -282,7 +283,7 @@ export const studioRoutes = new Map([
   ['/realisations',{title:'Réalisations web du studio | Roseval Design',description:'Parcourez les sites, applications et logiciels de Roseval Design, du site vitrine AP Design au logiciel de bowling Lanevo.',body:portfolio,schema:[{'@type':'ItemList',itemListElement:projects.map((p,i)=>({'@type':'ListItem',position:i+1,name:p.title,url:new URL(p.href,origin).href}))}]}]
 ]);
 export function isEditorialPage(url) {
-  return url === '/creer-site-web' || url === '/blog' || url.startsWith('/blog/') || Object.hasOwn(data.legal, url.slice(1)) || url.startsWith('/outils') || url.endsWith('-toulouse');
+  return isTrade(url) || url === '/creer-site-web' || url === '/blog' || url.startsWith('/blog/') || Object.hasOwn(data.legal, url.slice(1)) || url.startsWith('/outils') || url.endsWith('-toulouse');
 }
 
 export function studioPage({url,title,description,body,schema=[],noindex=false}) {
@@ -309,5 +310,5 @@ export function studioPage({url,title,description,body,schema=[],noindex=false})
   if (url==='/concept') {
     fields.extraHead += '<link rel="stylesheet" href="/assets/comparison.css?v=2"><script type="module" src="/assets/comparison.js?v=2"></script>';
   }
-  return shell.replace(/{{(\w+)}}/g,(_,key)=>fields[key]);
+  return localize(shell.replace(/{{(\w+)}}/g,(_,key)=>fields[key]),url);
 }
