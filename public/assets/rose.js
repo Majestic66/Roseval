@@ -275,6 +275,16 @@ export function renderer(canvas) {
   const angles = gl.getUniformLocation(program, 'pose');
   const tone = gl.getUniformLocation(program, 'palette');
   const progress = gl.getUniformLocation(program, 'unfolding');
+  // Never block the browser on a slow GPU. When animating continuously,
+  // skip obsolete intermediate poses instead of queuing stale frames.
+  const pending=[];
+  function backlogged(max){
+    while(pending.length){
+      if(gl.clientWaitSync(pending[0],0,0)===gl.TIMEOUT_EXPIRED)break;
+      gl.deleteSync(pending.shift());
+    }
+    return pending.length>=max;
+  }
   let quality = 1;
   function resize() {
     const w = Math.round(Math.min(mobile ? 790 : 1152, canvas.clientWidth * Math.min(devicePixelRatio,1.9))*quality);
@@ -291,14 +301,25 @@ export function renderer(canvas) {
       quality = .7;
       resize();
     },
-    draw(x,y,z,open,shade,phase=1,aperture=0,cx=0,cy=0,zoom=0) {
+    draw(x,y,z,open,shade,phase=1,aperture=0,cx=0,cy=0,zoom=0,continuous=false) {
+      const paced=phase<1||continuous;
+      if(paced&&backlogged(mobile||phase===1?2:1))return;
       if(aperture>0)prepareSpread();
       gl.uniform4f(iris,aperture,cx,cy,zoom);
       gl.uniform1f(progress,phase);
       gl.uniform4f(angles,x,y,z,open);
       gl.uniform1f(tone,shade);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      gl.drawElements(gl.TRIANGLES, elements.length, elements.BYTES_PER_ELEMENT === 2 ? gl.UNSIGNED_SHORT : gl.UNSIGNED_INT, 0);
+      // Before its bud starts to unfold, an inner sheet is a line with
+      // zero area. Its vertices cannot contribute to this frame.
+      const bytes=elements.BYTES_PER_ELEMENT;
+      const hidden=phase<.22?14:0;
+      const first=hidden*(elements.length/22);
+      gl.drawElements(gl.TRIANGLES,elements.length-first,bytes===2?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT,first*bytes);
+      if(paced){
+        const fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
+        if(fence)pending.push(fence);
+      }
     }
   };
 }

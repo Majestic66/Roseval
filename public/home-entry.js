@@ -473,7 +473,7 @@ function animateRose(scene,reduced) {
     if (ms>=2030 && root.dataset.opening !== 'landing') root.dataset.opening = 'landing';
     if (gpu) {
       gpu.draw(-.31*turn-.49*Math.sin(turn*Math.PI), .26*turn-.28*Math.sin(turn*2*Math.PI),
-        -.42*turn+Math.PI/2*(1-turn),0,0,phase);
+        -.42*turn+Math.PI/2*(1-turn),0,0,phase,0,0,0,0,true);
       bloom.classList.add('rendering');
     }
     request();
@@ -523,7 +523,7 @@ function animateRose(scene,reduced) {
     if(gpu){
       if(plate)showView(0);
       gpu.draw(basePose[0]*(1-f),basePose[1]*(1-f),z+delta*f,
-        .5*Math.sin(time*.65)*(1-f),tone,1,aperture,aimX,aimY,camera);
+        .5*Math.sin(time*.65)*(1-f),tone,1,aperture,aimX,aimY,camera,!still&&!opened&&!aperture&&!moving);
       bloom.classList.add('rendering');
     }else{
       bloom.style.setProperty('--angle',spin+'rad');
@@ -600,7 +600,7 @@ function animateRose(scene,reduced) {
   }
   async function load() {
     try {
-      const {renderer} = await import('/assets/rose.js?v=iris2');
+      const {renderer} = await import('/assets/rose.js?v=iris3');
       gpu = renderer(canvas);
     } catch { gpu=null; }
     if(gpu){
