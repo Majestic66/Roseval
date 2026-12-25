@@ -7,6 +7,7 @@ function mount(root) {
   const controls = stage.querySelector('.rv-controls');
   const slides = [...stage.querySelectorAll('.rv-slide')];
   const screens = slides.map(s => s.querySelector('.rv-screen'));
+  const images = screens.map(s => s.querySelector("img"));
   const ticks = [...controls.querySelectorAll('.rv-track button')];
   const status = stage.querySelector('[aria-live]');
   const total = slides.length;
@@ -23,7 +24,9 @@ function mount(root) {
       const d = distance(i - value);
       const depth = Math.abs(d);
       const slide = slides[i];
-      slide.style.visibility = depth >= 2 ? 'hidden' : '';
+      if (images[i].hidden !== (depth > 2.5)) images[i].hidden = depth > 2.5;
+      const visibility = depth >= 2 ? 'hidden' : '';
+      if(slide.style.visibility !== visibility) slide.style.visibility = visibility;
       if (depth >= 2) return;
       const angle = d * .76;
       const x = Math.sin(angle) * width * 1.30;
@@ -99,6 +102,7 @@ function mount(root) {
       slides.forEach((slide,i) => {
         slide.removeAttribute('style');
         screens[i].removeAttribute('style');
+        images[i].hidden=false;
         slide.removeAttribute('aria-hidden');
         slide.querySelectorAll('.rv-actions a').forEach(a=>a.removeAttribute('tabindex'));
         slide.classList.remove('is-current');

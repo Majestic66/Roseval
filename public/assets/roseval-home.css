@@ -1128,3 +1128,9 @@ body:has(.portal[open]) .scene * {animation-play-state:paused}
  .actions3d:has(input) {left:auto;right:var(--edge);transform:none}
  .portal .vista {width:min(23vw,158px)}
 }
+
+/* Keep the reserved aspect ratios while the images wait below the fold. */
+.staging .front :is(.rv-screen,.lv-views) img,
+.staging .front .field-view:not(:first-of-type) img,
+.front .waiting-for-scroll :is(.rv-screen,.lv-views) img {display:none}
+.front .lv-views a div {aspect-ratio:1584/960}

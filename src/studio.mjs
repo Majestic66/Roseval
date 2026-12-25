@@ -234,6 +234,27 @@ const controls = `<div class="art-controls" hidden>
   <div role="group" aria-label="Couleur de la rose" class="tones">${colorways.map((name,i)=>`<button type="button" data-tone="${i}" aria-label="${name}" title="${name}" aria-pressed="${i === 0}"><span></span></button>`).join('')}</div>
   <button type="button" class="motion" aria-label="Mettre l’animation en pause" title="Mettre l’animation en pause">${pause}${play}</button>
 </div>`;
+// The wheel stacks all the slides in one viewport, defeating native lazy
+// loading. Keep image URLs and no-script content in the original markup.
+const deferGallery = `<script>
+if ('IntersectionObserver' in window) {
+  const page = document.documentElement;
+  page.classList.add('staging');
+  document.addEventListener('DOMContentLoaded',()=>{
+    const near = new IntersectionObserver(entries=>{
+      for (const e of entries) if(e.isIntersecting){
+        e.target.classList.remove('waiting-for-scroll');
+        near.unobserve(e.target);
+      }
+    },{rootMargin:'620px 0px'});
+    for(const section of document.querySelectorAll('#realisations,#logiciel')){
+      section.classList.add('waiting-for-scroll');
+      near.observe(section);
+    }
+    page.classList.remove('staging');
+  },{once:true});
+}
+</script>`;
 const home = `<section class="scene" aria-labelledby="opening-title">
   ${opening}
   <div class="wrap stage">
@@ -249,6 +270,7 @@ const home = `<section class="scene" aria-labelledby="opening-title">
   </div>
 </section>
 ${portal}
+${deferGallery}
 ${fieldGuide(lace)}
 ${gallery(true)}
 ${lanevo}
@@ -418,13 +440,13 @@ export function studioPage({url,title,description,body,schema=[],noindex=false})
     credits:body.includes('/assets/toulouse-garonne.webp') ? credits : '', robots:noindex?'noindex, follow':'index, follow, max-image-preview:large',
     title:esc(title), description:esc(description),canonical,body:editorial ? content.replaceAll('href="/web#contact"', 'href="/contact"').replaceAll('href="/web#about"', 'href="/#studio"').replaceAll('href="/web#portfolio"', 'href="/realisations"').replaceAll('href="/web"', 'href="/"') : content,
     layout:url==='/'?'front':editorial?'case editorial':url.startsWith('/realisations/')?'case':'inner',
-    extraHead:url==='/' ? entry+'<link rel="stylesheet" href="/lanevo/section.css"><script type="module" src="/lanevo/gallery.js"></script><link rel="preload" href="/assets/rose-cristal.webp" as="image"><link rel="modulepreload" href="/assets/rose.js?v=iris1">' : (url==='/blog'||url.startsWith('/blog/'))?'<link rel="stylesheet" href="/journal-roseval.css"><script type="module" src="/journal-roseval.js"></script>':url==='/contact'?'<script type="module" src="/assets/main.js?v=contacts-2"></script>':'',
+    extraHead:url==='/' ? entry+'<link rel="stylesheet" href="/lanevo/section.css"><script type="module" src="/lanevo/gallery.js"></script><link rel="preload" href="/assets/rose-cristal.webp" as="image"><link rel="modulepreload" href="/assets/rose.js?v=iris2">' : (url==='/blog'||url.startsWith('/blog/'))?'<link rel="stylesheet" href="/journal-roseval.css"><script type="module" src="/journal-roseval.js"></script>':url==='/contact'?'<script type="module" src="/assets/main.js?v=contacts-2"></script>':'',
     graph:JSON.stringify({'@context':'https://schema.org','@graph':graph}).replaceAll('<','\\u003c'),
     navigation:nav.map(([href,label])=>`<a href="${href}"${(url===href || (href!=='/' && url.startsWith(href+'/')))?' aria-current="page"':''}>${label}</a>`).join('')
   };
   if (['/','/contact','/logiciel-metier-sur-mesure'].includes(url)) fields.extraHead+='<link rel="stylesheet" href="/terrain.css"><script defer src="/terrain.js"></script>';
   if (url==='/' || url==='/realisations' || url==='/applications') {
-    fields.extraHead += '<link rel="stylesheet" href="/assets/portfolio.css?v=apps1"><script type="module" src="/assets/portfolio.js?v=2"></script>';
+    fields.extraHead += '<link rel="stylesheet" href="/assets/portfolio.css?v=apps1"><script type="module" src="/assets/portfolio.js?v=3"></script>';
   }
   if (url==='/concept' || url.startsWith('/realisations/')) {
     fields.extraHead += '<link rel="stylesheet" href="/assets/case-gallery.css?v=2"><script type="module" src="/assets/case-gallery.js?v=2"></script>';

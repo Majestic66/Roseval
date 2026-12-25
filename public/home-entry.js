@@ -1,4 +1,4 @@
-import {projectBrowser} from '/project-screen.js?v=studio2';
+import {projectBrowser} from './project-screen.js?v=studio3';
 // Preserve bookmarks to the studio and its earlier pricing, FAQ and process sections.
 const studioSections = new Set(['hero', 'services', 'portfolio', 'about', 'pricing', 'process', 'testimonials', 'faq', 'contact']);
 function routeStudioBookmark() {
@@ -97,6 +97,7 @@ function animateRose(scene,reduced) {
   let tiltX = 0, tiltY = 0, x = 0, y = 0, drag = null, gpu = null;
   let slowFrames = 0;
   // Drive the opening and the interactive rose on one clock and one canvas.
+  const intro = scene.querySelector('.opening');
   const logo = scene.querySelector('.opening-logo');
   const art = scene.querySelector('.art');
   const petals=[...art.querySelectorAll('.leaf')];
@@ -142,20 +143,38 @@ function animateRose(scene,reduced) {
       bloom.append(plate);bloom.classList.add('printed');
     }
     if(frame!==lastImage){
-      plate.width=plate.height=frame.naturalWidth;
-      plate.getContext('2d').drawImage(frame,0,0);
+      if(plate.width!==frame.naturalWidth||plate.height!==frame.naturalHeight){
+        plate.width=frame.naturalWidth;plate.height=frame.naturalHeight;
+      }
+      const ctx=plate.getContext('2d');
+      ctx.clearRect(0,0,plate.width,plate.height);
+      ctx.drawImage(frame,0,0);
       lastImage=frame;
     }
     const initial=spin*180/Math.PI;
     const step=turn-initial;
     plate.style.rotate=(initial+f*(step-360*Math.round(step/360)))+'deg';
   }
-  let loaded,stage;
+  let loaded,stage,pendingWarm,covered=false;
+  const idle=fn=>'requestIdleCallback' in window?requestIdleCallback(fn,{timeout:850}):setTimeout(fn,40);
+  const allowAhead=()=>!navigator.connection?.saveData&&!/2g/.test(navigator.connection?.effectiveType||'');
+  function warm(i){
+    if(!opened||portal.open||!allowAhead())return;
+    const shot=rooms[i].querySelector('.webview img');
+    if(!shot.hasAttribute('src')){
+      shot.fetchPriority='low';
+      shot.src=shot.dataset.source;
+    }
+    stage?.warm(i);
+  }
   const viewer=projectBrowser(portal,()=>stage,()=>still);
-  function prepare(){
-    loaded??=import('/assets/worlds.js?v=studio2').then(module=>{
+  function prepare(i){
+    clearTimeout(pendingWarm);
+    if(i!=null)pendingWarm=setTimeout(()=>warm(i),120);
+    loaded??=import('/assets/worlds.js?v=studio3').then(module=>{
       stage=module.theatre(portal);
       if(portal.open)stage.show(currentRoom);
+      else warm(index);
     }).catch(()=>{
       loaded=null;
       portal.querySelector('.world-status').textContent='La scène ne se charge pas. Le projet reste accessible en haut.';
@@ -166,7 +185,8 @@ function animateRose(scene,reduced) {
     currentRoom=(i+rooms.length)%rooms.length;
     rooms.forEach((item,j)=>item.hidden=j!==currentRoom);
     const shot=rooms[currentRoom].querySelector('.webview img');
-    if(!shot.src)shot.src=shot.dataset.source;
+    shot.fetchPriority='auto';
+    if(!shot.hasAttribute('src'))shot.src=shot.dataset.source;
     portal.style.setProperty('--light',rooms[currentRoom].style.getPropertyValue('--shine'));
     portal.querySelector('.passage-nav span').textContent='0'+(currentRoom+1)+' / 05';
     portal.scrollTop=0;
@@ -179,7 +199,7 @@ function animateRose(scene,reduced) {
   // One reversible shot. Track a point on the selected outer sheet, then
   // open the project from that projected position rather than screen centre.
   function travel(inward){
-    moving=true;
+    moving=true;covered=false;
     const box=art.getBoundingClientRect();
     const ox=box.left+box.width*(.5+.45*aimX);
     const oy=box.top+box.height*(.5-.45*aimY);
@@ -201,9 +221,11 @@ function animateRose(scene,reduced) {
       scene.style.setProperty('--fade',1-smooth(t/.35));
       wheel.style.opacity=String(1-smooth(t/.23));
       const opening=smooth((t-.37)/.61);
-      portal.style.clipPath='circle('+radius*opening+'px at '+cx+'px '+cy+'px)';
+      // Avoid drawing two full-resolution scenes when the mask covers the rose.
+      covered=t>=.66&&radius*opening>=Math.hypot(Math.max(cx,innerWidth-cx),Math.max(cy,innerHeight-cy));
+      portal.style.clipPath=covered?'none':'circle('+radius*opening+'px at '+cx+'px '+cy+'px)';
       portal.style.opacity=String(smooth((t-.36)/.3));
-      request();
+      if(!covered)request();
       if(fraction<1){requestAnimationFrame(tick);return}
       moving=false;
       if(inward){
@@ -350,12 +372,13 @@ function animateRose(scene,reduced) {
   let active = !!root.dataset.opening, ready = false, started;
   // Only for browsers without WebGL2. These 48 frames are rendered from
   // the same mesh and camera, in six-frame strips at increasing resolutions.
-  let film, strips = [], lastCell = -1;
+  let film, strips = [], lastCell = -1, bounds;
   function loadFilm() {
     if (navigator.connection?.saveData) return;
     strips = Array.from({length:8},(_,i) => {
       const strip = new Image();
       strip.decoding = 'async';
+      strip.fetchPriority=i<2?'high':'auto';
       strip.src = '/assets/opening/bloom'+i+'.webp';
       return strip;
     });
@@ -393,7 +416,12 @@ function animateRose(scene,reduced) {
     bloom.classList.add('arrived');
     scene.querySelector('.orbit').classList.add('arrived-orbit');
     delete root.dataset.opening;
-    for (const key of ['flight','reveal','veil','letters','glass']) scene.style.removeProperty('--'+key);
+    bloom.style.removeProperty('--flight');
+    intro.style.removeProperty('--veil');
+    intro.style.removeProperty('--glass');
+    bloom.style.removeProperty('--glass');
+    logo.style.removeProperty('--letters');
+    art.style.removeProperty('--reveal');
     last = 0;
     request();
   }
@@ -419,13 +447,13 @@ function animateRose(scene,reduced) {
     if (ms >= 2920) { finish(); return false; }
     const ramp = (a,b) => Math.min(1,Math.max(0,(ms-a)/(b-a)));
     const smooth = (a,b) => {const t = ramp(a,b); return t*t*(3-2*t);};
+    if(!bounds)bounds=[art.getBoundingClientRect(),logo.getBoundingClientRect()];
+    const [box,source]=bounds;
     const phase = ramp(240,2390);
     if (!gpu) showFilm(phase,ms);
     const turn = smooth(240,2390);
     const rise = smooth(560,1850);
     const settle = smooth(1500,2920);
-    const box = art.getBoundingClientRect();
-    const source = logo.getBoundingClientRect();
     // In the favicon, the ellipse group is centred at (50,36) in a 100-unit square.
     // 1.39 is its scale and .9 the projection in rose.js.
     const start = source.width * 1.39 * 40 / (.9*100);
@@ -435,11 +463,13 @@ function animateRose(scene,reduced) {
     const dy = (source.top + source.height*(.36+.14*rise) - box.top - box.height/2)*(1-settle)
       - Math.sin(settle*Math.PI)*Math.min(box.width*.045,30);
     const flight = 'translate3d('+dx+'px,'+dy+'px,0) scale('+size/box.width+')';
-    scene.style.setProperty('--flight',flight);
-    scene.style.setProperty('--letters',1-smooth(450,840));
-    scene.style.setProperty('--glass',gpu || film ? 1 : smooth(640,1280));
-    scene.style.setProperty('--veil',1-smooth(1640,2600));
-    scene.style.setProperty('--reveal',smooth(1990,2880));
+    bloom.style.setProperty('--flight',flight);
+    logo.style.setProperty('--letters',1-smooth(450,840));
+    const glass=gpu||film?1:smooth(640,1280);
+    intro.style.setProperty('--glass',glass);
+    bloom.style.setProperty('--glass',glass);
+    intro.style.setProperty('--veil',1-smooth(1640,2600));
+    art.style.setProperty('--reveal',smooth(1990,2880));
     if (ms>=2030 && root.dataset.opening !== 'landing') root.dataset.opening = 'landing';
     if (gpu) {
       gpu.draw(-.31*turn-.49*Math.sin(turn*Math.PI), .26*turn-.28*Math.sin(turn*2*Math.PI),
@@ -455,13 +485,17 @@ function animateRose(scene,reduced) {
   }
   function paint(now) {
     frame = 0;
-    if (document.hidden || !visible || (portal.open&&!moving)) return;
+    if (document.hidden || !visible || (portal.open&&(!moving||covered))) return;
     if (active && openingFrame(now)) return;
-    if (last && now-last < (drag || moving || aperture!==Number(opened) ? 14 : 31) && !still) return request();
+    const interactive=drag||moving||turn!==angle||aperture!==Number(opened)||Math.abs(targetTone-tone)>.001;
+    if(last && now-last<(interactive?14:31) && !still)return request();
     const elapsed=last?Math.max(0,(now-last)/1000):.016;
     const dt=Math.min(.1,elapsed);
     last = now;
-    if (gpu && !still && dt > .062 && ++slowFrames === 14) gpu.economize();
+    if(!interactive&&gpu&&!still){
+      slowFrames=dt>.062?slowFrames+1:Math.max(0,slowFrames-1);
+      if(slowFrames===14)gpu.economize();
+    }
     const ease = still ? 1 : 1 - Math.exp(-dt * (drag ? 20 : 6));
     if (!still && !drag && !opened && !aperture) time += dt;
     spin += (targetSpin-spin)*ease;
@@ -481,7 +515,7 @@ function animateRose(scene,reduced) {
       if(still || Math.abs(angle-turn)<.055)turn=angle;
       else turn+=(angle-turn)*(1-Math.exp(-elapsed*6.8));
     }
-    art.style.setProperty('--turn',turn+'deg');
+    wheel.style.setProperty('--turn',turn+'deg');
     art.classList.toggle('spread',aperture>.86);
     const z=basePose[2];
     const end=-turn*Math.PI/180;
@@ -557,15 +591,22 @@ function animateRose(scene,reduced) {
     last = 0;
     request();
   }).observe(bloom);
-  const resizeArt=()=>{gpu?.resize();request();};
+  const resizeArt=()=>{bounds=null;gpu?.resize();request();};
+  document.fonts?.ready.then(()=>{bounds=null});
   window.addEventListener('resize',resizeArt,{passive:true});
-  if('ResizeObserver' in window)new ResizeObserver(resizeArt).observe(art);
+  if('ResizeObserver' in window){
+    const observer=new ResizeObserver(resizeArt);
+    observer.observe(art);observer.observe(scene.querySelector('.stage'));
+  }
   async function load() {
     try {
-      const {renderer} = await import('/assets/rose.js?v=iris1');
+      const {renderer} = await import('/assets/rose.js?v=iris2');
       gpu = renderer(canvas);
     } catch { gpu=null; }
-    if(!gpu){
+    if(gpu){
+      const current=gpu;
+      idle(()=>{if(gpu===current)current.prepareSpread()});
+    }else{
       if(active && root.dataset.opening)loadFilm();
       if(!navigator.connection?.saveData)setTimeout(cacheViews,3100);
     }
@@ -580,5 +621,7 @@ function animateRose(scene,reduced) {
     bloom.classList.remove('rendering');
   });
   canvas.addEventListener('webglcontextrestored', load);
-  load();
+  // Paint the original monogram before starting GPU initialization.
+  if(active)requestAnimationFrame(()=>setTimeout(load,0));
+  else load();
 }

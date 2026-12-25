@@ -1,22 +1,28 @@
 // One sheet for each petal. The spiral follows the golden angle, from the bud to the open corolla.
-export function mesh(cols = 88, rows = 44, spread = false) {
+export function mesh(cols = 88, rows = 44, spread = false, positionsOnly = false) {
   const count = 22, stride = cols + 1;
   const vertices = new Float32Array(count * stride * (rows + 1) * 9);
   const Index = vertices.length / 9 > 65535 ? Uint32Array : Uint16Array;
-  const elements = new Index(6 * count * rows * cols);
+  const elements = positionsOnly ? null : new Index(6 * count * rows * cols);
   const {cos, sin, sqrt, PI} = Math;
+  // Column terms are shared by all rows, with exactly the original sampling.
+  const columns = Array.from({length:cols+1},(_,i)=>{
+    const x = .5 - .5 * cos(i * PI / cols), t = 2*x-1;
+    return {x,t,edge:.13+.87*sqrt(Math.max(0,1-t*t))};
+  });
+  const waves = new Float64Array(cols+1);
   let v = 0, e = 0;
   for (let petal = 0; petal < count; petal++) {
     const turn = petal * 2.39996323;
     const k = (petal + 1) / count;
     const size = .011 + .825 * k;
     const height = .59 + .19*k - .61*k*k + .025 * sin(turn * 8);
-    function surface(x, y) {
-      const t = x * 2 - 1;
+    for(let i=0;i<=cols;i++)waves[i]=sin(7*columns[i].t+turn*2);
+    function surface(i, y, power) {
+      const {t,edge} = columns[i];
       const arc = turn + t * (1.87 - .59*k) * (.97 + .03*y) + .18 * y;
-      const edge = .13 + .87 * sqrt(Math.max(0,1-t*t));
-      const lip = y * y * y * y, wave = sin(7*t + turn * 2);
-      const r = size * (.015 + .87 * (1 - (1-y)**2.68) + (.107 + .18*k) * lip) *
+      const lip = y * y * y * y, wave = waves[i];
+      const r = size * (.015 + .87 * power + (.107 + .18*k) * lip) *
          (.97 - .17*t*t + .12*t + .039*wave*y - .45*(1-edge)**2);
       const z = -.47 + height * (1-(1-y)**2) + .42*y - (.06+.13*k)*lip
          + y * ((.41+.26*k)*(edge-1) - .051*t + .051*(k+.23)*wave*y);
@@ -39,9 +45,11 @@ export function mesh(cols = 88, rows = 44, spread = false) {
       return [cos(a)*radius,sin(a)*radius,depth];
     }
     const offset = v / 9;
-    for (let j = 0; j <= rows; j++) for (let i = 0; i <= cols; i++) {
-      const x = .5 - .5 * cos(i * PI / cols), y = j / rows;
-      const [px,py,pz] = surface(x,y);
+    for(let j=0;j<=rows;j++){
+     const y=j/rows,power=1-(1-y)**2.68;
+     for(let i=0;i<=cols;i++){
+      const x=columns[i].x;
+      const [px,py,pz] = surface(i,y,power);
       vertices[v] = px;
       vertices[v+1] = py;
       vertices[v+2] = pz;
@@ -49,7 +57,7 @@ export function mesh(cols = 88, rows = 44, spread = false) {
       vertices[v+7] = y;
       vertices[v+8] = k;
       v += 9;
-      if (j === rows || i === cols) continue;
+      if (positionsOnly || j === rows || i === cols) continue;
       const f = offset + j * stride + i;
       elements[e++] = f;
       elements[e++] = f+1;
@@ -57,6 +65,7 @@ export function mesh(cols = 88, rows = 44, spread = false) {
       elements[e++] = f+1;
       elements[e++] = f+1+stride;
       elements[e++] = f+stride;
+     }
     }
     // Smooth normals from neighbouring samples, without re-evaluating the surface.
     for (let j = 0; j <= rows; j++) for (let i = 0; i <= cols; i++) {
@@ -233,13 +242,14 @@ export function renderer(canvas) {
     gl.deleteShader(shader);
   }
   gl.linkProgram(program);
+  // Let shader compilation overlap the CPU work for the closed rose.
+  const mobile = canvas.clientWidth < 520;
+  const [vertices, elements] = mobile ? mesh(52,26) : mesh(68,34);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
     gl.deleteProgram(program);
     return null;
   }
   gl.useProgram(program);
-  const mobile = canvas.clientWidth < 520;
-  const [vertices, elements] = mobile ? mesh(52,26) : mesh(68,34);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
@@ -248,12 +258,17 @@ export function renderer(canvas) {
     gl.enableVertexAttribArray(i);
     gl.vertexAttribPointer(i,3,gl.FLOAT,false,36,i*12);
   }
-  const [spread]=mobile ? mesh(52,26,true) : mesh(68,34,true);
-  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER,spread,gl.STATIC_DRAW);
-  for(let i=0;i<2;i++){
-    gl.enableVertexAttribArray(i+3);
-    gl.vertexAttribPointer(i+3,3,gl.FLOAT,false,36,i*12);
+  let spreadReady=false;
+  function prepareSpread(){
+    if(spreadReady || gl.isContextLost() || !gl.isProgram(program))return;
+    const [spread]=mobile ? mesh(52,26,true,true) : mesh(68,34,true,true);
+    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER,spread,gl.STATIC_DRAW);
+    for(let i=0;i<2;i++){
+      gl.enableVertexAttribArray(i+3);
+      gl.vertexAttribPointer(i+3,3,gl.FLOAT,false,36,i*12);
+    }
+    spreadReady=true;
   }
   const iris=gl.getUniformLocation(program,'iris');
   gl.enable(gl.DEPTH_TEST);
@@ -270,13 +285,14 @@ export function renderer(canvas) {
   }
   resize();
   return {
-    resize,
+    resize, prepareSpread,
     economize() {
       if (quality <= .7) return;
       quality = .7;
       resize();
     },
     draw(x,y,z,open,shade,phase=1,aperture=0,cx=0,cy=0,zoom=0) {
+      if(aperture>0)prepareSpread();
       gl.uniform4f(iris,aperture,cx,cy,zoom);
       gl.uniform1f(progress,phase);
       gl.uniform4f(angles,x,y,z,open);
