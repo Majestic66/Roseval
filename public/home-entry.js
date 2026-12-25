@@ -149,29 +149,27 @@ function animateRose(scene,reduced) {
     const step=turn-initial;
     plate.style.rotate=(initial+f*(step-360*Math.round(step/360)))+'deg';
   }
-  function prepare(i){
-    const pic=rooms[i].querySelector('img');
-    if(!pic.hasAttribute('src'))pic.src=pic.dataset.photo;
-    return pic;
+  let loaded,stage;
+  function prepare(){
+    loaded??=import('/assets/worlds.js?v=planet1').then(module=>{
+      stage=module.theatre(portal);
+      if(portal.open)stage.show(currentRoom);
+    }).catch(()=>{
+      loaded=null;
+      portal.querySelector('.world-status').textContent='La scène ne se charge pas. Le projet reste accessible en haut.';
+    });
   }
   function room(i){
-    const n=rooms.length;
-    currentRoom=(i+n)%n;
-    const pic=prepare(currentRoom);
+    currentRoom=(i+rooms.length)%rooms.length;
     rooms.forEach((item,j)=>item.hidden=j!==currentRoom);
-    portal.style.setProperty('--photo','url("'+pic.dataset.photo+'")');
     portal.style.setProperty('--light',rooms[currentRoom].style.getPropertyValue('--shine'));
     portal.querySelector('.passage-nav span').textContent='0'+(currentRoom+1)+' / 05';
     portal.scrollTop=0;
+    prepare();
+    if(portal.open)stage?.show(currentRoom);
   }
   function animateRoom(){
-    if(still)return;
-    const item=rooms[currentRoom];
-    item.querySelector('.window').animate([
-      {transform:'perspective(1200px) translateZ(-260px) rotateY(-20deg)',opacity:.12},
-      {transform:getComputedStyle(item.querySelector('.window')).transform,opacity:1}
-    ],{duration:900,easing:'cubic-bezier(.16,.76,.22,1)'});
-    item.querySelector('.vista').animate([{opacity:0,translate:'0 24px'},{opacity:1,translate:'0 0'}],{duration:600,easing:'ease-out'});
+    if(!still)rooms[currentRoom].querySelector('.vista').animate([{opacity:0,translate:'0 14px'},{opacity:1,translate:'0 0'}],{duration:500,easing:'ease-out'});
   }
   // One reversible shot. Track a point on the selected outer sheet, then
   // open the project from that projected position rather than screen centre.
@@ -228,6 +226,7 @@ function animateRose(scene,reduced) {
     room(i);
     portal.style.opacity='0';
     portal.showModal();
+    stage?.show(currentRoom);
     travel(true);
     if(!still)setTimeout(()=>{if(portal.open&&currentRoom===i)animateRoom()},410);
   }
@@ -238,23 +237,6 @@ function animateRose(scene,reduced) {
       travel(false);
     }
   }
-  let originTouch=null;
-  portal.addEventListener('touchstart',e=>{
-    originTouch=e.touches.length===1 ? e.touches[0] : null;
-  },{passive:true});
-  portal.addEventListener('touchend',e=>{
-    if(!originTouch)return;
-    const dx=e.changedTouches[0].clientX-originTouch.clientX;
-    const dy=e.changedTouches[0].clientY-originTouch.clientY;
-    originTouch=null;
-    if(Math.abs(dx)>50 && Math.abs(dx)>2*Math.abs(dy))cycle(dx<0?1:-1);
-  },{passive:true});
-  portal.addEventListener('pointermove',e=>{
-    if(still || e.pointerType!=='mouse' || moving)return;
-    const view=rooms[currentRoom];
-    view.style.setProperty('--yaw',(e.clientX/innerWidth-.5)*8+'deg');
-    view.style.setProperty('--pitch',(.5-e.clientY/innerHeight)*6+'deg');
-  });
   function cycle(step){
     if(moving)return;
     room(currentRoom+step);
@@ -265,6 +247,7 @@ function animateRose(scene,reduced) {
   back.addEventListener('click',leave);
   portal.addEventListener('cancel',e=>{e.preventDefault();leave()});
   portal.addEventListener('keydown',e=>{
+    if(e.target.matches('input'))return;
     if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
       e.preventDefault();cycle(e.key==='ArrowRight'?1:-1);
     }

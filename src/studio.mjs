@@ -137,30 +137,39 @@ const worlds = [
   ['Concepts','Expériences','immersives','Explorez une brasserie ou un bowling à travers deux concepts interactifs imaginés par le studio.','Voir les concepts','/concept',icon('<path d="M12 2 3 7v10l9 5 9-5V7L12 2ZM3 7l9 5 9-5m-9 5v10"/>')]
 ];
 const destinations=[
-  ['AP Design','Vitrine','Une cuisine terminée, les détails d’une pose et un contact direct. Le visiteur découvre le travail de l’agenceur avant de demander un devis.','/portfolio/ap-design.webp','/realisations/ap-design','#ffaf80'],
-  ['Yvette','Boutique','Une photo, un prénom, un bijou. Les choix du client prennent forme sur le médaillon avant la commande.','/portfolio/yvette-est-unique.webp','/realisations/yvette-est-unique','#ff9bbb'],
-  ['ImmoInspect','Application','Dans chaque pièce, le professionnel consigne ses observations et ses photos pour préparer le rapport de visite.','/portfolio/immo-inspect-express.webp','/realisations/immo-inspect-express','#8bdde7'],
-  ['Lanevo','Logiciel métier','Au comptoir, une seule vue rassemble les pistes, les parties et les arrivées. Le personnel voit où placer le prochain groupe.','/lanevo/overview.webp','/#logiciel','#a59cff'],
-  ['Amafolia','Concept indépendant','La lumière de la salle, la terrasse et les cartes donnent un avant-goût de la brasserie avant de choisir sa table.','/concepts/amafolia-accueil.webp','/concept#amafolia','#f4c888']
+ ['AP Design','Cuisine sur mesure','Changer la finition','/realisations/ap-design','#ffca90',['Noyer','Sauge','Lin']],
+ ['Yvette','Bijou personnalisé','Graver un prénom','/realisations/yvette-est-unique','#ffb8cb',['Or','Argent','Or rose']],
+ ['ImmoInspect','Visite en coupe','Inspecter une pièce','/realisations/immo-inspect-express','#9ceadf',['Séjour','Chambre','Bain']],
+ ['Lanevo','Piste 01','Choisir une trajectoire et lancer','/#logiciel','#d2bbff',['Gauche','Centre','Droite']],
+ ['Amafolia','Concept de brasserie','Choisir une ambiance','/concept#amafolia','#ffce83',['Jour','Soir','Nuit']]
 ];
 const portal=`<dialog class="portal" aria-label="Les univers de Roseval Design">
-  <div class="passage">
-    <button class="return-rose" type="button" autofocus>${flower} Retour à la rose</button>
-    ${destinations.map(([title,type,copy,photo,link,color],i)=>`<article hidden class="destination" style="--shine:${color}">
-      <div class="vista">
-        <p class="kicker">0${i+1} / 05 <span>·</span> ${type}</p>
-        <h2>${title}<em>.</em></h2>
-        <p>${copy}</p>
-        <a class="button" href="${link}">Explorer le projet ${icon('<path d="M5 19 19 5M6 5h13v13"/>')}</a>
-      </div>
-      <a class="window" href="${link}" tabindex="-1" aria-hidden="true"><img data-photo="${photo}" alt="" width="960" height="540"></a>
-    </article>`).join('')}
-    <div class="passage-nav">
-      <button type="button">${icon('<path d="M20 12H4m7-7-7 7 7 7"/>')} Précédent</button>
-      <span aria-live="polite"></span>
-      <button type="button">Suivant ${icon('<path d="M4 12h16m-7-7 7 7-7 7"/>')}</button>
-    </div>
+ <div class="passage">
+  <div class="universe" tabindex="0" role="group" aria-label="Scène 3D. Faites glisser ou utilisez les flèches pour tourner, plus et moins pour zoomer."></div>
+  <div class="veil"></div>
+  <div class="pan-tip" aria-hidden="true">${icon('<path d="M2 12h20M7 7l-5 5 5 5m10-10 5 5-5 5"/>')} Glisser pour explorer</div>
+  <button class="return-rose" type="button" autofocus>${flower} Retour à la rose</button>
+  <div class="camera-tools">
+    <button data-camera aria-label="Éloigner la caméra">−</button>
+    <button data-camera aria-label="Vue initiale">${icon('<path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/><circle cx="12" cy="12" r="3"/>')}</button>
+    <button data-camera aria-label="Rapprocher la caméra">+</button>
   </div>
+  ${destinations.map(([title,type,copy,link,color,choices],i)=>`<article hidden class="destination" style="--shine:${color}">
+   <div class="vista"><p class="kicker">${type}</p><h2>${title}<em>.</em></h2></div>
+   <a class="visit3d" href="${link}">Voir le projet ${icon('<path d="M5 19 19 5M6 5h13v13"/>')}</a>
+   <div class="actions3d">
+    <p>${copy}</p>
+    ${i===1?'<input type="text" value="Ava" maxlength="14" autocomplete="off" aria-label="Prénom à graver">':''}
+    <div>${choices.map((name,j)=>`<button type="button" ${i===3?'':'aria-pressed="'+(j===(i===4?1:0))+'"'}>${i===3?play:''}${name}</button>`).join('')}</div>
+   </div>
+  </article>`).join('')}
+  <div class="world-status" aria-live="polite"></div>
+  <div class="passage-nav">
+   <button type="button">${icon('<path d="M20 12H4m7-7-7 7 7 7"/>')} Précédent</button>
+   <span aria-live="polite"></span>
+   <button type="button">Suivant ${icon('<path d="M4 12h16m-7-7 7 7-7 7"/>')}</button>
+  </div>
+ </div>
 </dialog>`;
 const corolla = `<div id="corolla" role="group" aria-label="Les cinq univers du studio" inert>
   ${worlds.map(([name,first,last,body,cta,url,symbol],i)=>`<div class="stalk" style="--base:${72*i}deg;--delay:${i*42}ms;--tint-shift:${[0,14,-30,-57,32][i]}deg">
