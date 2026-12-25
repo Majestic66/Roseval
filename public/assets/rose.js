@@ -230,7 +230,7 @@ void main(){
 
 // A small, self-contained WebGL pass. Keep the matching still underneath the canvas
 // until the first frame is ready and whenever the browser reclaims the context.
-export function renderer(canvas) {
+export function renderer(canvas, width=canvas.clientWidth, density=globalThis.devicePixelRatio || 1) {
   const gl = canvas.getContext('webgl2', {alpha:true, antialias:true, powerPreference:'low-power'});
   if (!gl) return null;
   const program = gl.createProgram();
@@ -243,7 +243,7 @@ export function renderer(canvas) {
   }
   gl.linkProgram(program);
   // Let shader compilation overlap the CPU work for the closed rose.
-  const mobile = canvas.clientWidth < 520;
+  const mobile = width < 520;
   const [vertices, elements] = mobile ? mesh(52,26) : mesh(68,34);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
     gl.deleteProgram(program);
@@ -286,8 +286,9 @@ export function renderer(canvas) {
     return pending.length>=max;
   }
   let quality = 1;
-  function resize() {
-    const w = Math.round(Math.min(mobile ? 790 : 1152, canvas.clientWidth * Math.min(devicePixelRatio,1.9))*quality);
+  function resize(view=canvas.clientWidth ?? width, dpr=globalThis.devicePixelRatio || density) {
+    width=view;density=dpr;
+    const w = Math.round(Math.min(mobile ? 790 : 1152, width * Math.min(density,1.9))*quality);
     if ((w !== canvas.width || w !== canvas.height) && w > 0) {
       canvas.width = canvas.height = w;
       gl.viewport(0,0,w,w);
@@ -296,6 +297,16 @@ export function renderer(canvas) {
   resize();
   return {
     resize, prepareSpread,
+    waitForFrame(done){
+      const sync=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
+      if(!sync){done();return}
+      gl.flush();
+      function check(){
+        if(gl.clientWaitSync(sync,0,0)===gl.TIMEOUT_EXPIRED){setTimeout(check,4);return}
+        gl.deleteSync(sync);done();
+      }
+      check();
+    },
     economize() {
       if (quality <= .7) return;
       quality = .7;
@@ -321,5 +332,24 @@ export function renderer(canvas) {
         if(fence)pending.push(fence);
       }
     }
+  };
+}
+
+// A single rendering implementation for the page and the dedicated worker.
+// Waiting for a fence here keeps the browser thread available for gestures.
+if(typeof DedicatedWorkerGlobalScope!=='undefined' && self instanceof DedicatedWorkerGlobalScope){
+  let rose;
+  self.onmessage=({data})=>{
+    if(data.canvas){
+      data.canvas.addEventListener('webglcontextlost',()=>self.postMessage('lost'));
+      rose=renderer(data.canvas,data.width,data.dpr);
+      self.postMessage(rose?'ready':'unsupported');
+    }else if(data.size){
+      rose.resize(...data.size);
+    }else if(data.draw){
+      rose.draw(...data.draw);
+      rose.waitForFrame(()=>self.postMessage('drawn'));
+    }else if(data==='spread')rose.prepareSpread();
+    else if(data==='economize')rose.economize();
   };
 }

@@ -556,8 +556,8 @@ footer nav a {text-decoration:none}
   .nav-trigger[aria-expanded=true] span:last-child {transform:translateY(-3.75px) rotate(-45deg)}
   .mast nav {order:4;justify-content:space-between;width:100%;gap:.25rem;flex-wrap:wrap}
   .mast nav a {font-size:.91rem;padding:.62rem .15rem}
-  .front .mast:has(.nav-trigger[hidden])+main .stage {padding-top:2rem}
-  .mast:has(.nav-trigger[hidden]) {position:relative;padding:.75rem 0}
+  :root:not([data-opening]) .front .mast:has(.nav-trigger[hidden])+main .stage {padding-top:2rem}
+  :root:not([data-opening]) .mast:has(.nav-trigger[hidden]) {position:relative;padding:.75rem 0}
   .nav-trigger:not([hidden]) + nav {
     display:none;position:absolute;top:calc(100% - .14rem);left:3%;width:94%;background:#15121b;max-height:calc(100dvh - var(--bar) - 1rem);overflow:auto;
     padding:1.1rem 1.7rem 1.3rem;box-shadow:0 2rem 5rem #0009;border:1px solid var(--line);border-radius:1.35rem;
@@ -1134,3 +1134,10 @@ body:has(.portal[open]) .scene * {animation-play-state:paused}
 .staging .front .field-view:not(:first-of-type) img,
 .front .waiting-for-scroll :is(.rv-screen,.lv-views) img {display:none}
 .front .lv-views a div {aspect-ratio:1584/960}
+
+/* The still is a fallback. During the intro we have the signature in
+   place until the first canvas frame, with or without a worker. */
+[data-opening="waiting"] .bloom img,.bloom.rendering img,
+.staging .front .field-shot img,.front .waiting-for-shot img {display:none}
+.front .field-shot::before {content:"";display:none;aspect-ratio:16/9}
+.staging .front .field-shot::before,.front .waiting-for-shot::before {display:block}

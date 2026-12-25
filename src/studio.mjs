@@ -224,7 +224,7 @@ const sculpture = `<div class="art">
   <div class="orbit" aria-hidden="true"><div class="path"><span></span><span></span></div></div>
   ${corolla}
   <div class="bloom">
-    <img src="/assets/rose-cristal.webp" width="1100" height="1100" fetchpriority="high" alt="Rose sculptée en verre aux reflets irisés">
+    <img src="/assets/rose-cristal.webp" width="1100" height="1100" loading="lazy" decoding="async" alt="Rose sculptée en verre aux reflets irisés">
     <canvas aria-hidden="true"></canvas>
   </div>
   <div class="dust" aria-hidden="true">${'<i></i>'.repeat(8)}</div>
@@ -250,6 +250,16 @@ if ('IntersectionObserver' in window) {
     for(const section of document.querySelectorAll('#realisations,#logiciel')){
       section.classList.add('waiting-for-scroll');
       near.observe(section);
+    }
+    const shots=new IntersectionObserver(entries=>{
+      for(const e of entries)if(e.isIntersecting){
+        e.target.classList.remove('waiting-for-shot');
+        shots.unobserve(e.target);
+      }
+    },{rootMargin:'280px 0px'});
+    for(const shot of document.querySelectorAll('#metiers .field-shot')){
+      shot.classList.add('waiting-for-shot');
+      shots.observe(shot);
     }
     page.classList.remove('staging');
   },{once:true});
@@ -440,13 +450,13 @@ export function studioPage({url,title,description,body,schema=[],noindex=false})
     credits:body.includes('/assets/toulouse-garonne.webp') ? credits : '', robots:noindex?'noindex, follow':'index, follow, max-image-preview:large',
     title:esc(title), description:esc(description),canonical,body:editorial ? content.replaceAll('href="/web#contact"', 'href="/contact"').replaceAll('href="/web#about"', 'href="/#studio"').replaceAll('href="/web#portfolio"', 'href="/realisations"').replaceAll('href="/web"', 'href="/"') : content,
     layout:url==='/'?'front':editorial?'case editorial':url.startsWith('/realisations/')?'case':'inner',
-    extraHead:url==='/' ? entry+'<link rel="stylesheet" href="/lanevo/section.css"><script type="module" src="/lanevo/gallery.js"></script><link rel="preload" href="/assets/rose-cristal.webp" as="image"><link rel="modulepreload" href="/assets/rose.js?v=iris3">' : (url==='/blog'||url.startsWith('/blog/'))?'<link rel="stylesheet" href="/journal-roseval.css"><script type="module" src="/journal-roseval.js"></script>':url==='/contact'?'<script type="module" src="/assets/main.js?v=contacts-2"></script>':'',
+    extraHead:url==='/' ? entry+'<link rel="stylesheet" href="/lanevo/section.css"><script type="module" src="/lanevo/gallery.js"></script><link rel="preload" as="font" type="font/woff2" crossorigin href="/roseval-plus/fonts/cormorant-garamond.woff2">' : (url==='/blog'||url.startsWith('/blog/'))?'<link rel="stylesheet" href="/journal-roseval.css"><script type="module" src="/journal-roseval.js"></script>':url==='/contact'?'<script type="module" src="/assets/main.js?v=contacts-2"></script>':'',
     graph:JSON.stringify({'@context':'https://schema.org','@graph':graph}).replaceAll('<','\\u003c'),
     navigation:nav.map(([href,label])=>`<a href="${href}"${(url===href || (href!=='/' && url.startsWith(href+'/')))?' aria-current="page"':''}>${label}</a>`).join('')
   };
   if (['/','/contact','/logiciel-metier-sur-mesure'].includes(url)) fields.extraHead+='<link rel="stylesheet" href="/terrain.css"><script defer src="/terrain.js"></script>';
   if (url==='/' || url==='/realisations' || url==='/applications') {
-    fields.extraHead += '<link rel="stylesheet" href="/assets/portfolio.css?v=apps1"><script type="module" src="/assets/portfolio.js?v=3"></script>';
+    fields.extraHead += '<link rel="stylesheet" href="/assets/portfolio.css?v=psi1"><script type="module" src="/assets/portfolio.js?v=3"></script>';
   }
   if (url==='/concept' || url.startsWith('/realisations/')) {
     fields.extraHead += '<link rel="stylesheet" href="/assets/case-gallery.css?v=2"><script type="module" src="/assets/case-gallery.js?v=2"></script>';

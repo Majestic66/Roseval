@@ -16,7 +16,7 @@ export const lanevo = `<section id="logiciel" aria-labelledby="lanevo-title">
         <a class="button" href="/contact?besoin=Logiciel%20m%C3%A9tier">Demander une démo <span aria-hidden="true">↗</span></a>
       </div>
       <div class="lv-film">
-        <video playsinline controls width="1280" height="720" preload="none" poster="/lanevo/affiche.webp" src="/lanevo/lanevo.mp4" aria-label="Lanevo en 32 secondes" aria-describedby="lv-story">
+        <video playsinline controls width="1280" height="720" loading="lazy" preload="none" poster="/lanevo/affiche.webp" src="/lanevo/lanevo.mp4" aria-label="Lanevo en 32 secondes" aria-describedby="lv-story">
           <a href="/lanevo/lanevo.mp4">Voir la vidéo de Lanevo</a>
         </video>
         <button type="button" hidden aria-label="Lire la démo de Lanevo, 32 secondes">

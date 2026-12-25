@@ -87,7 +87,7 @@
 }
 .rv-controls>button:hover {border-color:var(--pink);color:var(--pink);background:#ffffff0b}
 .rv-controls>button:first-child svg {transform:rotate(180deg)}
-.rv-track button {width:clamp(1rem,1.85vw,1.75rem);height:2.75rem}
+.rv-track button {width:clamp(24px,1.85vw,1.75rem);height:2.75rem}
 .rv-track button::before {content:"";background:#77717f;width:2px;height:.52rem;border-radius:1rem;transition:height .3s var(--ease),background .25s}
 .rv-track button:hover::before {height:.9rem;background:var(--ink)}
 .rv-track [aria-current]::before {height:1.4rem;width:3px;background:var(--blend);box-shadow:0 0 10px var(--pink)}
@@ -121,7 +121,10 @@
   #rv-heading {font-size:clamp(2rem,10vw,3.2rem)}
   .rv-modes button {min-height:2.45rem;font-size:.9rem}
   .rv-controls {gap:2vw}
-  .rv-track button {width:min(3.65vw,1.3rem)}
+  .rv-track {display:grid;grid-template-columns:repeat(7,24px)}
+  .rv-track button {width:24px;height:24px}
+  .rv-track [aria-current]::before {height:1.1rem}
+  @media(max-width:359px) {.rv-controls>span {display:none}}
   .rv-controls>button {width:2.75rem;height:2.75rem}
   .rv-3d .rv-title {font-size:clamp(1.65rem,8vw,2.5rem)}
   .rv-3d .rv-copy {width:89.5vw;justify-self:center}

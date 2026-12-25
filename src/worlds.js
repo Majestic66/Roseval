@@ -8,10 +8,10 @@ import {softwareRenderer} from './software-renderer.js';
 const {PI,sin,cos,min,max}=Math, clamp=T.MathUtils.clamp, V=T.Vector3;
 const tau=PI*2;
 function surface(size,paint){
- const c=document.createElement('canvas');c.width=c.height=size;paint(c.getContext('2d'),size);
+ const c=document.createElement('canvas');c.width=c.height=size;paint(c.getContext('2d',{willReadFrequently:true}),size);
  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t
 }
-export function theatre(portal){
+export function theatre(portal,images){
  const host=portal.querySelector('.universe');
  let canvas=document.createElement('canvas'),renderer,env;
  try{
@@ -20,22 +20,46 @@ export function theatre(portal){
    renderer=new T.WebGLRenderer({canvas,context,antialias:true});
    renderer.toneMapping=T.ACESFilmicToneMapping;
    renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
-   const pm=new T.PMREMGenerator(renderer),room=new RoomEnvironment();
-   env=pm.fromScene(room,.04).texture;room.dispose();pm.dispose();
+
   }
  }catch{renderer=null}
  if(!renderer){canvas=document.createElement('canvas');renderer=softwareRenderer(canvas)}
  const lite=!renderer.isWebGLRenderer;
- const compact=()=>host.clientWidth<850||matchMedia('(pointer:coarse)').matches;
- const maps=textureLibrary(renderer,matchMedia('(max-width:849px),(pointer:coarse)').matches);
- const warm=i=>{if(!active&&!portal.open)maps.select(i,true)};
+ // The kitchen, apartment and terrace already have their own light probe.
+ // Bake the generic studio only when needed, or if an exterior failed.
+ function studioLight(){
+  if(lite)return null;
+  if(!env){
+   const pm=new T.PMREMGenerator(renderer),room=new RoomEnvironment();
+   try{env=pm.fromScene(room,.04).texture}finally{room.dispose();pm.dispose()}
+  }
+  return env
+ }
+ const compact=()=>(host.clientWidth||innerWidth)<850||matchMedia('(pointer:coarse)').matches;
+ const maps=textureLibrary(renderer,matchMedia('(max-width:849px),(pointer:coarse)').matches,images);
+ let buildTimer,expiry;
+ function warm(i){
+  if(active||portal.open)return;
+  clearTimeout(buildTimer);
+  if(idx!==i)clear();
+  maps.select(i,true);
+  // Build just the selected kitchen while the petals open. Wait until
+  // the user enters before starting the camera or drawing the room.
+  if(i===0&&idx<0&&compact()){
+   buildTimer=setTimeout(()=>{
+    if(active||portal.open||document.hidden||!document.querySelector('.scene.exploring'))return;
+    buildRoom(0);
+    expiry=setTimeout(()=>{if(!active)clear()},15000);
+   },180)
+  }
+ }
  host.prepend(canvas);
  const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||document.querySelector('.scene').classList.contains('still');
  const camera=new T.PerspectiveCamera(42,1,.04,90);
  let scene,actor,idx=-1,frame=0,last=0,start=0,pointer,active=false,quality=1,slow=0;
  let yaw=0,tilt=0,zoom=0,aim=0,pitch=0,dist=0;
  const draw=()=>{if(!frame&&active&&!document.hidden)frame=requestAnimationFrame(tick)};
- const tour=navigator3D(portal,camera,draw,reduce,()=>idx,on=>{screenPress=null;pointer=null;last=0;renderer.shadowMap.needsUpdate=true});
+ const tour=navigator3D(portal,camera,draw,reduce,()=>active?idx:-1,on=>{screenPress=null;pointer=null;last=0;renderer.shadowMap.needsUpdate=true});
  let materials,finish,shine,display,screenPress,flight;
  const reset=()=>{aim=pitch=dist=0;draw()};
  let fast=false,previousWidth=0,previousHeight=0,ratio=0;
@@ -87,6 +111,7 @@ export function theatre(portal){
   if(changing)draw();
  }
  function clear(){
+  clearTimeout(expiry);
   if(!scene)return;
   flight=null;tour.stop();materials.dispose();shine?.dispose();
   const resources=new Set();
@@ -95,14 +120,12 @@ export function theatre(portal){
   shapes.clear();
   actor=null;scene=null;idx=-1;
  }
- function show(i){
-  if(i===idx&&active)return;
-  pointer=null;clear();idx=i;active=true;fast=false;quality=1;slow=0;last=0;yaw=tilt=zoom=aim=pitch=dist=0;
-  scene=new T.Scene();scene.environment=env||null;scene.environmentIntensity=.43;
+ function buildRoom(i){
+  pointer=null;clear();idx=i;fast=false;quality=1;slow=0;last=0;yaw=tilt=zoom=aim=pitch=dist=0;
+  scene=new T.Scene();scene.environment=(i===1||i===3)?studioLight():env||null;scene.environmentIntensity=.43;
   scene.background=new T.Color(['#f2dfc0','#230e26','#0a1823','#100a28','#301529'][i]);
   resting=false;
-  maps.select(i);
-  materials=finishes(scene,renderer,draw,compact(),maps);
+  materials=finishes(scene,renderer,draw,compact(),maps,studioLight);
   finish=materials.finish;
   if(!lite)shine=surface(128,c=>{
    const g=c.createRadialGradient(64,64,0,64,64,64);
@@ -112,13 +135,20 @@ export function theatre(portal){
   actor=[kitchen,jewel,apartment,bowling,terrace][i]();
   display=installScreen(i);materials.batch();
   shapes.clear();
+ }
+ function show(i){
+  if(i===idx&&active)return;
+  clearTimeout(buildTimer);clearTimeout(expiry);
+  maps.select(i);
+  if(idx!==i||!actor)buildRoom(i);
+  active=true;
   renderer.shadowMap.needsUpdate=true;
   portal.querySelector('.world-status').textContent='';
   resize();start=performance.now();
   if(!reduce())canvas.animate([{opacity:0},{opacity:1}],{duration:480});
   draw()
  }
- function hide(){active=false;cancelAnimationFrame(frame);frame=0;clear();maps.release()}
+ function hide(){clearTimeout(buildTimer);active=false;cancelAnimationFrame(frame);frame=0;clear();maps.release()}
  portal.addEventListener('close',hide);
  new ResizeObserver(resize).observe(host);
  document.addEventListener('visibilitychange',draw);
@@ -211,7 +241,7 @@ export function theatre(portal){
  function sun(color,power,x,y,z,r=6){
   const l=new T.DirectionalLight(color,power);l.position.set(x,y,z);l.castShadow=true;
   Object.assign(l.shadow.camera,{left:-r,right:r,bottom:-r,top:r,near:.01,far:36});
-  const res=host.clientWidth<760?768:1024;l.shadow.mapSize.set(res,res);l.shadow.bias=-.0003;l.shadow.normalBias=.012;
+  const res=(host.clientWidth||innerWidth)<760?768:1024;l.shadow.mapSize.set(res,res);l.shadow.bias=-.0003;l.shadow.normalBias=.012;
   scene.add(l);return l
  }
  function orbit(x,y,z,r,a,h,fov){

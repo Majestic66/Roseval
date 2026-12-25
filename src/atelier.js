@@ -5,24 +5,20 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 // Locally encoded CC0 maps, https://polyhaven.com/a/ followed by each asset name.
 // Only warm the selected petal. Keep shared surfaces across visits, release
 // unused panoramas on a room change, and clear the library after leaving.
-const surfaces=[
- ['oak_veneer_01','marble_01','white_plaster_02','residential_garden'],
- ['rough_linen','marble_01'],
- ['wood_floor','rough_linen','marble_01','oak_veneer_01','white_plaster_02','residential_garden'],
- ['oak_veneer_01','rough_linen'],
- ['oak_veneer_01','rough_linen','venice_sunset']
-];
-const panoramas=new Set(['residential_garden','venice_sunset']);
-export function textureLibrary(renderer,compact){
+import {surfaces,panoramas} from './surfaces.js';
+export function textureLibrary(renderer,compact,images=new Map()){
  const cpu=!renderer.isWebGLRenderer,cache=new Map(),ready=new Set(),owned=new WeakSet();
  const kinds=cpu?[['map','']]:[['map',''],['normalMap','-n'],['roughnessMap','-r']];
  let timer;
  function fetchMap(id,use,early=false){
   if(cache.has(id))return cache.get(id);
-  const image=new Image();
-  image.decoding='async';
-  if(early)image.fetchPriority='low';
-  image.src='/assets/atelier/'+id+'.webp';
+  const image=images.get(id)||new Image();
+  images.delete(id);
+  if(!image.src || (image.complete&&!image.naturalWidth)){
+   image.decoding='async';
+   image.fetchPriority=early?'low':'auto';
+   image.src='/assets/atelier/'+id+'.webp';
+  }
   const promise=image.decode().then(()=>{
    if(cache.get(id)!==promise)return;
    const map=new T.Texture(image);map.needsUpdate=true;
@@ -50,12 +46,13 @@ export function textureLibrary(renderer,compact){
    if(panoramas.has(id))fetchMap(id,'map',early);
    else for(const [key,end] of kinds)fetchMap(id+end,key,early)
   }
+  images.clear();
   if(early)release()
  }
  return {fetchMap,kinds,select,release,ready:id=>ready.has(id),owns:map=>owned.has(map)}
 }
 
-export function finishes(scene,renderer,redraw,compact,library){
+export function finishes(scene,renderer,redraw,compact,library,fallback){
  const cpu=!renderer.isWebGLRenderer,{fetchMap,kinds}=library;
  let alive=true,mirror;
  function finish(m,id,strength=.65){
@@ -71,7 +68,8 @@ export function finishes(scene,renderer,redraw,compact,library){
   const geo=new T.SphereGeometry(32,40,22).scale(-1,1,1);
   const sky=new T.Mesh(geo,m);sky.visible=false;sky.userData.panorama=true;sky.raycast=()=>{};scene.add(sky);
   fetchMap(id,'map').then(tex=>{
-   if(!tex||!alive)return;
+   if(!alive)return;
+   if(!tex){scene.environment=fallback();redraw();return}
    m.map=tex;m.needsUpdate=true;sky.visible=true;
    if(!cpu){
     const small=document.createElement('canvas');small.width=512;small.height=256;

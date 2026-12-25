@@ -1,3 +1,4 @@
+import {primeSurfaces} from '../src/surfaces.js';
 import {projectBrowser} from './project-screen.js?v=studio3';
 // Preserve bookmarks to the studio and its earlier pricing, FAQ and process sections.
 const studioSections = new Set(['hero', 'services', 'portfolio', 'about', 'pricing', 'process', 'testimonials', 'faq', 'contact']);
@@ -88,7 +89,7 @@ if (mast) {
 
 function animateRose(scene,reduced) {
   const bloom = scene.querySelector('.bloom');
-  const canvas = bloom.querySelector('canvas');
+  let canvas = bloom.querySelector('canvas');
   const switcher = scene.querySelector('.motion');
   const buttons = scene.querySelectorAll('[data-tone]');
   const root = document.documentElement;
@@ -118,14 +119,18 @@ function animateRose(scene,reduced) {
   // Only for browsers without WebGL2. These views use exactly the same vertices,
   // normals, illumination and camera as the real-time renderer.
   function cacheViews(){
-    if(gpu)return;
-    for(const i of [20,0,...Array.from({length:19},(_,i)=>i+1)]){
+    if(gpu||frames.filter(f=>f&&!f.complete).length>=4)return;
+    // Prioritise a complete opening over individual intermediate frames
+    // on low-throughput connections, then fill every gap in order.
+    for(const i of [20,0,10,5,15,2,7,12,17,1,3,4,6,8,9,11,13,14,16,18,19]){
       if(frames[i] || (i!==20 && (still||navigator.connection?.saveData)))continue;
       const frame=new Image();
       frame.decoding='async';
-      frame.onload=()=>{if(opened)request()};
+      frame.fetchPriority=i===20?'auto':'low';
+      frame.onload=frame.onerror=()=>{if(opened)request();if(!gpu&&!still)cacheViews()};
       frame.src='/assets/iris/'+i+'.webp';
       frames[i]=frame;
+      if(frames.filter(f=>f&&!f.complete).length>=4)break;
     }
   }
   function showView(f){
@@ -156,6 +161,7 @@ function animateRose(scene,reduced) {
     plate.style.rotate=(initial+f*(step-360*Math.round(step/360)))+'deg';
   }
   let loaded,stage,pendingWarm,covered=false;
+  const surfaces=new Map();
   const idle=fn=>'requestIdleCallback' in window?requestIdleCallback(fn,{timeout:850}):setTimeout(fn,40);
   const allowAhead=()=>!navigator.connection?.saveData&&!/2g/.test(navigator.connection?.effectiveType||'');
   function warm(i){
@@ -165,14 +171,18 @@ function animateRose(scene,reduced) {
       shot.fetchPriority='low';
       shot.src=shot.dataset.source;
     }
-    stage?.warm(i);
+    if(stage)stage.warm(i);
+    else primeSurfaces(i,Boolean(gpu),surfaces);
   }
   const viewer=projectBrowser(portal,()=>stage,()=>still);
   function prepare(i){
     clearTimeout(pendingWarm);
-    if(i!=null)pendingWarm=setTimeout(()=>warm(i),120);
-    loaded??=import('/assets/worlds.js?v=studio3').then(module=>{
-      stage=module.theatre(portal);
+    if(i!=null){
+      if(!loaded)warm(i);
+      else pendingWarm=setTimeout(()=>warm(i),120);
+    }
+    loaded??=import('/assets/worlds.js?v=psi1').then(module=>{
+      stage=module.theatre(portal,surfaces);
       if(portal.open)stage.show(currentRoom);
       else warm(index);
     }).catch(()=>{
@@ -190,6 +200,10 @@ function animateRose(scene,reduced) {
     portal.style.setProperty('--light',rooms[currentRoom].style.getPropertyValue('--shine'));
     portal.querySelector('.passage-nav span').textContent='0'+(currentRoom+1)+' / 05';
     portal.scrollTop=0;
+    if(!stage){
+      primeSurfaces(currentRoom,Boolean(gpu),surfaces);
+      portal.querySelector('.world-status').textContent='Ouverture de l’univers…';
+    }
     prepare();
     if(portal.open)stage?.show(currentRoom);
   }
@@ -310,6 +324,19 @@ function animateRose(scene,reduced) {
     }
   }
   let openedAt=0, fromAperture=0;
+  // Share the viewer module across all five projects. Do not fetch any
+  // textures until the user actually opens the rose.
+  let primed=false;
+  function primeEngine(early=false){
+    if(!opened&&visible&&!document.hidden&&allowAhead()&&!loaded&&!primed){
+      primed=true;
+      const pre=document.createElement('link');
+      pre.rel='modulepreload';pre.href='/assets/worlds.js?v=psi1';
+      pre.fetchPriority=early?'low':'high';
+      document.head.append(pre);
+    }
+  }
+  for(const control of [bloom,explore])control.addEventListener('pointerdown',()=>primeEngine(),{once:true,passive:true});
   function toggleWorld(){
     finish();
     if(portal.open)return;
@@ -411,6 +438,7 @@ function animateRose(scene,reduced) {
     listeners.abort();
     film?.canvas.remove();
     film = null;
+    for(const strip of strips)if(!strip.complete)strip.removeAttribute('src');
     strips = [];
     bloom.style.removeProperty('--still');
     bloom.classList.add('arrived');
@@ -598,11 +626,65 @@ function animateRose(scene,reduced) {
     const observer=new ResizeObserver(resizeArt);
     observer.observe(art);observer.observe(scene.querySelector('.stage'));
   }
+  // At most one frame in transit. Replace stale poses, but always deliver
+  // the last frame, even when motion is paused or a petal stops turning.
+  function offscreen(){
+    return new Promise(resolve=>{
+      const worker=new Worker('/assets/rose.js?v=worker1',{type:'module',name:'Roseval'});
+      let busy=false,next,running=false,dead=false;
+      const timer=setTimeout(stop,1450);
+      function send(pose){busy=true;worker.postMessage({draw:pose})}
+      const proxy={
+        draw(...pose){if(busy)next=pose;else send(pose)},
+        resize(){worker.postMessage({size:[canvas.clientWidth,devicePixelRatio]})},
+        prepareSpread(){worker.postMessage('spread')},
+        economize(){worker.postMessage('economize')}
+      };
+      function stop(){
+        if(dead)return;
+        dead=true;clearTimeout(timer);worker.terminate();
+        const local=canvas.cloneNode(false);
+        canvas.replaceWith(local);canvas=local;
+        if(!running)resolve(null);
+        else {
+          gpu=null;ready=false;
+          bloom.classList.remove('rendering');
+          load();
+        }
+      }
+      worker.onerror=stop;
+      worker.onmessage=({data})=>{
+        if(dead)return;
+        if(data==='ready'){
+          clearTimeout(timer);running=true;proxy.resize();resolve(proxy);
+        }else if(data==='drawn'){
+          busy=false;
+          if(next){send(next);next=null}
+        }else stop();
+      };
+      try{
+        const width=canvas.clientWidth,target=canvas.transferControlToOffscreen();
+        worker.postMessage({canvas:target,width,dpr:devicePixelRatio},[target]);
+      }catch{stop()}
+    })
+  }
+  let attempted=false;
   async function load() {
     try {
-      const {renderer} = await import('/assets/rose.js?v=iris3');
-      gpu = renderer(canvas);
+      if(!attempted && canvas.transferControlToOffscreen && window.Worker){
+        attempted=true;
+        gpu=await offscreen().catch(()=>null);
+      }
+      if(!gpu){
+        canvas.addEventListener('webglcontextlost',lost);
+        canvas.addEventListener('webglcontextrestored',load);
+        const {renderer}=await import('/assets/rose.js?v=worker1');
+        gpu=renderer(canvas);
+      }
     } catch { gpu=null; }
+    if(matchMedia('(pointer:coarse)').matches&&(!navigator.connection?.effectiveType||navigator.connection.effectiveType==='4g')){
+      setTimeout(()=>idle(()=>primeEngine(true)),gpu?550:1200);
+    }
     if(gpu){
       const current=gpu;
       idle(()=>{if(gpu===current)current.prepareSpread()});
@@ -613,14 +695,13 @@ function animateRose(scene,reduced) {
     ready = true;
     request();
   }
-  canvas.addEventListener('webglcontextlost', e => {
+  function lost(e){
     e.preventDefault();
     finish();
     gpu=null;
     cacheViews();request();
     bloom.classList.remove('rendering');
-  });
-  canvas.addEventListener('webglcontextrestored', load);
+  }
   // Paint the original monogram before starting GPU initialization.
   if(active)requestAnimationFrame(()=>setTimeout(load,0));
   else load();

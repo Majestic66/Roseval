@@ -34,6 +34,33 @@
           "value": "public, max-age=3600"
         }
       ]
+    },
+    {
+      "source": "/assets/(atelier|opening|iris)/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=2592000"
+        }
+      ]
+    },
+    {
+      "source": "/assets/(outfit-[0-9]+.woff2|rose-cristal.webp)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=2592000"
+        }
+      ]
+    },
+    {
+      "source": "/roseval-plus/fonts/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=2592000"
+        }
+      ]
     }
   ],
   "redirects": [
