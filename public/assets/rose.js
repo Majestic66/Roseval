@@ -63,8 +63,6 @@ layout(location=0) in vec3 position;
 layout(location=1) in vec3 normal;
 layout(location=2) in vec3 param;
 uniform vec4 pose;
-uniform vec4 drift;
-uniform vec2 lens;
 out vec3 P;
 out vec3 N;
 out vec3 uv;
@@ -117,8 +115,7 @@ void main(){
   P.xy=rot(pose.z)*P.xy; N.xy=rot(pose.z)*N.xy;
   P.yz=rot(pose.x)*P.yz; N.yz=rot(pose.x)*N.yz;
   P.xz=rot(pose.y)*P.xz; N.xz=rot(pose.y)*N.xz;
-  if(drift.w>0.) P=P*drift.w+drift.xyz;
-  gl_Position=vec4(P.xy*.90*lens,-P.z*.7,1.-.09*P.z);
+  gl_Position=vec4(P.xy*.90,-P.z*.7,1.-.09*P.z);
 }`;
 export const fragment = `#version 300 es
 precision highp float;
@@ -126,8 +123,6 @@ in vec3 P;
 in vec3 N;
 in vec3 uv;
 uniform float palette;
-uniform vec4 drift;
-uniform float pulse;
 uniform highp float unfolding;
 out vec4 color;
 float line(float d,float w){float v=d/w;return 1./(1.+v*v);}
@@ -175,15 +170,6 @@ void main(){
   col+=smoothstep(.72,1.,t)*(.98-k)*(.24+.31*ice)*dye;
   col = col * (.61+.35*occ);
   col = pow(max(vec3(.002),col),vec3(1.11,1.12,1.06));
-  if(drift.w>0.){
-    float rim=min(min(t,1.-t),.5-.5*abs(x));
-    col=col*(.83+.24*t)+dye*(.13+.14*v)+ice*(.83*line(rim,.018)+.24*line(rim-.04,.012));
-    col+=mix(ice,dye,.4)*line(r.y-.5*r.x+.32,.052)*.68;
-  }
-  if(pulse>0. && pulse<1.){
-    float crest=length(P.xy)-1.65*pulse;
-    col+=(dye*.45+ice*.26)*line(crest,.105)+ice*.4*line(crest,.022);
-  }
   float grain = fract(52.982 * fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
   col+=.036*(grain-.5);
   vec3 ocean = vec3(col.b*.70,col.g*.56+col.r*.54,col.r*.25+col.b*.84);
@@ -200,45 +186,6 @@ void main(){
   }
   color=vec4(col,1.);
 }`;
-
-
-// A curled, heart-shaped petal with a rolled edge. Reuse its mesh for every
-// drifting sheet, so the rose and the scattered glass share one depth buffer.
-function withPetal([flower, triangles]) {
-  const cols=32, rows=18, start=flower.length/9;
-  const vertices=new Float32Array(flower.length+(cols+1)*(rows+1)*9);
-  vertices.set(flower);
-  const elements=new triangles.constructor(triangles.length+6*rows*cols);
-  elements.set(triangles);
-  let e=triangles.length;
-  function sheet(s,t) {
-    const x=(s*2-1), f=Math.sin(Math.PI*t*.84);
-    const width=.05+.71*Math.pow(Math.max(.00001,f),.76);
-    const tip=t**4;
-    return [x*width+.13*t*t,
-      1.8*t-.91-.35*x*x*tip-.1*Math.exp(-32*x*x)*tip,
-      .43*x*x*width+.18*x*t+.52*t*t-.64*tip+.055*Math.sin(x*7+.5)*tip];
-  }
-  for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
-    const u=i/cols,v=j/rows,id=start+j*(cols+1)+i;
-    const a=sheet(u,v),b=sheet(u+.001,v),c=sheet(u,v+.001);
-    const [x,y,z]=b.map((p,k)=>p-a[k]),[l,m,n]=c.map((p,k)=>p-a[k]);
-    const normal=[y*n-z*m,z*l-x*n,x*m-y*l],len=Math.hypot(...normal)||1;
-    vertices.set([...a,...normal.map(q=>q/len),u,v,.88],id*9);
-    if(i<cols&&j<rows){
-      const next=id+cols+1;
-      elements.set([id,id+1,next,id+1,next+1,next],e);
-      e+=6;
-    }
-  }
-  return [vertices,elements];
-}
-
-// Coordinates are in the flower's local frame, positive Y up.
-const garden=[
-  [-.82,.64,.14],[-.43,.94,.068],[.79,.77,.097],[1.02,.12,.061],
-  [.88,-.57,.156],[.53,-.90,.055],[-.69,-.8,.103],[-1.03,-.39,.157],[-1.12,.2,.042]
-];
 
 // A small, self-contained WebGL pass. Keep the matching still underneath the canvas
 // until the first frame is ready and whenever the browser reclaims the context.
@@ -260,12 +207,7 @@ export function renderer(canvas) {
   }
   gl.useProgram(program);
   const mobile = canvas.clientWidth < 520;
-  const flower = mobile ? mesh(52,26) : mesh(68,34);
-  const count=flower[1].length;
-  const [vertices,elements]=withPetal(flower);
-  const kind=elements.BYTES_PER_ELEMENT===2 ? gl.UNSIGNED_SHORT : gl.UNSIGNED_INT;
-  const drift=gl.getUniformLocation(program,'drift'), lens=gl.getUniformLocation(program,'lens');
-  const pulse=gl.getUniformLocation(program,'pulse');
+  const [vertices, elements] = mobile ? mesh(52,26) : mesh(68,34);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
@@ -278,21 +220,12 @@ export function renderer(canvas) {
   const angles = gl.getUniformLocation(program, 'pose');
   const tone = gl.getUniformLocation(program, 'palette');
   const progress = gl.getUniformLocation(program, 'unfolding');
-  let quality = 1, wide = false, compact = false;
+  let quality = 1;
   function resize() {
-    const side=canvas.parentElement.clientWidth;
-    if(!side) return;
-    wide=innerWidth>760;
-    compact=wide && innerWidth<=1180;
-    const ratio=wide?1.32:1;
-    const w=Math.round(Math.min(mobile?790:1152,side*Math.min(devicePixelRatio,1.9))*quality);
-    const width=Math.round(w*ratio);
-    canvas.style.width=ratio*100+'%';
-    canvas.style.left=(1-ratio)*50+'%';
-    gl.uniform2f(lens,1/ratio,1);
-    if(width!==canvas.width||w!==canvas.height){
-      canvas.width=width; canvas.height=w;
-      gl.viewport(0,0,width,w);
+    const w = Math.round(Math.min(mobile ? 790 : 1152, canvas.clientWidth * Math.min(devicePixelRatio,1.9))*quality);
+    if (w !== canvas.width && w > 0) {
+      canvas.width = canvas.height = w;
+      gl.viewport(0,0,w,w);
     }
   }
   resize();
@@ -303,43 +236,12 @@ export function renderer(canvas) {
       quality = .7;
       resize();
     },
-    draw(x,y,z,open,shade,phase=1,time=0,spin=0,scroll=0,burst=1,arrival=1) {
+    draw(x,y,z,open,shade,phase=1) {
       gl.uniform1f(progress,phase);
       gl.uniform4f(angles,x,y,z,open);
       gl.uniform1f(tone,shade);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      gl.uniform4f(drift,0,0,0,0);
-      gl.uniform1f(pulse,Math.min(1,burst*1.7));
-      gl.drawElements(gl.TRIANGLES,count,kind,0);
-      if(phase<1 || arrival<=0) return;
-      const {sin,cos}=Math;
-      const drawSheet=(a,b,c,s,rx,ry,rz)=>{
-        gl.uniform4f(drift,a,b,c,s);
-        gl.uniform4f(angles,rx,ry,rz,0);
-        gl.drawElements(gl.TRIANGLES,elements.length-count,kind,count*elements.BYTES_PER_ELEMENT);
-      };
-      const wave=sin(burst*Math.PI);
-      const travel=1-(1-arrival)**3;
-      for(let i=0;i<garden.length;i++){
-        const [u,v,s]=garden[i],t=time*(.34+i*.019)+i*4.12;
-        const depth=.35*sin(t)+.15;
-        const reach=(.64+.36*travel)*(1+.12*wave);
-        const angle=.066*sin(t)+.13*sin(spin)+.41*(1-travel)+scroll*.24;
-        const a=(u*cos(angle)-v*sin(angle))*reach+.045*cos(t)+(y-.26)*depth;
-        const b=(v*cos(angle)+u*sin(angle))*reach+.05*sin(t)+scroll*(depth-.36)-(x+.31)*depth;
-        const size=s*travel*(1+depth*.28);
-        const lim=1.09-depth*.1-size*1.14;
-        const side=compact?lim-.05:wide?lim+.24:lim;
-        drawSheet(Math.max(-side,Math.min(side,a)),Math.max(-lim,Math.min(lim,b)),depth,size,.75*sin(t)+wave*2,.79*cos(t*.62)+spin,-i*2.4+.68*sin(t)+spin*.45+wave);
-      }
-      if(burst<1){
-        for(let i=0;i<10;i++){
-          const a=i*2.39996+spin*.35+burst*.89;
-          const radius=.32+burst*(.83+.19*(i%3));
-          drawSheet(radius*cos(a),radius*sin(a)-burst**2*.22,.68+.13*sin(i),
-            (.046+.016*(i%4))*wave*Math.max(0,Math.min(1,(1.05-radius)*6)),i+burst*4,2*i-burst*5,a-1.6+burst);
-        }
-      }
+      gl.drawElements(gl.TRIANGLES, elements.length, elements.BYTES_PER_ELEMENT === 2 ? gl.UNSIGNED_SHORT : gl.UNSIGNED_INT, 0);
     }
   };
 }

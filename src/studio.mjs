@@ -129,9 +129,38 @@ const lace = `<svg class="lace" aria-hidden="true" viewBox="-200 -200 400 400" s
    `<ellipse cx="70" rx="${111-i*3}" ry="${64-i*3}" transform="rotate(${i*1.6})"/>`).join('')}</g></defs>
   ${Array.from({length:8},(_,i)=>`<use href="#filament" transform="rotate(${i*45})"/>`).join('')}
 </svg>`;
+const worlds = [
+  ['Web','Sites','vitrines','Montrez vos réalisations et donnez à vos visiteurs un chemin direct vers le devis.','Créer mon site','/creer-site-web',tools[0]],
+  ['Boutique','Boutiques','en ligne','Du prénom gravé au panier, découvrez comment personnaliser un cadeau directement sur la fiche produit.','Voir Yvette','/realisations/yvette-est-unique',tools[1]],
+  ['Apps','Applications','web','Inspecter un bien, organiser une intervention ou créer son CV. Explorez les applications du studio.','Voir les applications','/applications',grid],
+  ['Logiciel','Logiciels','métier','Réservations, files d’attente et scores en direct. Entrez dans les coulisses d’un bowling avec Lanevo.','Découvrir Lanevo','/#logiciel',tools[3]],
+  ['Concepts','Expériences','immersives','Explorez une brasserie ou un bowling à travers deux concepts interactifs imaginés par le studio.','Voir les concepts','/concept',icon('<path d="M12 2 3 7v10l9 5 9-5V7L12 2ZM3 7l9 5 9-5m-9 5v10"/>')]
+];
+const corolla = `<div id="corolla" role="group" aria-label="Les cinq univers du studio" inert>
+  ${worlds.map(([name,first,last,body,cta,url,symbol],i)=>`<div class="stalk" style="--base:${72*i}deg;--delay:${i*42}ms;--tint-shift:${[0,14,-30,-57,32][i]}deg">
+    <button class="leaf" type="button" aria-label="${first} ${last}" aria-pressed="${i===0}">
+      <span class="leaf-label">${symbol}${name}</span>
+    </button>
+  </div>`).join('')}
+</div>`;
+const chapters = `<div class="chapters" hidden>
+  <p class="kicker">Les univers <span>·</span> <b>01 / 05</b></p>
+  <div class="descriptions" aria-live="polite" aria-atomic="true">${worlds.map(([,first,last,body,cta,url],i)=>`
+    <div class="chapter"${i?' hidden':''}>
+      <h2>${first} <em>${last}.</em></h2>
+      <p class="intro">${body}</p>
+      <a class="button" href="${url}">${cta} ${icon('<path d="M5 19 19 5M6 5h13v13"/>')}</a>
+    </div>`).join('')}
+  </div>
+  <div class="turns">
+    <button type="button" aria-label="Pétale précédent">${icon('<path d="M20 12H4m7-7-7 7 7 7"/>')}</button>
+    <button type="button" aria-label="Pétale suivant">${icon('<path d="M4 12h16m-7-7 7 7-7 7"/>')}</button>
+  </div>
+</div>`;
 const sculpture = `<div class="art">
   ${silk}
   <div class="orbit" aria-hidden="true"><div class="path"><span></span><span></span></div></div>
+  ${corolla}
   <div class="bloom">
     <img src="/assets/rose-cristal.webp" width="1100" height="1100" fetchpriority="high" alt="Rose sculptée en verre aux reflets irisés">
     <canvas aria-hidden="true"></canvas>
@@ -139,7 +168,7 @@ const sculpture = `<div class="art">
   <div class="dust" aria-hidden="true">${'<i></i>'.repeat(8)}</div>
 </div>`;
 const controls = `<div class="art-controls" hidden>
-  <button type="button" class="scatter" hidden><span aria-hidden="true">✧</span> Envolée de pétales</button>
+  <button type="button" class="explore" aria-expanded="false" aria-controls="corolla"><span aria-hidden="true">✧</span> <span class="explore-name">Ouvrir la rose</span></button>
   <div role="group" aria-label="Couleur de la rose" class="tones">${colorways.map((name,i)=>`<button type="button" data-tone="${i}" aria-label="${name}" title="${name}" aria-pressed="${i === 0}"><span></span></button>`).join('')}</div>
   <button type="button" class="motion" aria-label="Mettre l’animation en pause" title="Mettre l’animation en pause">${pause}${play}</button>
 </div>`;
@@ -152,6 +181,7 @@ const home = `<section class="scene" aria-labelledby="opening-title">
       <p class="intro">Le studio numérique des professionnels de terrain. Sites web, boutiques en ligne et logiciels métier.</p>
       <div class="actions"><a class="button" href="#realisations">${grid}Voir mes réalisations</a><a href="#metiers" class="text-link">Votre métier</a></div>
     </div>
+    ${chapters}
     ${sculpture}
     <div class="deck"><a class="scroll-link" href="#metiers">${mouse}Défiler</a>${controls}</div>
   </div>
@@ -325,7 +355,7 @@ export function studioPage({url,title,description,body,schema=[],noindex=false})
     credits:body.includes('/assets/toulouse-garonne.webp') ? credits : '', robots:noindex?'noindex, follow':'index, follow, max-image-preview:large',
     title:esc(title), description:esc(description),canonical,body:editorial ? content.replaceAll('href="/web#contact"', 'href="/contact"').replaceAll('href="/web#about"', 'href="/#studio"').replaceAll('href="/web#portfolio"', 'href="/realisations"').replaceAll('href="/web"', 'href="/"') : content,
     layout:url==='/'?'front':editorial?'case editorial':url.startsWith('/realisations/')?'case':'inner',
-    extraHead:url==='/' ? entry+'<link rel="stylesheet" href="/lanevo/section.css"><script type="module" src="/lanevo/gallery.js"></script><link rel="preload" href="/assets/rose-cristal.webp" as="image"><link rel="modulepreload" href="/assets/rose.js?v=petales1">' : (url==='/blog'||url.startsWith('/blog/'))?'<link rel="stylesheet" href="/journal-roseval.css"><script type="module" src="/journal-roseval.js"></script>':url==='/contact'?'<script type="module" src="/assets/main.js?v=contacts-2"></script>':'',
+    extraHead:url==='/' ? entry+'<link rel="stylesheet" href="/lanevo/section.css"><script type="module" src="/lanevo/gallery.js"></script><link rel="preload" href="/assets/rose-cristal.webp" as="image"><link rel="modulepreload" href="/assets/rose.js?v=univers1">' : (url==='/blog'||url.startsWith('/blog/'))?'<link rel="stylesheet" href="/journal-roseval.css"><script type="module" src="/journal-roseval.js"></script>':url==='/contact'?'<script type="module" src="/assets/main.js?v=contacts-2"></script>':'',
     graph:JSON.stringify({'@context':'https://schema.org','@graph':graph}).replaceAll('<','\\u003c'),
     navigation:nav.map(([href,label])=>`<a href="${href}"${(url===href || (href!=='/' && url.startsWith(href+'/')))?' aria-current="page"':''}>${label}</a>`).join('')
   };

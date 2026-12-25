@@ -94,43 +94,87 @@ function animateRose(scene,reduced) {
   let still = reduced.matches, visible = true, frame = 0, last = 0, time = 0;
   let targetTone = 0, tone = 0, targetSpin = 0, spin = 0;
   let tiltX = 0, tiltY = 0, x = 0, y = 0, drag = null, gpu = null;
-  let slowFrames = 0, scroll=0, burst=1;
-  let arrival=still?1:0;
-  const release = scene.querySelector('.scatter');
-  release.addEventListener('click',scatter);
-  let crystal;
-  function fallbackGlass(){
-    if(!crystal){
-      const style=document.createElement('link');
-      style.rel='stylesheet';
-      style.href='/assets/crystal.css?v=1';
-      document.head.append(style);
-      crystal=document.createElement('div');
-      crystal.className='crystal';
-      crystal.setAttribute('aria-hidden','true');
-      for(let i=0;i<8;i++) crystal.append(document.createElement('i'));
-      scene.querySelector('.art').append(crystal);
-    }
-    crystal.hidden=false;
-  }
-  function scatter(){
-    if(still || active) return;
-    if(gpu){burst=0; request();return;}
-    if(!crystal || !crystal.animate)return;
-    for(const [i,p] of Array.from(crystal.children).entries()){
-      const dx=crystal.clientWidth/2-p.offsetLeft,dy=crystal.clientHeight/2-p.offsetTop;
-      p.getAnimations().filter(a=>a.id==='spray').forEach(a=>a.cancel());
-      p.animate([
-        {translate:(dx*.78-p.offsetWidth/2)+'px '+(dy*.78-p.offsetHeight/2)+'px',scale:.1,rotate:'0deg',opacity:0},
-        {opacity:1,offset:.24},
-        {translate:(-dx*.12-p.offsetWidth/2)+'px '+(-dy*.12-p.offsetHeight/2)+'px',scale:1.16,offset:.63},
-        {translate:'-50% -50%',scale:1,rotate:getComputedStyle(p).rotate,opacity:1}
-      ],{id:'spray',duration:1150+i*55,easing:'cubic-bezier(.16,.67,.22,1)'});
-    }
-  }
+  let slowFrames = 0;
   // Drive the opening and the interactive rose on one clock and one canvas.
   const logo = scene.querySelector('.opening-logo');
   const art = scene.querySelector('.art');
+  const petals=[...art.querySelectorAll('.leaf')];
+  const wheel=art.querySelector('#corolla');
+  const explore=scene.querySelector('.explore');
+  const chapters=scene.querySelector('.chapters');
+  const pages=Array.from(chapters.querySelectorAll('.chapter'));
+  const [prev,next]=chapters.querySelectorAll('.turns button');
+  let opened=false, index=0, angle=0, touch=null, aperture=0;
+  function select(i){
+    const n=petals.length;
+    i=(i+n)%n;
+    let steps=i-index;
+    if(Math.abs(steps)>n/2) steps-=Math.sign(steps)*n;
+    angle-=steps*360/n;
+    if(!still) targetSpin-=steps*.48;
+    index=i;
+    art.style.setProperty('--turn',angle+'deg');
+    scene.style.setProperty('--world-hue',petals[i].parentNode.style.getPropertyValue('--tint-shift'));
+    chapters.querySelector('b').textContent='0'+(i+1)+' / 05';
+    petals.forEach((p,j)=>{
+      p.setAttribute('aria-pressed',String(i===j));
+      pages[j].hidden=i!==j;
+    });
+    if(!still){
+      for(const part of pages[i].children){
+        part.animate([{opacity:0,translate:(steps<0?-14:14)+'px 5px'},{opacity:1,translate:'0px 0px'}],
+          {duration:470,easing:'cubic-bezier(.15,.8,.25,1)'});
+      }
+    }
+  }
+  function toggleWorld(){
+    finish();
+    opened=!opened;
+    scene.classList.toggle('exploring',opened);
+    chapters.hidden=!opened;
+    wheel.inert=!opened;
+    explore.setAttribute('aria-expanded',String(opened));
+    bloom.setAttribute('aria-expanded',String(opened));
+    bloom.setAttribute('aria-label',opened?'Refermer la rose':'Ouvrir la rose pour explorer les cinq univers. Faites glisser pour tourner.');
+    explore.querySelector('.explore-name').textContent=opened?'Refermer':'Ouvrir la rose';
+    if(opened) select(index);
+    if(opened) petals[index].focus({preventScroll:true});
+    else bloom.focus({preventScroll:true});
+    request();
+  }
+  petals.forEach((p,i)=>p.addEventListener('click',()=>select(i)));
+  prev.addEventListener('click',()=>select(index-1));
+  next.addEventListener('click',()=>select(index+1));
+  explore.addEventListener('click',toggleWorld);
+  scene.addEventListener('keydown',e=>{
+    if(!opened)return;
+    if(e.key==='Escape'){toggleWorld();return;}
+    if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+    e.preventDefault();
+    select(e.key==='Home'?0:e.key==='End'?4:index+(e.key==='ArrowRight'?1:-1));
+    petals[index].focus({preventScroll:true});
+  });
+  let suppress=false;
+  art.addEventListener('pointerdown',e=>{
+    suppress=false;
+    if(opened && e.isPrimary){
+      touch={id:e.pointerId,x:e.clientX,y:e.clientY};
+      e.target.setPointerCapture?.(e.pointerId);
+    }
+  });
+  art.addEventListener('pointerup',e=>{
+    if(!opened||touch?.id!==e.pointerId)return;
+    const dx=e.clientX-touch.x;
+    if(Math.abs(dx)>28 && Math.abs(dx)>Math.abs(e.clientY-touch.y)){
+      select(index+(dx<0?1:-1));
+      suppress=true;
+    }
+    touch=null;
+  });
+  art.addEventListener('click',e=>{
+    if(suppress && e.detail){e.stopPropagation();suppress=false;}
+  },true);
+  bloom.addEventListener('click',toggleWorld);
   const listeners = new AbortController();
   let active = !!root.dataset.opening, ready = false, started;
   // Only for browsers without WebGL2. These 48 frames are rendered from
@@ -252,14 +296,10 @@ function animateRose(scene,reduced) {
     x += (tiltX-x)*ease;
     y += (tiltY-y)*ease;
     tone += (targetTone-tone)*ease;
-    if(!still){
-      burst=Math.min(1,burst+dt/1.76);
-      arrival=Math.min(1,arrival+dt/1.3);
-      scroll+=(Math.min(1,Math.max(0,scrollY/innerHeight))-scroll)*ease;
-    }
+    aperture += (Number(opened)-aperture)*ease;
     if (gpu) {
       gpu.draw(-.31 + .115*Math.sin(time*.46) + y, .26+.145*Math.sin(time*.31)+x,
-        -.42 + spin + time*.061, .5*Math.sin(time*.65)+.32*Math.sin(Math.PI*burst), tone,1,time,spin,scroll,burst,arrival);
+        -.42 + spin + time*.061, .5*Math.sin(time*.65)+1.05*aperture, tone);
       if (!bloom.classList.contains('rendering')) bloom.classList.add('rendering');
     } else {
       bloom.style.setProperty('--angle', spin+'rad');
@@ -270,12 +310,10 @@ function animateRose(scene,reduced) {
   function motion(value) {
     if (value) finish();
     still = value;
-    if(still) crystal?.getAnimations({subtree:true}).filter(a=>a.id==='spray').forEach(a=>a.cancel());
-    release.hidden=still || (!gpu && !crystal?.animate);
     scene.classList.toggle('still', still);
     switcher.title = still ? 'Activer l’animation' : 'Mettre l’animation en pause';
     switcher.setAttribute('aria-label', switcher.title);
-    if (still) { arrival=1; burst=1; tiltX = x; tiltY = y; targetSpin = spin; }
+    if (still) { tiltX = x; tiltY = y; targetSpin = spin; }
     request();
   }
   scene.querySelector('.art-controls').hidden = false;
@@ -285,26 +323,25 @@ function animateRose(scene,reduced) {
   buttons.forEach((button,i) => button.addEventListener('click', () => {
     finish();
     targetTone = i;
-    scatter();
     root.dataset.tone = String(i);
     buttons.forEach(b => b.setAttribute('aria-pressed',String(b===button)));
     request();
   }));
   bloom.tabIndex = 0;
-  bloom.addEventListener('pointerup',e=>{
-    if(drag?.id===e.pointerId && Math.abs(e.clientX-drag.x)<8) scatter();
-  });
-  bloom.setAttribute('role','group');
-  bloom.setAttribute('aria-label','Rose en trois dimensions. Faites glisser ou utilisez les flèches du clavier pour la tourner. Touchez la rose ou appuyez sur Entrée pour disperser les pétales.');
+  bloom.setAttribute('role','button');
+  bloom.setAttribute('aria-expanded','false');
+  bloom.setAttribute('aria-controls','corolla');
+  bloom.setAttribute('aria-label','Ouvrir la rose pour explorer les cinq univers. Faites glisser pour tourner.');
   bloom.addEventListener('keydown',e => {
-    if (e.key==='Enter'||e.key===' '){e.preventDefault();scatter();return;}
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)toggleWorld();return;}
+    if(opened)return;
     if (!['ArrowLeft','ArrowRight','Home'].includes(e.key)) return;
     e.preventDefault();
     targetSpin = e.key==='Home' ? (gpu ? -time*.061 : 0) : targetSpin + (e.key==='ArrowRight' ? -.39 : .39);
     request();
   });
   bloom.addEventListener('pointerdown',e => {
-    if (!e.isPrimary || e.button !== 0) return;
+    if (opened || !e.isPrimary || e.button !== 0) return;
     drag = {id:e.pointerId,x:e.clientX,angle:spin};
     bloom.setPointerCapture(e.pointerId);
   });
@@ -312,6 +349,7 @@ function animateRose(scene,reduced) {
   scene.addEventListener('pointermove',e => {
     if (active) return;
     if (drag && drag.id === e.pointerId) {
+      if(Math.abs(e.clientX-drag.x)>7)suppress=true;
       targetSpin = drag.angle - (e.clientX-drag.x)*.012;
       request();
     } else if (!still && e.pointerType==='mouse') {
@@ -327,18 +365,15 @@ function animateRose(scene,reduced) {
     last = 0;
     request();
   }).observe(bloom);
-  const resizeArt = () => { gpu?.resize(); request(); };
-  window.addEventListener('resize', resizeArt, {passive:true});
-  if ('ResizeObserver' in window) new ResizeObserver(resizeArt).observe(art);
+  const resizeArt=()=>{gpu?.resize();request();};
+  window.addEventListener('resize',resizeArt,{passive:true});
+  if('ResizeObserver' in window)new ResizeObserver(resizeArt).observe(art);
   async function load() {
     try {
-      const {renderer} = await import('/assets/rose.js?v=petales1');
+      const {renderer} = await import('/assets/rose.js?v=univers1');
       gpu = renderer(canvas);
     } catch { gpu=null; }
-    if(!gpu) fallbackGlass();
-    else if(crystal) crystal.hidden=true;
     if (!gpu && active && root.dataset.opening) loadFilm();
-    release.hidden=still || (!gpu && !crystal?.animate);
     ready = true;
     request();
   }
@@ -347,8 +382,6 @@ function animateRose(scene,reduced) {
     finish();
     gpu=null;
     bloom.classList.remove('rendering');
-    fallbackGlass();
-    release.hidden=still || !crystal.animate;
   });
   canvas.addEventListener('webglcontextrestored', load);
   load();
