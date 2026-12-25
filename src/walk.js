@@ -59,7 +59,7 @@ export function navigator3D(portal,camera,draw,reduce,activeIndex,onMode){
  window.addEventListener('blur',release);document.addEventListener('visibilitychange',release);
  return {
   get active(){return walking},
-  release,
+  freeze(){release();dir=angle;tilt=pitch},
   stop(){mode(false);phase=1;release()},
   home(){spawn();draw()},
   adjust(delta){zoom=clamp(zoom+delta,-.14,.36);draw()},

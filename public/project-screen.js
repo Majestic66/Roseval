@@ -9,7 +9,7 @@ export function projectBrowser(portal,getStage,reduced){
  const clamp=x=>Math.min(1,Math.max(0,x)),smooth=x=>clamp(x)**2*(3-2*clamp(x));
  let open=false,leaving=false,progress=0,raf=0,timeout=0,flight,source,link,cached,box,landing;
  function clearLoading(){
-  clearTimeout(timeout);busy.hidden=true;retry.hidden=true;panel.classList.remove("loading")
+  clearTimeout(timeout);content.style.backgroundImage='';busy.hidden=true;retry.hidden=true;panel.classList.remove("loading")
  }
  function lanevo(){
   const tabs=document.createElement('div'),page=document.createElement('div'),photo=document.createElement('img');
@@ -57,7 +57,7 @@ export function projectBrowser(portal,getStage,reduced){
   frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms');
   frame.setAttribute('allow','camera \'none\'; microphone \'none\'; geolocation \'none\'; autoplay \'none\'');
   panel.classList.add('loading');busy.querySelector('span').textContent='Chargement du site…';busy.hidden=false;
-  busy.style.backgroundImage='linear-gradient(#08051165,#080511be),url("'+link.querySelector('img').src+'")';
+  content.style.backgroundImage=busy.style.backgroundImage='linear-gradient(#08051165,#080511be),url("'+link.querySelector('img').src+'")';
   timeout=setTimeout(()=>{
    busy.querySelector('span').textContent='Chargement lent';
    retry.hidden=false
@@ -75,6 +75,8 @@ export function projectBrowser(portal,getStage,reduced){
  }
  function paint(){
   const phase=progress,room=flight?.inRoom;
+  // Keep the new site's scripts off the camera's critical path.
+  if(!leaving&&cached!==link&&phase>=(room ? .72 : .55)){load();cached=link}
   const camera=smooth(phase/(room ? .72 : 1));
   if(flight&&flight.progress!==camera)flight.paint(camera);
   const t=smooth(room?(phase-.56)/.44:phase);
@@ -89,12 +91,13 @@ export function projectBrowser(portal,getStage,reduced){
   cancelAnimationFrame(raf);leaving=out;panel.classList.add('in-flight');
   const from=progress,to=out?0:1,begin=performance.now();
   const duration=reduced()?0:(flight?.inRoom?1140:680)*Math.abs(to-from)*(out ? .81 : 1);
+  content.inert=true;
   function step(now){
    const t=duration?clamp((now-begin)/duration):1;
    progress=from+(to-from)*t;paint();
    if(t<1){raf=requestAnimationFrame(step);return}
    panel.classList.remove('in-flight');
-   if(out)finish();else exit.focus({preventScroll:true})
+   if(out)finish();else {content.inert=false;exit.focus({preventScroll:true})}
   }
   step(begin)
  }
@@ -106,11 +109,16 @@ export function projectBrowser(portal,getStage,reduced){
   shell.querySelector('small').textContent=link.origin===location.origin?'Démonstration · Données fictives':link.hostname;
   flight=getStage()?.focusScreen();
   portal.classList.add('browsing');passage.inert=true;shell.hidden=false;
-  if(cached!==link){load();cached=link}
+  panel.dataset.project=link.hostname;
+  if(cached!==link){
+   busy.style.backgroundImage='url("'+link.querySelector('img').src+'")';
+   busy.querySelector('span').textContent='Chargement du site…';busy.hidden=false
+  }
   measure();animate(false)
  }
  function finish(){
-  shell.hidden=true;passage.inert=false;portal.classList.remove('browsing');
+  if(cached!==link)clearLoading();
+  content.inert=false;shell.hidden=true;passage.inert=false;portal.classList.remove('browsing');
   open=false;leaving=false;progress=0;flight?.release();flight=null;
   if(portal.open&&source?.isConnected)source.focus({preventScroll:true})
  }
@@ -129,6 +137,8 @@ export function projectBrowser(portal,getStage,reduced){
  shortcut.onclick=()=>show(portal.querySelector('article:not([hidden]) .webview'),shortcut);
  exit.onclick=close;home.onclick=retry.onclick=load;
  portal.addEventListener('close',reset);
- window.addEventListener('resize',()=>{if(open){measure();paint()}});
+ const reframe=()=>{if(open&&panel.offsetWidth){measure();paint()}};
+ new ResizeObserver(reframe).observe(panel);
+ window.addEventListener('resize',reframe);
  return {get open(){return open},reset,close}
 }

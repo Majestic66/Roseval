@@ -35,27 +35,35 @@ export function theatre(portal){
  const tour=navigator3D(portal,camera,draw,reduce,()=>idx,on=>{screenPress=null;pointer=null;last=0;renderer.shadowMap.needsUpdate=true});
  let materials,finish,shine,display,screenPress,flight;
  const reset=()=>{aim=pitch=dist=0;draw()};
+ let fast=false;
  function resize(){
   const w=host.clientWidth,h=host.clientHeight;
   if(!w||!h)return;
   camera.aspect=w/h;
-  renderer.setPixelRatio(min(devicePixelRatio,1.6,Math.sqrt((lite?360000:host.clientWidth<760?850000:1550000)/(w*h)))*quality);
+  const pixels=lite?(fast?104000:360000):w<760?850000:1550000;
+  renderer.setPixelRatio(min(devicePixelRatio,1.6,Math.sqrt(pixels/(w*h)))*(lite?1:quality));
   renderer.setSize(w,h,false);draw();
  }
  function tick(now){
   frame=0;if(!active||!portal.open||!actor)return;
-  if(flight){flight.paint(flight.progress);return}
+  if(flight){
+   if(flight.inRoom)flight.paint(flight.progress);
+   else {camera.updateProjectionMatrix();renderer.render(scene,camera)}
+   return
+  }
   const elapsed=(now-last)/1000,dt=last?min(.12,elapsed):.016;last=now;
-  if(elapsed>.036&&elapsed<.3&&quality>.64&&++slow===7){quality*=.79;slow=0;materials.degrade();resize()}
+  if(!lite&&elapsed>.036&&elapsed<.3&&quality>.64&&++slow===7){quality*=.79;slow=0;materials.degrade();resize()}
   const ease=reduce()?1:1-Math.exp(-dt*11);
   yaw+=(aim-yaw)*ease;tilt+=(pitch-tilt)*ease;zoom+=(dist-zoom)*ease;
   const entrance=reduce()?0:(1-clamp((now-start)/1480,0,1))**3;
   const moving=actor.update(now,dt,entrance,camera.aspect<.94);
   const step=tour.update(dt);
-  const inside=tour.active&&(idx===2?camera.position.y<2.38:camera.position.z<8.15);
+  const inside=tour.active&&(idx===2?camera.position.y<2.38:idx===1?camera.position.z<8.9:camera.position.z<8.15);
   if(display.visible!==inside){actor.interior?.(inside);display.visible=inside;renderer.shadowMap.needsUpdate=true}
+  const changing=step||moving||entrance>0||Math.abs(aim-yaw)+Math.abs(tilt-pitch)+Math.abs(dist-zoom)>.0005;
+  if(lite&&fast!==changing){fast=changing;resize()}
   camera.updateProjectionMatrix();renderer.render(scene,camera);
-  if(step||moving||entrance>0||Math.abs(aim-yaw)+Math.abs(tilt-pitch)+Math.abs(dist-zoom)>.0005)draw();
+  if(changing)draw();
  }
  function clear(){
   if(!scene)return;
@@ -67,7 +75,7 @@ export function theatre(portal){
  }
  function show(i){
   if(i===idx&&active)return;
-  pointer=null;clear();idx=i;active=true;quality=1;slow=0;last=0;yaw=tilt=zoom=aim=pitch=dist=0;
+  pointer=null;clear();idx=i;active=true;fast=false;quality=1;slow=0;last=0;yaw=tilt=zoom=aim=pitch=dist=0;
   scene=new T.Scene();scene.environment=env||null;scene.environmentIntensity=.43;
   scene.background=new T.Color(['#f2dfc0','#230e26','#0a1823','#100a28','#301529'][i]);
   materials=finishes(scene,renderer,draw,host.clientWidth<850||matchMedia('(pointer:coarse)').matches);
@@ -199,20 +207,29 @@ export function theatre(portal){
   // The actual project capture doubles as a clickable screen at eye level.
   const [x,y,z,rotation,w]=[
    [-4.685,1.66,3.8,PI/2,3.72],[-5.58,.1,.8,PI/2,3.7],[.153,1.15,.22,-PI/2,1.08],
-   [-4.8,2.88,-11.85,0,3.9],[-.26,1.85,7.44,PI,2.12]
+   [-4.8,2.42,-11.85,0,3.9],[-.26,1.85,7.44,PI,2.12]
   ][i];
   const shell=group(x,y,z),image=portal.querySelectorAll('.webview img')[i];
-  const m=glow('white'),h=w*Number(image.getAttribute('height'))/1600;
+  const m=glow('#16101c'),h=w*(i===3?960/1584:9/16);
   shell.rotation.y=rotation;shell.visible=false;
   box(0,0,-.045,w*1.04,h*1.075,.082,mat('#100f13',.22,.55),.023,shell);
-  if(i===4)box(0,-1.23,-.064,.09,1.25,.075,mat('#211a1b'),0,shell);
+  const bracket=mat('#231f23',.34,.52);
+  if(i===0||i===1){
+   const depth=i===0 ? .19 : .77;
+   box(0,0,-.08-depth/2,.27,.25,depth,bracket,0,shell)
+  }
+  if(i===2)box(0,-.49,-.13,.09,.38,.07,bracket,.008,shell);
+  if(i===4){
+   box(0,-1.23,-.064,.09,1.25,.075,bracket,0,shell);
+   box(0,-1.782,-.064,.56,.05,.38,bracket,.018,shell)
+  }
   const face=shape(new T.PlaneGeometry(w,h),m,0,0,.001,shell);
   face.userData.site=true;
   const room=scene;
   image.decode().then(()=>{
    if(scene!==room)return;
    const t=new T.Texture(image);t.needsUpdate=true;t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;
-   m.map=t;m.needsUpdate=true;draw()
+   m.color.set(0xffffff);m.map=t;m.needsUpdate=true;draw()
   }).catch(()=>{m.color.set('#171525');draw()});
   return shell
  }
@@ -225,6 +242,45 @@ export function theatre(portal){
   if(lite)return;
   const m=new T.MeshBasicMaterial({map:shine,color:'#0f0710',depthWrite:false,transparent:true,opacity:power});
   const a=shape(new T.PlaneGeometry(w,d),m,x,y,z);a.rotation.x=-PI/2;a.raycast=()=>{}
+ }
+ // Cut through the slab and cabinet rather than painting a sink on top.
+ // side points away from the cook, towards the stools or the splashback.
+ function sink(x,z,top,side,bowl,tap){
+  const w=.74,d=.442,h=.194;
+  function outline(a,b,width,depth,r){
+   const path=new T.Shape(),l=a-width/2,u=a+width/2,t=-b-depth/2,v=-b+depth/2;
+   path.moveTo(l+r,t);path.lineTo(u-r,t);path.quadraticCurveTo(u,t,u,t+r);
+   path.lineTo(u,v-r);path.quadraticCurveTo(u,v,u-r,v);
+   path.lineTo(l+r,v);path.quadraticCurveTo(l,v,l,v-r);
+   path.lineTo(l,t+r);path.quadraticCurveTo(l,t,l+r,t);return path
+  }
+  function slab(cx,cz,width,depth,y,thickness,material,lip=0){
+   const s=outline(cx,cz,width,depth,lip||.012);
+   s.holes.push(outline(x,z,lip?w:w+.018,lip?d:d+.018,lip?.046:.052));
+   const geo=new T.ExtrudeGeometry(s,{depth:thickness,bevelEnabled:false,curveSegments:lite?3:6});
+   const uv=geo.attributes.uv;
+   for(let i=0;i<uv.count;i++)uv.setXY(i,.5+(uv.getX(i)-cx)/width,.5+(uv.getY(i)+cz)/depth);
+   shape(geo.rotateX(-PI/2),material,0,y-thickness,0)
+  }
+  slab(x,z,w+.046,d+.046,top+.006,h,bowl,.066);
+  box(x,top-h,z,w+.018,.016,d+.018,bowl,.008);
+  const steel=mat('#aaa69e',.31,.72);
+  cyl(x,top-h+.009,z,.057,.058,.005,steel);
+  cyl(x,top-h+.012,z,.042,.043,.004,bowl);
+  cyl(x,top-h+.015,z,.018,.02,.004,steel);
+  for(let i=0;i<8;i++)cyl(x+.03*cos(i*PI/4),top-h+.014,z+.03*sin(i*PI/4),.004,.005,.003,steel);
+  const bx=x+.097,bz=z+side*.304,arch=top+.32;
+  cyl(bx,top+.009,bz,.038,.043,.018,tap);
+  cyl(bx,top+.077,bz,.03,.032,.13,tap);
+  cyl(bx,top+.226,bz,.018,.018,.192,tap);
+  cyl(bx-side*.044,top+.094,bz,.022,.022,.043,tap).rotation.z=PI/2;
+  cyl(bx-side*.06,top+.146,bz,.007,.008,.109,tap);
+  const radius=Math.hypot(bx-x,bz-z)*.5;
+  shape(new T.TorusGeometry(radius,.018,lite?6:12,lite?16:36,PI),tap,(x+bx)/2,arch,(z+bz)/2).rotation.y=Math.atan2(z-bz,bx-x);
+  cyl(x,arch-.05,z,.018,.018,.101,tap);
+  cyl(x,arch-.115,z,.022,.022,.038,tap);
+  cyl(x,arch-.135,z,.017,.017,.005,steel);
+  return slab
  }
  function kitchen(){
  let seed=3819;const rand=()=>((seed=seed*16807%2147483647)/2147483647);
@@ -256,14 +312,18 @@ export function theatre(portal){
  for(let i=0;i<2;i++)box(3.96+i*.49,1.64,-1.83,.48,3.16,.52,oak,.009);
  for(let i=0;i<22;i++)box(-4.84,1.68,-2+i*.21,.19,3.32,.07,oak);
  // Stone island, fluted oak, recessed plinth and waterfall end panels.
- box(.5,.12,.43,3.55,.2,1.17,ink);box(.5,.6,.43,3.7,.85,1.32,oak);
+ box(.5,.12,.43,3.55,.2,1.17,ink);box(.5,.54,.43,3.7,.73,1.32,oak);
+ const cut=sink(1.24,.146,1.1275,1,mat('#353435',.34,.52),bronze);
+ cut(.5,.43,3.7,1.32,1.0225,.1175,oak);
+ for(let i=0;i<4;i++){
+  const x=-.88+i*.92;
+  box(x,.596,-.239,.91,.836,.018,oak,.005);
+  box(x,.945,-.254,.88,.014,.02,ink)
+ }
  for(let i=0;i<60;i++)box(-1.314+i*.061,.6,1.1,.032,.85,.047,oak);
- box(.5,1.075,.59,3.95,.105,1.73,stone,.018);
+ cut(.5,.59,3.95,1.73,1.1275,.105,stone);
  for(let x of [-1.416,2.416])box(x,.54,.59,.112,1.06,1.73,stone,.012);
  box(.5,1.017,1.12,3.74,.015,.028,bronze);
- box(1.24,1.132,.44,.77,.013,.435,ink,.025);
- cyl(1.24,1.316,.17,.018,.018,.39,bronze);cyl(1.24,1.4,.445,.018,.018,.19,bronze);
- shape(new T.TorusGeometry(.137,.018,12,36,Math.PI),bronze,1.24,1.51,.307).rotation.y=Math.PI/2;
  for(let x of [-.25,.78,1.81]){
   cyl(x,.702,1.67,.222,.21,.084,dark);cyl(x,.747,1.67,.218,.221,.042,oak);
   for(let d of [-1,1])for(let f of [-1,1]){let leg=cyl(x+d*.136,.35,1.67+f*.136,.014,.017,.69,ink);leg.rotation.z=d*.09;leg.rotation.x=-f*.09}
@@ -395,8 +455,10 @@ export function theatre(portal){
   for(let x of [.7,1.61])box(x,1,-.56,.075,2,.16,trim);
   box(1.15,2,-.56,.98,.08,.17,trim);
   box(.61,.6,2,.12,1.2,1.35,white);
-  for(let i=0;i<5;i++){box(-2.95+i*.69,.51,-2.14,.68,.94,.71,tile);box(-2.96+i*.69,.78,-1.76,.29,.03,.04,brass)}
-  box(-1.57,1,-2.14,3.54,.08,.8,white);
+  for(let i=0;i<5;i++){box(-2.95+i*.69,.43,-2.14,.68,.78,.71,tile);box(-2.95+i*.69,.89,-1.806,.68,.14,.042,tile);box(-2.96+i*.69,.78,-1.76,.29,.03,.04,brass)}
+  const cut=sink(-1.32,-2.09,1.04,-1,night,metal);
+  cut(-1.57,-2.16,3.43,.662,.96,.14,tile);
+  cut(-1.57,-2.14,3.54,.8,1.04,.08,white);
   box(-1.57,1.53,-2.5,3.54,.48,.06,night);box(-1.57,1.51,-2.44,3.4,.035,.04,warm);
   box(-1.42,.09,.96,3,.04,2.62,textile,.04);
   box(-2.78,.41,.82,.83,.49,2.42,soft,.09);box(-3.15,.85,.82,.24,.89,2.51,soft,.09);
@@ -411,8 +473,6 @@ export function theatre(portal){
   box(2.52,.41,-1.71,1.6,.59,1.2,white,.18);box(2.52,.72,-1.71,1.38,.04,.96,water,.04);
   cyl(3.24,.94,-1.68,.026,.026,.63,metal);box(3.15,1.26,-1.68,.24,.053,.058,metal);
   for(let i=0;i<2;i++)cyl(2.01+i*.13,.83,-2.23,.044,.049,.18+.07*i,i?soft:night);
-  box(-1.32,1.056,-2.13,.77,.038,.45,night,.028);
-  cyl(-1.3,1.22,-2.4,.02,.02,.35,metal);box(-1.3,1.396,-2.29,.044,.04,.24,metal);
   for(let i=0;i<4;i++){cyl(-2.87+i*.18,1.18,-2.24,.071,.071,.27,textile);cyl(-2.87+i*.18,1.33,-2.24,.077,.077,.04,trim)}
   for(let i=0;i<3;i++)box(-1.39,.59+.043*i,.86,.46,.042,.28,i%2?white:night,.01).rotation.y=i*.18;
   for(let j=0;j<16;j++)box(1.75+j*.096,.71,-.34,.04,1.13,.043,trim);
@@ -640,7 +700,7 @@ export function theatre(portal){
  // remain untouched so a reversed flight returns to the exact original pose.
  function focusScreen(){
   if(!actor||!scene||flight)return;
-  pointer=screenPress=null;tour.release();
+  pointer=screenPress=null;tour.freeze();
   const here=camera.position.clone(),orientation=camera.quaternion.clone(),fov=camera.fov;
   const closeUp=display.children.find(o=>o.userData.site);
   const {width,height}=closeUp.geometry.parameters;
@@ -648,6 +708,16 @@ export function theatre(portal){
   const normal=new V(0,0,1).applyQuaternion(turn);
   const centre=closeUp.getWorldPosition(new V()),destination=new V();
   const inRoom=display.visible&&tour.active;
+  // Limit travel to the clear space in front of the monitor. On narrow
+  // screens widen the lens instead of backing through furniture or walls.
+  const limit=[5.18,2.88,1.83,6,3.52][idx];
+  // From a different room the shortcut should not fly through a partition.
+  let obstructed=false;
+  if(inRoom&&(idx===1||idx===2)){
+   const meshes=[];scene.traverseVisible(o=>{if(o.isMesh)meshes.push(o)});
+   const line=new T.Raycaster(here,centre.clone().sub(here).normalize(),.04,here.distanceTo(centre)-.02);
+   obstructed=line.intersectObjects(meshes,false).length>0
+  }
   const state={
    progress:0,inRoom,
    bounds(){
@@ -658,23 +728,34 @@ export function theatre(portal){
    paint(t){
     if(flight!==state)return;
     state.progress=t;
-    camera.position.copy(here);camera.quaternion.copy(orientation);camera.fov=fov;
-    if(inRoom){
-     // Fit the glass in both portrait and landscape, including after a rotation.
-     const reach=max(height/.83,width/(.91*camera.aspect))*.5/Math.tan(fov*PI/360);
-     destination.copy(centre).addScaledVector(normal,reach);
-     camera.position.lerp(destination,t);
-     camera.quaternion.slerp(turn,1-(1-t)**2);
-    }else camera.fov=fov*(1-.18*t);
+    if(!inRoom){
+     // The project card is already on the viewing plane.
+     canvas.style.transform='scale('+(1+.18*t)+')';
+     return
+    }
+    const half=max(height/.83,width/(.91*camera.aspect))*.5;
+    const reach=min(limit,half/Math.tan(fov*PI/360));
+    destination.copy(centre).addScaledVector(normal,reach);
+    let u=t;
+    if(obstructed){
+     canvas.style.opacity=String(1-Math.sin(t*PI)**6);
+     u=t<.5 ? 0 : .88+.12*(2*t-1)
+    }
+    camera.position.lerpVectors(here,destination,u);
+    camera.quaternion.copy(orientation).slerp(turn,1-(1-u)**2);
+    camera.fov=fov+(Math.atan(half/reach)*360/PI-fov)*u;
     camera.updateProjectionMatrix();renderer.render(scene,camera)
    },
    release(){
     if(flight!==state)return;
     camera.position.copy(here);camera.quaternion.copy(orientation);camera.fov=fov;
+    canvas.style.removeProperty('transform');canvas.style.removeProperty('opacity');
     flight=null;last=0;draw()
    }
   };
-  flight=state;return state
+  flight=state;
+  if(lite&&inRoom&&!fast&&!reduce()){fast=true;resize()}
+  return state
  }
  return {show,hide,focusScreen}
 }

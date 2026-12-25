@@ -1,4 +1,4 @@
-import {projectBrowser} from '/project-screen.js?v=studio1';
+import {projectBrowser} from '/project-screen.js?v=studio2';
 // Preserve bookmarks to the studio and its earlier pricing, FAQ and process sections.
 const studioSections = new Set(['hero', 'services', 'portfolio', 'about', 'pricing', 'process', 'testimonials', 'faq', 'contact']);
 function routeStudioBookmark() {
@@ -153,7 +153,7 @@ function animateRose(scene,reduced) {
   let loaded,stage;
   const viewer=projectBrowser(portal,()=>stage,()=>still);
   function prepare(){
-    loaded??=import('/assets/worlds.js?v=studio1').then(module=>{
+    loaded??=import('/assets/worlds.js?v=studio2').then(module=>{
       stage=module.theatre(portal);
       if(portal.open)stage.show(currentRoom);
     }).catch(()=>{
