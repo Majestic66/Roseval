@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-25",
+  "slug": "sortie-structuree-ia-json-gemini",
+  "category": "IA",
+  "title": "Sortie structurée avec Gemini : comment vérifier les données extraites par l’IA ?",
+  "excerpt": "Structurez les réponses de Gemini avec JSON Schema et vérifiez les valeurs avant d’alimenter votre CRM. Un exemple de devis à reproduire.",
+  "image": "/journal/sortie-structuree-ia-json-gemini.webp",
+  "alt": "Deux pierres en verre rose dans un écrin chromé, avec une loupe devant celle qui contient une inclusion violette",
+  "tags": [
+    "Gemini",
+    "Sorties structurées",
+    "JSON Schema",
+    "Extraction de données",
+    "Validation"
+  ],
+  "summary": "Utilisez JSON Schema pour définir les champs et leurs types. Autorisez une valeur nulle quand l’information manque et vérifiez les valeurs extraites contre le message ou les données métier avant toute écriture.",
+  "content": "**Pour exploiter une sortie structurée de Gemini, validez deux choses : le format JSON et la fidélité des valeurs au message d’origine.** Un schéma peut exiger un nombre entier dans le champ Quantité. Si le client écrit « 12 tabourets » et que le modèle renvoie 20, la structure peut être correcte et la fiche de devis rester fausse.\n\n## Un schéma JSON pour une demande de devis\n\nImaginez un atelier qui reçoit le message « Bonjour, je voudrais un devis pour 12 tabourets pour notre terrasse. » Le logiciel doit extraire la quantité et conserver un court passage du message qui permet de la contrôler. Quand la quantité manque ou laisse place au doute, les deux champs prennent la valeur nulle.\n\nVoici un schéma minimal à essayer avec le mode de sortie structurée de l’API Gemini, sur un modèle compatible. Google documente un sous-ensemble de JSON Schema. Vérifiez la liste des champs pris en charge avant d’ajouter des contraintes.\n\n```json\n{\n  \"type\": \"object\",\n  \"properties\": {\n    \"quantite\": {\n      \"type\": [\"integer\", \"null\"],\n      \"description\": \"Quantité unique explicitement demandée. Utiliser null si elle manque ou reste ambiguë.\"\n    },\n    \"extrait\": {\n      \"type\": [\"string\", \"null\"],\n      \"description\": \"Passage exact du message indiquant la quantité. Utiliser null si la quantité est nulle.\"\n    }\n  },\n  \"required\": [\"quantite\", \"extrait\"]\n}\n```\n\nLes deux champs sont obligatoires pour simplifier le traitement. Autoriser **null** indique qu’une valeur peut être inconnue alors même que la clé figure dans la réponse. Pour le message de l’atelier, le résultat attendu est une quantité de **12** avec l’extrait **12 tabourets**.\n\n## Vérifiez les valeurs avant de créer la fiche\n\n1. **Préparez le contexte.** Demandez au modèle d’extraire une seule quantité explicitement demandée, de recopier le passage qui la justifie et de laisser les deux champs à null en cas d’ambiguïté.\n2. **Contrôlez la réponse.** Si l’appel échoue, si la sortie est incomplète ou si les types diffèrent du schéma, envoyez la demande dans une file à revoir.\n3. **Vérifiez la cohérence.** Pour une quantité renseignée, exigez un entier strictement positif et un extrait non vide présent dans le message original. Si le formulaire fournit déjà un champ quantité validé, utilisez-le comme référence.\n4. **Prévoyez la revue.** Pour un premier déploiement, créez un brouillon qui affiche le message à côté de la quantité proposée. L’équipe peut corriger la fiche avant son utilisation.\n\nUne citation exacte prouve que le passage existe. Elle ne prouve pas qu’il décrit la quantité à commander. Dans « J’hésite entre 8 et 12 », les deux nombres sont présents. Un filtre qui cherche simplement un nombre dans le texte laisserait passer une décision que le client n’a pas prise.\n\n## Quatre cas à essayer avant de brancher le CRM\n\n1. **Demande claire.** « Je voudrais 12 tabourets. » Attendu : 12 et un extrait contenant « 12 tabourets ».\n2. **Quantité absente.** « Je voudrais des tabourets pour une terrasse. » Attendu : deux valeurs nulles et une demande à compléter.\n3. **Choix ouvert.** « Je pense à 8 ou 12 tabourets. » Attendu : deux valeurs nulles et une demande à revoir.\n4. **Valeur inventée.** Injectez manuellement une réponse avec 20 et l’extrait « 20 tabourets » pour le premier message. Le JSON respecte les types. Votre contrôle doit bloquer cette réponse, car le passage est absent.\n\nNotez séparément les résultats du contrôle de structure et ceux de la vérification métier. Rejouez ces cas lors d’un changement de modèle, d’instructions ou de schéma. Vous saurez quelle étape corriger si un brouillon devient moins fiable.",
+  "quiz": {
+    "question": "Le message indique « 12 tabourets ». Gemini renvoie 20 et cite « 20 tabourets ». Les deux champs respectent le schéma. Que faire ?",
+    "options": [
+      "Valider la fiche, car les deux types sont conformes",
+      "Diriger la fiche vers une revue, car le passage cité est absent du message",
+      "Relancer le modèle et accepter la valeur si elle revient deux fois"
+    ],
+    "answer": 1,
+    "explanation": "Le schéma contrôle la présence et le type des champs. La comparaison avec le message d’origine permet de repérer ici une information inventée. Répéter une valeur ne la confirme pas."
+  },
+  "takeaways": [
+    "Autorisez null pour signaler une information absente ou ambiguë.",
+    "Vérifiez chaque valeur importante à partir du message d’origine ou d’une donnée métier fiable.",
+    "Testez une réponse au format correct qui contient une valeur fausse."
+  ],
+  "relatedLinks": [
+    {
+      "url": "/blog/securiser-agent-ia-no-code-approbation-humaine",
+      "label": "Prévoir une validation humaine avant une action automatisée"
+    },
+    {
+      "url": "/blog/n8n-eviter-doublons-automatisation",
+      "label": "Enregistrer une demande de devis sans créer de doublon"
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://ai.google.dev/gemini-api/docs/structured-output",
+      "label": "Google AI for Developers — Sorties structurées et validation des valeurs"
+    },
+    {
+      "url": "https://json-schema.org/understanding-json-schema/reference/object",
+      "label": "JSON Schema — Propriétés et champs obligatoires d’un objet"
+    },
+    {
+      "url": "https://json-schema.org/understanding-json-schema/reference/null",
+      "label": "JSON Schema — Valeur nulle et propriété absente"
+    }
+  ]
+}
