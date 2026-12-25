@@ -61,6 +61,22 @@
           "value": "public, max-age=2592000"
         }
       ]
+    },
+    {
+      "source": "/assets/(worlds[.]js|rose[.]js|roseval-home[.]css|portfolio[.]css|portfolio[.]js)",
+      "has": [
+        {
+          "type": "query",
+          "key": "v",
+          "value": "(psi[0-9]+|worker[0-9]+|3)"
+        }
+      ],
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=2592000"
+        }
+      ]
     }
   ],
   "redirects": [

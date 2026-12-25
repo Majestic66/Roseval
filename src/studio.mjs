@@ -243,6 +243,8 @@ if ('IntersectionObserver' in window) {
   document.addEventListener('DOMContentLoaded',()=>{
     const near = new IntersectionObserver(entries=>{
       for (const e of entries) if(e.isIntersecting){
+        const video=e.target.querySelector('video[data-poster]');
+        if(video&&!video.poster)video.poster=video.dataset.poster;
         e.target.classList.remove('waiting-for-scroll');
         near.unobserve(e.target);
       }
@@ -262,6 +264,10 @@ if ('IntersectionObserver' in window) {
       shots.observe(shot);
     }
     page.classList.remove('staging');
+  },{once:true});
+}else{
+  document.addEventListener('DOMContentLoaded',()=>{
+    for(const video of document.querySelectorAll('video[data-poster]')) video.poster=video.dataset.poster;
   },{once:true});
 }
 </script>`;

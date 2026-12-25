@@ -181,7 +181,7 @@ function animateRose(scene,reduced) {
       if(!loaded)warm(i);
       else pendingWarm=setTimeout(()=>warm(i),120);
     }
-    loaded??=import('/assets/worlds.js?v=psi1').then(module=>{
+    loaded??=import('/assets/worlds.js?v=psi2').then(module=>{
       stage=module.theatre(portal,surfaces);
       if(portal.open)stage.show(currentRoom);
       else warm(index);
@@ -267,8 +267,8 @@ function animateRose(scene,reduced) {
     room(i);
     portal.style.opacity='0';
     portal.showModal();
-    stage?.show(currentRoom);
     travel(true);
+    stage?.show(currentRoom);
     if(!still)setTimeout(()=>{if(portal.open&&currentRoom===i)animateRoom()},410);
   }
   function leave(){
@@ -331,7 +331,7 @@ function animateRose(scene,reduced) {
     if(!opened&&visible&&!document.hidden&&allowAhead()&&!loaded&&!primed){
       primed=true;
       const pre=document.createElement('link');
-      pre.rel='modulepreload';pre.href='/assets/worlds.js?v=psi1';
+      pre.rel='modulepreload';pre.href='/assets/worlds.js?v=psi2';
       pre.fetchPriority=early?'low':'high';
       document.head.append(pre);
     }
@@ -632,7 +632,7 @@ function animateRose(scene,reduced) {
     return new Promise(resolve=>{
       const worker=new Worker('/assets/rose.js?v=worker1',{type:'module',name:'Roseval'});
       let busy=false,next,running=false,dead=false;
-      const timer=setTimeout(stop,1450);
+      const timer=setTimeout(stop,3000);
       function send(pose){busy=true;worker.postMessage({draw:pose})}
       const proxy={
         draw(...pose){if(busy)next=pose;else send(pose)},
@@ -682,9 +682,6 @@ function animateRose(scene,reduced) {
         gpu=renderer(canvas);
       }
     } catch { gpu=null; }
-    if(matchMedia('(pointer:coarse)').matches&&(!navigator.connection?.effectiveType||navigator.connection.effectiveType==='4g')){
-      setTimeout(()=>idle(()=>primeEngine(true)),gpu?550:1200);
-    }
     if(gpu){
       const current=gpu;
       idle(()=>{if(gpu===current)current.prepareSpread()});
@@ -701,6 +698,10 @@ function animateRose(scene,reduced) {
     gpu=null;
     cacheViews();request();
     bloom.classList.remove('rendering');
+  }
+  // Don't queue the viewer behind GPU driver startup on phones.
+  if(matchMedia('(pointer:coarse)').matches&&(!navigator.connection?.effectiveType||navigator.connection.effectiveType==='4g')){
+    setTimeout(()=>idle(()=>primeEngine(true)),950);
   }
   // Paint the original monogram before starting GPU initialization.
   if(active)requestAnimationFrame(()=>setTimeout(load,0));

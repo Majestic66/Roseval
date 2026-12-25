@@ -789,6 +789,8 @@ footer nav a {text-decoration:none}
 .art {--turn:0deg;--swing:.65s ease;--hinge:.82s cubic-bezier(.16,.76,.22,1)}
 .bloom {cursor:pointer}
 #corolla {position:absolute;inset:0;z-index:2;transform:rotate(var(--turn));touch-action:pan-y pinch-zoom}
+[data-opening] #corolla {visibility:hidden}
+[data-opening] .art-controls[hidden] {display:flex!important;visibility:hidden}
 .stalk {position:absolute;inset:0;transform:rotate(var(--base))}
 .leaf {
   position:absolute;bottom:67%;left:30%;width:40%;height:31%;

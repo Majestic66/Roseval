@@ -49,8 +49,20 @@ export function theatre(portal,images){
    buildTimer=setTimeout(()=>{
     if(active||portal.open||document.hidden||!document.querySelector('.scene.exploring'))return;
     buildRoom(0);
+    // Allocate the target once, off the tap path. An actual resize or
+    // orientation change is still picked up when the dialog becomes visible.
+    if(!lite){
+     resize(true);
+     // Issue shader links ahead of the tap. Only do this on drivers
+     // supporting background compilation. No hidden animation loop.
+     if(renderer.extensions.has('KHR_parallel_shader_compile')){
+      actor.update(performance.now(),0,reduce()?0:1,camera.aspect<.94);
+      camera.updateProjectionMatrix();
+      renderer.compile(scene,camera)
+     }
+    }
     expiry=setTimeout(()=>{if(!active)clear()},15000);
-   },180)
+   },0)
   }
  }
  host.prepend(canvas);
@@ -69,16 +81,18 @@ export function theatre(portal,images){
   if(!shapes.has(key))shapes.set(key,create());
   return shapes.get(key)
  }
- function resize(){
-  const w=host.clientWidth,h=host.clientHeight;
+ function resize(preparing=false){
+  const w=preparing===true?innerWidth:host.clientWidth;
+  const h=preparing===true?innerHeight:host.clientHeight;
   if(!w||!h)return;
   camera.aspect=w/h;
   const pixels=lite?(fast?104000:360000):w<760?850000:1550000;
   const next=min(devicePixelRatio,1.6,Math.sqrt(pixels/(w*h)))*(lite||resting?1:quality);
   if(w===previousWidth&&h===previousHeight&&next===ratio)return;
-  // setPixelRatio also resizes Three's drawing buffer.
-  if(next!==ratio)renderer.setPixelRatio(next);
-  if(lite||previousWidth!==w||previousHeight!==h)renderer.setSize(w,h,false);
+  if(lite){
+   if(next!==ratio)renderer.setPixelRatio(next);
+   renderer.setSize(w,h,false)
+  }else renderer.setDrawingBufferSize(w,h,next);
   previousWidth=w;previousHeight=h;ratio=next;
   draw();
  }

@@ -36,6 +36,7 @@ export function projectBrowser(portal,getStage,reduced){
    b.onclick=()=>{
     for(const child of tabs.children)child.setAttribute('aria-pressed',String(child===b));
     film.pause();film.hidden=!!a;area.hidden=caption.hidden=!a;
+    if(!a&&!film.poster&&film.dataset.poster)film.poster=film.dataset.poster;
     if(a){
      area.classList.remove('magnified');photo.setAttribute('aria-pressed','false');
      area.scrollTop=area.scrollLeft=0;photo.alt=a.querySelector('img').alt;label.textContent=photo.alt;zoom.textContent='Agrandir';
