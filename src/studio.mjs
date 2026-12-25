@@ -143,11 +143,20 @@ const destinations=[
  ['Lanevo','Piste 01','Choisir une trajectoire et lancer','/#logiciel','#d2bbff',['Gauche','Centre','Droite']],
  ['Amafolia','Concept de brasserie','Choisir une ambiance','/concept#amafolia','#ffce83',['Jour','Soir','Nuit']]
 ];
+const showcases=[
+ ['Site vitrine','/portfolio/ap-design.webp','https://ap-design.store/','Visiter le site'],
+ ['Site de personnalisation','/portfolio/yvette-est-unique.webp','https://yvetteunique.vercel.app/','Visiter le site'],
+ ['Application web','/portfolio/immo-inspect-express.webp','https://immo-inspect-express.vercel.app/','Ouvrir l’application'],
+ ['Logiciel métier','/lanevo/overview.webp','/#logiciel','Voir la démo'],
+ ['Concept de refonte','/concepts/amafolia-accueil.webp','https://amafolia-concept.vercel.app/','Visiter le concept']
+];
 const portal=`<dialog class="portal" aria-label="Les univers de Roseval Design">
  <div class="passage">
   <div class="universe" tabindex="0" role="group" aria-label="Scène 3D. Faites glisser ou utilisez les flèches pour tourner, plus et moins pour zoomer."></div>
   <div class="veil"></div>
-  <div class="pan-tip" aria-hidden="true">${icon('<path d="M2 12h20M7 7l-5 5 5 5m10-10 5 5-5 5"/>')} Glisser pour explorer</div>
+  <button class="walk-switch" type="button" aria-pressed="false">${icon('<circle cx="13" cy="4" r="2"/><path d="m6 12 3-4 4-1 3 4 3 1M13 7l-2 7 4 3 1 5m-5-8-2 5-4 2"/>')}<span>Visite libre</span></button>
+  <div class="walk-pad" aria-hidden="true"><span></span></div>
+  <div class="walk-help">Glissez pour regarder autour de vous</div>
   <button class="return-rose" type="button" autofocus>${flower} Retour à la rose</button>
   <div class="camera-tools">
     <button data-camera aria-label="Éloigner la caméra">−</button>
@@ -155,8 +164,14 @@ const portal=`<dialog class="portal" aria-label="Les univers de Roseval Design">
     <button data-camera aria-label="Rapprocher la caméra">+</button>
   </div>
   ${destinations.map(([title,type,copy,link,color,choices],i)=>`<article hidden class="destination" style="--shine:${color}">
-   <div class="vista"><p class="kicker">${type}</p><h2>${title}<em>.</em></h2></div>
-   <a class="visit3d" href="${link}">Voir le projet ${icon('<path d="M5 19 19 5M6 5h13v13"/>')}</a>
+   <div class="vista">
+    <div class="signature"><p class="kicker">${showcases[i][0]}</p><h2>${title}<em>.</em></h2><p class="maker">Créé par <strong>Roseval Design</strong></p></div>
+    <a class="webview" href="${showcases[i][2]}" ${i!==3?'target="_blank" rel="noopener"':''} aria-label="${showcases[i][3]} · ${title}">
+      <img width="1600" height="900" data-source="${showcases[i][1]}" alt="Capture de ${title}" decoding="async">
+      <span>${showcases[i][3]} ${icon('<path d="M5 19 19 5M6 5h13v13"/>')}</span>
+    </a>
+    ${i===3?'':'<a class="work-link" href="'+link+'">Découvrir le projet →</a>'}
+   </div>
    <div class="actions3d">
     <p>${copy}</p>
     ${i===1?'<input type="text" value="Ava" maxlength="14" autocomplete="off" aria-label="Prénom à graver">':''}

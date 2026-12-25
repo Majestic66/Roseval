@@ -1,9 +1,10 @@
 // CPU path for browsers with no WebGL2. Project the same meshes with a depth
 // buffer, perspective-correct UVs and vertex lighting, at a lower resolution.
-import {Vector3,Matrix3,Matrix4} from 'three';
+import {Frustum,Vector3,Matrix3,Matrix4} from 'three';
 export function softwareRenderer(canvas){
  const ctx=canvas.getContext('2d',{alpha:false}),textures=new WeakMap();
  let dpr=1,w,h,depth,img,px;
+ const frustum=new Frustum();
  const v=new Vector3(),n=new Vector3(),mv=new Matrix4(),normal=new Matrix3();
  let focal;
  function triangle(a,b,c,tex){
@@ -18,7 +19,8 @@ export function softwareRenderer(canvas){
    depth[p]=z;
    let r=a.r*i+b.r*j+c.r*k,g=a.g*i+b.g*j+c.g*k,bv=a.b*i+b.b*j+c.b*k;
    if(tex){
-    const u=(i*a.u+j*b.u+k*c.u)/z,t=(i*a.v+j*b.v+k*c.v)/z;
+    let u=(i*a.u+j*b.u+k*c.u)/z,t=(i*a.v+j*b.v+k*c.v)/z;
+    u-=Math.floor(u);t-=Math.floor(t);
     const q=4*(Math.min(tex.width-1,Math.max(0,u*tex.width|0))+tex.width*Math.min(tex.height-1,Math.max(0,(1-t)*tex.height|0)));
     r*=tex.data[q]/255;g*=tex.data[q+1]/255;bv*=tex.data[q+2]/255
    }
@@ -48,18 +50,26 @@ export function softwareRenderer(canvas){
   depth=new Float32Array(w*h);img=ctx.createImageData(w,h);px=img.data
  },
  render(scene,camera){
-  camera.updateMatrixWorld();scene.updateMatrixWorld();depth.fill(0);
+  camera.updateMatrixWorld();scene.updateMatrixWorld();depth.fill(0);frustum.setFromProjectionMatrix(mv.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
   focal=h*.5*camera.projectionMatrix.elements[5];
   const bg=scene.background.getHex();
   new Uint32Array(px.buffer).fill(0xff000000|((bg&255)<<16)|(bg&65280)|(bg>>16));
   const strength=.48+scene.environmentIntensity*.64;
   scene.traverseVisible(o=>{
    if(!o.isMesh)return;
+   if(!frustum.intersectsObject(o))return;
    const mat=o.material,geo=o.geometry,attributes=geo.attributes,pos=attributes.position,uv=attributes.uv;
    let tex;
    if(mat.map){
     tex=textures.get(mat.map);
-    if(!tex){const c=mat.map.image;tex=c.getContext('2d').getImageData(0,0,c.width,c.height);textures.set(mat.map,tex)}
+    if(!tex){
+     let c=mat.map.image;
+     if(!c.getContext){
+      const temp=document.createElement('canvas');temp.width=Math.min(1024,c.width);temp.height=temp.width*c.height/c.width;
+      const paint=temp.getContext('2d');paint.drawImage(c,0,0,temp.width,temp.height);c=temp
+     }
+     tex=c.getContext('2d').getImageData(0,0,c.width,c.height);textures.set(mat.map,tex)
+    }
    }
    mv.multiplyMatrices(camera.matrixWorldInverse,o.matrixWorld);
    normal.getNormalMatrix(mv);

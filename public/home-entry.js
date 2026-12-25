@@ -151,7 +151,7 @@ function animateRose(scene,reduced) {
   }
   let loaded,stage;
   function prepare(){
-    loaded??=import('/assets/worlds.js?v=planet2').then(module=>{
+    loaded??=import('/assets/worlds.js?v=atelier1').then(module=>{
       stage=module.theatre(portal);
       if(portal.open)stage.show(currentRoom);
     }).catch(()=>{
@@ -162,6 +162,8 @@ function animateRose(scene,reduced) {
   function room(i){
     currentRoom=(i+rooms.length)%rooms.length;
     rooms.forEach((item,j)=>item.hidden=j!==currentRoom);
+    const shot=rooms[currentRoom].querySelector('.webview img');
+    if(!shot.src)shot.src=shot.dataset.source;
     portal.style.setProperty('--light',rooms[currentRoom].style.getPropertyValue('--shine'));
     portal.querySelector('.passage-nav span').textContent='0'+(currentRoom+1)+' / 05';
     portal.scrollTop=0;
@@ -253,6 +255,7 @@ function animateRose(scene,reduced) {
     }
   });
   portal.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{
+    if(a.target==='_blank')return;
     if(portal.open){portal.close();moving=false;camera=0;bloom.style.removeProperty('transform');
       scene.classList.remove('diving');scene.style.removeProperty('--fade');
       wheel.style.removeProperty('opacity');request();}
