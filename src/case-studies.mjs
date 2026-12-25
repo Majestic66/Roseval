@@ -146,8 +146,15 @@ export function screenshotGallery({project,slug,link,image},views,esc) {
 export async function buildCasePages(write,data,esc){
   const origin='https://rosevaldesign.com';
   const crumbs=(items)=>({'@type':'BreadcrumbList',itemListElement:items.map(([name,url],i)=>({'@type':'ListItem',position:i+1,name,item:origin+url}))});
-  const cta='<div class="article-cta"><div><h2>Un projet pour votre entreprise ?</h2><p>Parlez-moi de votre activité et de ce que vous souhaitez permettre à vos visiteurs.</p></div><a class="button primary" href="/contact">Présenter mon projet ↗</a></div>';
   for(const c of caseStudies){
+    const [label,detail,href]=({
+      'ap-design':['Montrer vos chantiers','De la première photo au devis, préparons le site de votre atelier.','/devis-site-internet-artisan'],
+      'fl-renovation':['Présenter vos rénovations','Expliquez votre spécialité et les types de chantier recherchés.','/devis-site-internet-artisan'],
+      'dpc-immobilier':['Équiper votre agence','Décrivez votre parcours de la mise en ligne du bien à la visite.','/contact?besoin=Site%20vitrine&amp;metier=immobilier'],
+      'yvette-est-unique':['Présenter vos produits','Quelles personnalisations vos clients veulent-ils voir avant de commander ?','/contact?besoin=E-commerce'],
+      'cabinet-dentaire':['Présenter votre cabinet','Indiquez les informations pratiques que vos patients recherchent.','/contact?besoin=Site%20vitrine']
+    })[c.slug]||['Un outil pour votre équipe ?','Repérez les tâches répétitives et estimez le temps que vous y consacrez.','/logiciel-metier-sur-mesure'];
+    const cta=`<div class="article-cta"><div><h2>${label}</h2><p>${detail}</p></div><a class="button primary" href="${href}">${href.includes('logiciel')?'Étudier mon besoin':'Préparer mon devis'} ↗</a></div>`;
     const p=data.projects.find(p=>p.title===c.project);
     const t=data.testimonials.find(t=>t.name===({'fl-renovation':'Laurent de FL Rénovation','dpc-immobilier':'David & Phaythoune de DPC Immobilier','ap-design':'Allen de AP Design'}[c.slug]));
     const url='/realisations/'+c.slug;
@@ -160,7 +167,7 @@ export async function buildCasePages(write,data,esc){
         ${c.sections.map(([h,text])=>`<h2>${esc(h)}</h2><p>${esc(text)}</p>`).join('')}
         ${t?`<h2>Le retour du client</h2><blockquote>${esc(t.content)}</blockquote><p>${esc(t.name)}</p>`:''}
         <p class="case-end"><a class="text-link" href="${esc(p.link)}" target="_blank" rel="noopener noreferrer">Visiter le site de ${esc(c.project)} ${out}</a></p>
-        <h2>Pour préparer votre projet</h2><ul><li><a href="/creation-site-web-toulouse">Création de sites web et tarifs</a></li><li><a href="/identite-visuelle-toulouse">Création de logo et d’identité visuelle</a></li><li><a href="/blog/prix-creation-site-vitrine">Comparer les budgets d’un site vitrine</a></li></ul>
+        <h2>Pour préparer votre projet</h2><ul><li><a href="/creer-site-web">Création de sites web et tarifs</a></li><li><a href="/identite-visuelle-toulouse">Création de logo et d’identité visuelle</a></li><li><a href="/blog/prix-creation-site-vitrine">Comparer les budgets d’un site vitrine</a></li></ul>
       </div>${cta}
       <h2>Autres projets</h2><nav class="search-links" aria-label="Autres réalisations">${caseStudies.filter(x=>x!==c).map(x=>`<a href="/realisations/${x.slug}">${esc(x.project)}</a>`).join('')}</nav>
     </article>`;

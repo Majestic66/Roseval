@@ -1,3 +1,4 @@
+import {fieldGuide,software} from './terrain.mjs';
 import {isTrade,localize} from './trades.mjs';
 import {lanevo} from './lanevo.mjs';
 import {readFileSync} from 'node:fs';
@@ -7,10 +8,10 @@ import {brand, contactForm, data, esc, flower, org} from './templates.mjs';
 const shell = readFileSync(new URL('./home.html', import.meta.url), 'utf8');
 const origin = 'https://rosevaldesign.com';
 const services = [
-  ['Site vitrine', 'Présenter votre métier', 'Vos prestations, vos réalisations et un chemin court pour demander un devis. Le site se consulte aussi bien sur téléphone qu’au bureau.'],
-  ['E-commerce', 'Vendre en ligne', 'Un catalogue facile à parcourir, des fiches produits lisibles et un parcours de commande adapté à vos modes de paiement et de livraison.'],
+  ['Site vitrine', 'Présenter votre métier', 'Vos clients peuvent voir vos réalisations, vérifier votre zone d’intervention et demander un devis depuis leur téléphone. Site sur mesure dès 399 € HT.'],
+  ['E-commerce', 'Vendre en ligne', 'Du choix du produit au paiement, je construis le parcours autour de vos stocks, de vos options de personnalisation et de vos livraisons. Boutique dès 900 € HT.'],
   ['SEO et GEO', 'Être trouvé', 'J’organise les pages et rédige avec vous des réponses précises aux questions de vos clients, pour les moteurs de recherche et les assistants IA.'],
-  ['Logiciel métier', 'Simplifier le quotidien', 'Planning, réservations, suivi des demandes… On part de vos usages et on étudie la faisabilité d’un outil sur mesure.']
+  ['Logiciel métier', 'Simplifier le quotidien', 'Quelles informations votre équipe recopie-t-elle plusieurs fois ? Décrivons une journée type pour voir comment relier planning, réservations et suivi des demandes.']
 ];
 const option = value => `<option value="${esc(value)}">${esc(value)}</option>`;
 const nav = [['/','Accueil'], ['/realisations','Réalisations'], ['/applications','Application'], ['/concept','Concept'], ['/services','Services'], ['/#logiciel','Logiciel'], ['/#studio','Le studio'], ['/blog','Journal']];
@@ -122,15 +123,16 @@ const home = `<section class="scene" aria-labelledby="opening-title">
   ${opening}
   <div class="wrap stage">
     <div class="pitch">
-      <p class="kicker">Studio web indépendant <span>·</span> Toulouse</p>
+      <p class="kicker">Studio indépendant <span>·</span> Toulouse</p>
       <h1 id="opening-title"><span>Roseval</span> <em>Design<span>.</span></em></h1>
-      <p class="intro">Je crée des sites web sur mesure, des boutiques en ligne et des logiciels métier.</p>
-      <div class="actions"><a class="button" href="#realisations">${grid}Voir mes réalisations</a><a href="/services" class="text-link">Mes services</a></div>
+      <p class="intro">Le studio numérique des professionnels de terrain. Sites web, boutiques en ligne et logiciels métier.</p>
+      <div class="actions"><a class="button" href="#realisations">${grid}Voir mes réalisations</a><a href="#metiers" class="text-link">Votre métier</a></div>
     </div>
     ${sculpture}
-    <div class="deck"><a class="scroll-link" href="#realisations">${mouse}Défiler</a>${controls}</div>
+    <div class="deck"><a class="scroll-link" href="#metiers">${mouse}Défiler</a>${controls}</div>
   </div>
 </section>
+${fieldGuide()}
 ${gallery(true)}
 ${lanevo}
 <section id="expertises" class="services-home">
@@ -138,7 +140,7 @@ ${lanevo}
     <div data-in><h2>Mes <em>services.</em></h2><a class="text-link" href="/services">Tous les services</a></div>
     <div class="service-rows">${services.map(([name,heading,detail],i)=>`<details name="services" data-in ${i===0?'open':''}>
       <summary>${tools[i]}${name}<span aria-hidden="true"></span></summary>
-      <div><p>${detail}</p><a class="text-link" href="${i===0?'/creer-site-web':'/services#service-'+(i+1)}">${i===0?'Créer un site web':heading}</a></div>
+      <div><p>${detail}</p><a class="text-link" href="${i===0?'/creer-site-web':i===3?'/logiciel-metier-sur-mesure':'/services#service-'+(i+1)}">${i===0?'Créer un site web':heading}</a></div>
     </details>`).join('')}</div>
   </div>
 </section>
@@ -148,7 +150,7 @@ ${lanevo}
     <p class="kicker">Le studio</p>
     <h2 data-in>Indépendant,<br>à <em>Toulouse.</em></h2>
     <div class="author" data-in><img loading="lazy" src="/founder.webp" width="76" height="76" alt="Antonny Freval Ros">
-      <p>Je suis Antonny Freval Ros. Je travaille en direct avec vous, du premier croquis à la mise en ligne de votre site.</p>
+      <p>Je suis Antonny Freval Ros. À l’accueil d’un bowling, j’ai appris à jongler entre les appels, les réservations et les clients au comptoir. C’est de là qu’est né Lanevo. Aujourd’hui, je pars aussi de vos journées de travail pour concevoir votre site ou votre logiciel, partout en France.</p>
     </div>
     <a class="text-link" href="/contact">Me contacter</a>
   </div>
@@ -234,6 +236,7 @@ const conceptPage = concepts.map((concept,index)=>{
       <${tag} class="article-title">${concept.heading}</${tag}>
       <p class="article-excerpt">${esc(concept.intro)}</p>
       <a class="button visit-project" href="${concept.link}" target="_blank" rel="noopener noreferrer">Voir le concept en ligne ${icon('<path d="M5 19 19 5M6 5h13v13"/>')}<span class="sr-only"> (nouvel onglet)</span></a>
+      <p><a class="text-link" href="${index?'/logiciel-metier-sur-mesure':'/contact?besoin=Site%20vitrine&amp;metier=restaurant'}">${index?'Étudier un outil pour mon établissement':'Parler du site de mon restaurant'}</a></p>
       <div class="concept-jump"><a class="text-link" href="#${next.stem}">${index ? 'Revenir à' : 'Voir aussi le'} ${next.project} ${index?'↑':'↓'}</a></div>
     </div>
     ${comparison(concept)}
@@ -247,25 +250,26 @@ const serviceGuides = {
   'Site vitrine': ['/creation-site-web-toulouse', 'Création de sites web à Toulouse'],
   'E-commerce': ['/blog/site-vitrine-vs-ecommerce', 'Site vitrine ou boutique en ligne ?'],
   'SEO et GEO': ['/referencement-local-toulouse', 'Référencement local à Toulouse'],
-  'Logiciel métier': ['/applications', 'Exemples de logiciels sur mesure']
+  'Logiciel métier': ['/logiciel-metier-sur-mesure', 'Estimer le temps passé en ressaisie']
 };
 function serviceGuide(name) {
   const guide = serviceGuides[name];
   return guide ? `<p><a class="text-link" href="${guide[0]}">${esc(guide[1])}</a></p>` : '';
 }
-const servicePage = banner('Expertises · Roseval Design','Services','Un site pour présenter votre travail, une boutique pour vendre ou un outil adapté à votre équipe.') +
+const servicePage = banner('Studio numérique · France entière','Services','Sur un chantier, au comptoir ou en déplacement, que voulez-vous simplifier pour vos clients et votre équipe ?') +
   `<div class="wrap service-list">${services.map(([name,heading,detail],i)=>`<section id="service-${i+1}" data-in>
     <div><p class="kicker">${tools[i]}${name}</p><h2>${heading}</h2></div>
     <div><p>${detail}</p>${i===0?'<p><a class="text-link" href="/creer-site-web">Créer un site web partout en France · Tarifs et étapes</a></p>':''}${serviceGuide(name)}<a class="text-link" href="/contact?besoin=${encodeURIComponent(name)}">${name === 'E-commerce' ? 'Demander un devis e-commerce' : 'Discuter de ce besoin'}</a>${i===0?'<p><a class="text-link" href="/devis-site-internet-artisan">Devis pour artisans du bâtiment</a></p>'+showcaseExample:''}</div>
   </section>`).join('')}</div>`;
 const contact = `<div class="wrap contact-grid">
-  <div class="contact-copy"><p class="kicker">Contact · Toulouse</p>
-  <h1>Parlons de <em>votre projet.</em></h1><p>Quelques mots sur votre activité, votre besoin et votre échéance suffisent pour commencer.</p>
+  <div class="contact-copy"><p class="kicker">Toulouse · France entière</p>
+  <h1>Parlons de <em>votre projet.</em></h1><p>Décrivez votre activité et ce qui vous prend du temps. Je vous réponds directement pour préciser le périmètre et préparer votre devis gratuit.</p>
   <aside><img src="/founder.webp" width="70" height="70" alt=""><div><h2>Antonny Freval Ros</h2><a href="mailto:roseval.design@gmail.com">roseval.design@gmail.com</a><a href="tel:+33668399899">06 68 39 98 99</a></div></aside></div>
-  ${contactForm(option('À définir ensemble')+services.map(([name])=>option(name)).join(''))}
+  ${contactForm(option('À définir ensemble')+services.map(([name])=>option(name)).join('')+option('Refonte'))}
 </div>`;
 export const studioRoutes = new Map([
-  ['/', {title:'Sites web, e-commerce et SEO à Toulouse | Roseval Design',description:'Studio web indépendant à Toulouse. Sites vitrines, boutiques en ligne, SEO et GEO, et développement de logiciels métier sur demande.',body:home}],
+  ['/logiciel-metier-sur-mesure',software],
+  ['/', {title:'Roseval Design | Studio numérique des professionnels de terrain',description:'Sites internet et logiciels métier pour artisans, commerces, restaurants et équipes d’accueil. Studio indépendant à Toulouse, projets dans toute la France.',body:home}],
   ['/services',{title:'Services web, SEO et logiciels métier | Roseval Design',description:'Choisissez votre accompagnement pour créer un site vitrine, une boutique en ligne, travailler votre visibilité ou étudier un logiciel métier.',body:servicePage}],
   ['/contact',{title:'Contact et demande de devis | Roseval Design',description:'Présentez votre projet à Antonny Freval Ros. Contact par formulaire, téléphone ou e-mail pour votre site web, boutique ou logiciel métier.',body:contact}],
   ['/concept',{
@@ -301,6 +305,7 @@ export function studioPage({url,title,description,body,schema=[],noindex=false})
     graph:JSON.stringify({'@context':'https://schema.org','@graph':graph}).replaceAll('<','\\u003c'),
     navigation:nav.map(([href,label])=>`<a href="${href}"${(url===href || (href!=='/' && url.startsWith(href+'/')))?' aria-current="page"':''}>${label}</a>`).join('')
   };
+  if (['/','/contact','/logiciel-metier-sur-mesure'].includes(url)) fields.extraHead+='<link rel="stylesheet" href="/terrain.css"><script defer src="/terrain.js"></script>';
   if (url==='/' || url==='/realisations' || url==='/applications') {
     fields.extraHead += '<link rel="stylesheet" href="/assets/portfolio.css?v=apps1"><script type="module" src="/assets/portfolio.js?v=2"></script>';
   }

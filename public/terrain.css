@@ -1,0 +1,25 @@
+.field{padding-block:var(--space);border-top:1px solid var(--line)}
+.field h2,.rv-soft h1{margin-top:.28em}
+.field-pick:not([hidden]),.field-tail{display:flex;align-items:center;gap:.45rem 1.65rem;flex-wrap:wrap;margin-top:2rem}
+.field-pick{border-bottom:1px solid var(--line)}
+.field-pick button{background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:.8rem 0;font:inherit;cursor:pointer}
+.field-pick button[aria-pressed=true],.field-pick button:hover{color:var(--pink);border-color:currentColor}
+.field-view:not([hidden]){display:grid;grid-template-columns: minmax(0, .86fr) minmax(0, 1fr);align-items:center;gap:7%;margin-top:clamp(2rem,4vw,4rem)}
+.field-view h3{margin:.5em 0;max-width:19ch}
+.field-view p:not(.kicker),.rv-soft p:not(.kicker){font-size:clamp(1.05rem,1.3vw,1.24rem);line-height:1.55;color:var(--muted);margin:1em 0 1.55em;max-width:58ch}
+.field-shot{display:block;color:var(--ink);text-decoration:none}
+.field-shot img{width:100%;aspect-ratio:1.6;object-fit:cover;object-position:top;border-radius:1.2rem;border:1px solid var(--line);box-shadow:0 12px 54px #7e36e91a}
+.field-shot span{display:flex;gap:.5em;justify-content:space-between;margin-top:.85em}
+.field-shot b,.field-shot:hover,.soft-est output{color:var(--pink)}
+.rv-soft h1{font-size:clamp(2.6rem,6.6vw,6.4rem);max-width:19ch}
+.rv-soft h2{font-size:clamp(2.25rem,4vw,4.6rem)}
+.rv-soft section{margin-top:var(--space);border-top:1px solid var(--line);padding-top:3rem}
+.soft-inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:1.4rem;max-width:900px}
+.soft-inputs input{display:block;width:100%;padding:.85rem 1rem;margin-top:.5rem;border-radius:.75rem;border:1px solid var(--line);font-size:1.1rem;background:var(--panel);color:var(--ink)}
+.soft-est output{display:block;margin-top:1.4rem;font-size:clamp(1.6rem,3vw,3rem)}
+.field .button,.rv-soft .button{max-width:100%;white-space:normal}
+#brief-help{font-size:.98rem;color:var(--pink);line-height:1.45}
+@media(max-width:800px){.field-view:not([hidden]){grid-template-columns:minmax(0,1fr);gap:2rem}.field-pick:not([hidden]){gap:0 1.1rem}.field-pick button{font-size:.95rem}.field h2{font-size:clamp(2.2rem,8vw,3.8rem)}.field-tail{gap:1rem}.field-view h3{font-size:2rem}}
+
+.skip:not(:focus){clip-path:inset(50%)}
+.field-shot img{aspect-ratio:16/9}

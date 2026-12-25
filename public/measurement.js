@@ -1,7 +1,7 @@
 /* Only anonymous, allowlisted product events, after an explicit current consent. */
 (function(){
  const id='G-QDJWCJT2G6',key='roseval-consent';let loaded=false;
- const allowed={contact_click:['method'],quote_success:[],quote_start:[],kit_open:['pack'],kit_export:['pack','format']};
+ const allowed={sector_select:['sector'],sector_cta_click:['sector'],contact_click:['method'],quote_success:[],quote_start:[],kit_open:['pack'],kit_export:['pack','format']};
  function consent(){try{const value=JSON.parse(localStorage.getItem(key));return value&&Date.now()>=value.time&&Date.now()-value.time<180*864e5?value.value:null}catch{return null}}
  function attribution(){
   const q=new URLSearchParams(location.search);
@@ -24,7 +24,7 @@
  function cleanReferrer(){try{return new URL(document.referrer).origin+'/'}catch{return ''}}
  function enable(){if(consent()!=='granted'||!['rosevaldesign.com','www.rosevaldesign.com'].includes(location.hostname))return;window['ga-disable-'+id]=false;if(loaded)return;loaded=true;window.dataLayer=window.dataLayer||[];window.gtag=function(){window.dataLayer.push(arguments)};window.gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});window.gtag('js',new Date());const campaign=attribution(),ai=!campaign.campaign_source&&sourceIA();window.gtag('config',id,{...campaign,page_referrer:cleanReferrer(),...(ai?{campaign_source:ai,campaign_medium:'referral',campaign_name:'assistants'}:{}),page_location:location.origin+location.pathname,allow_google_signals:false,allow_ad_personalization_signals:false,cookie_expires:15552000,send_page_view:false});window.gtag('event','page_view',{page_location:location.origin+location.pathname,page_title:document.title});const script=document.createElement('script');script.async=true;script.src='https://www.googletagmanager.com/gtag/js?id='+id;document.head.append(script)}
  function choose(value){if(!['granted','denied'].includes(value))return;try{localStorage.setItem(key,JSON.stringify({value,time:Date.now()}))}catch{return false}document.getElementById('rv-choice')?.remove();if(value==='granted'){if(loaded)window.gtag?.('consent','update',{analytics_storage:'granted'});enable();}else{window['ga-disable-'+id]=true;window.gtag?.('consent','update',{analytics_storage:'denied'});for(const cookie of document.cookie.split(';')){const name=cookie.split('=')[0].trim();if(name.startsWith('_ga')||name==='_gid')for(const domain of ['',location.hostname,'.rosevaldesign.com'])document.cookie=name+'=; Max-Age=0; path=/'+(domain?'; domain='+domain:'')}}return true}
- function track(name,params={}){if(consent()!=='granted'||!Object.hasOwn(allowed,name))return;enable();if(!loaded)return;const safe={};for(const k of allowed[name])if(['cuisinistes','menuisiers','renovateurs','square','portrait','tall','story','wide','social','multiple','phone','email'].includes(params[k]))safe[k]=params[k];window.gtag('event',name,safe)}
+ function track(name,params={}){if(consent()!=='granted'||!Object.hasOwn(allowed,name))return;enable();if(!loaded)return;const safe={};for(const k of allowed[name])if(k==='sector'?['artisan','commerce','restaurant','immobilier','loisirs'].includes(params[k]):['cuisinistes','menuisiers','renovateurs','square','portrait','tall','story','wide','social','multiple','phone','email'].includes(params[k]))safe[k]=params[k];window.gtag('event',name,safe)}
  function translate(node){
   if(document.documentElement.lang!=='en')return;
   const dialog=node.tagName==='DIALOG';

@@ -89,7 +89,7 @@ await fs.writeFile('dist/robots.txt','User-agent: *\nAllow: /\n\nSitemap: https:
 // Rebuild the public Markdown directory from the same pages as the sitemap.
 const clean = value => String(value).replace(/\s+/g,' ').trim().replace(/[\\[\]]/g,'\\$&');
 const guide = ['# Roseval Design','',
-  '> Studio indépendant fondé par Antonny Freval Ros à Toulouse, en Occitanie. Création de sites vitrines et e-commerce, référencement SEO et GEO, identité visuelle et logiciels métier.',''];
+  '> Studio numérique des professionnels de terrain, fondé par Antonny Freval Ros à Toulouse. Accompagnement à distance dans toute la France. Création de sites vitrines et e-commerce, référencement SEO et GEO, identité visuelle et logiciels métier.',''];
 function section(title, routes) {
   const links = routes.filter(route => urls.includes(route)).map(route => {
     const post = posts.get(route);
@@ -100,7 +100,7 @@ function section(title, routes) {
 }
 section('Studio et contact',['/','/contact','/web']);
 if (studioInfo?.email) guide.push('Contact professionnel — '+studioInfo.email+' · '+(studioInfo.telephone || ''),'');
-section('Prestations',['/services','/creer-site-web','/devis-site-internet-artisan','/en/web-design-for-trades','/creation-site-web-toulouse','/referencement-local-toulouse','/identite-visuelle-toulouse','/applications']);
+section('Prestations',['/services','/creer-site-web','/logiciel-metier-sur-mesure','/devis-site-internet-artisan','/en/web-design-for-trades','/creation-site-web-toulouse','/referencement-local-toulouse','/identite-visuelle-toulouse','/applications']);
 for (const offer of studioInfo?.hasOfferCatalog?.itemListElement || []) {
   if (offer.itemOffered?.name && offer.description) guide.push('- '+clean(offer.itemOffered.name)+' — '+clean(offer.description));
 }
@@ -133,7 +133,7 @@ addTopic(studio,'Roseval Design','/',guide[2]+'\n\n'+guide.filter(l=>l.startsWit
 for (const route of urls) {
   const project = route.startsWith('/realisations/');
   const tool = route.startsWith('/outils/');
-  if (!project && !tool && !['/services','/creer-site-web','/devis-site-internet-artisan','/en/web-design-for-trades','/web','/concept','/contact'].includes(route) && !route.endsWith('-toulouse')) continue;
+  if (!project && !tool && !['/services','/creer-site-web','/logiciel-metier-sur-mesure','/devis-site-internet-artisan','/en/web-design-for-trades','/web','/concept','/contact'].includes(route) && !route.endsWith('-toulouse')) continue;
   const html = await fs.readFile(path.join('dist',route,'index.html'),'utf8');
   let main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] || '';
   if (project) main = main.split('class="article-cta"')[0].replace(/<div\s*$/,'');
