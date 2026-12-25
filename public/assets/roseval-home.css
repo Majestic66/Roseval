@@ -784,46 +784,38 @@ footer nav a {text-decoration:none}
   .front #rv-choice {left:44%!important;width:55vw!important}
 }
 
-/* Five hinged petals around the live rose. Keep the labels upright as the wheel turns. */
-.art {--turn:0deg;--swing:.86s cubic-bezier(.22,.74,.15,1);--hinge:.82s cubic-bezier(.16,.76,.22,1)}
-.bloom {transition:scale var(--hinge),rotate var(--hinge);cursor:pointer}
-.exploring .bloom {scale:.335;rotate:46deg;transition-duration:1s}
-#corolla {position:absolute;inset:0;transform:rotate(var(--turn));transition:transform var(--swing);touch-action:pan-y pinch-zoom}
-.stalk {position:absolute;inset:0;transform:rotate(var(--base));perspective:55rem}
+
+/* Invisible hit regions sit directly on the five outer sheets of the mesh. */
+.art {--turn:0deg;--swing:.65s ease;--hinge:.82s cubic-bezier(.16,.76,.22,1)}
+.bloom {cursor:pointer}
+#corolla {position:absolute;inset:0;z-index:2;transform:rotate(var(--turn));touch-action:pan-y pinch-zoom}
+.stalk {position:absolute;inset:0;transform:rotate(var(--base))}
 .leaf {
-  position:absolute;bottom:50%;left:29%;width:42%;height:49%;
-  transform-origin:50% 100%;transform:rotateX(-76deg) scale(.32);
-  opacity:0;transition:opacity .28s,transform .64s cubic-bezier(.48,0,.4,1);
+  position:absolute;bottom:67%;left:30%;width:40%;height:31%;
   display:grid;place-items:center;touch-action:pan-y pinch-zoom;
-  border-radius:50%;clip-path:ellipse(50% 50% at 50% 50%);
+  border-radius:50%;opacity:0;transition:opacity .28s;
 }
-.leaf::before,.leaf::after {
-  content:"";position:absolute;inset:0;
-  background:url('/assets/corolle.webp') center/100% 100% no-repeat;
-  filter:hue-rotate(calc(var(--tint-shift) + var(--palette,0deg))) brightness(.64) saturate(.86);
-  transition:filter .6s;
-}
-.leaf::after {background:radial-gradient(ellipse 42% 34% at 50% 48%,#10091efd 0,#18072ed6 49%,transparent);filter:none}
-.leaf[aria-pressed=true]::before,.leaf:hover::before,.leaf:focus-visible::before {filter:hue-rotate(calc(var(--tint-shift) + var(--palette,0deg))) brightness(1.35) saturate(1.2)}
-[data-tone="1"] .art {--palette:-89deg}
-[data-tone="2"] .art {--palette:70deg}
-.exploring .leaf {
-  pointer-events:auto;opacity:1;transform:rotateX(-8deg) scale(.94);
-  transition:opacity .45s var(--delay),transform var(--hinge) var(--delay);
-}
-.exploring .leaf[aria-pressed=true] {transform:rotateX(0) scale(1.04)}
-.exploring .leaf:hover {transform:rotateX(0) scale(1.02)}
+.exploring .spread .leaf {opacity:1;pointer-events:auto}
 .leaf-label {
-  position:relative;z-index:1;display:grid;justify-items:center;gap:.27em;
-  font-size:clamp(.85rem,1.22vw,1.26rem);letter-spacing:-.02em;color:#eee4ff;
-  transform:rotate(calc(-1 * (var(--base) + var(--turn))));transition:transform var(--swing);
-  text-shadow:0 1px 5px #0e041f,0 1px 10px #0e041f;
+  display:flex;align-items:center;gap:.32em;font-size:clamp(.85rem,1.08vw,1.17rem);
+  transform:rotate(calc(-1 * (var(--base) + var(--turn))));
+  color:white;padding:.51em .82em;border:1px solid #ffedff75;border-radius:4em;
+  background:#180f29d9;box-shadow:0 2px 18px #130628ab;
+  transition:color .25s,background .25s;
 }
-.leaf-label .icon {width:1.55em;height:1.55em}
-.leaf[aria-pressed=true] .leaf-label {color:white}
-.leaf:focus-visible .leaf-label {outline:2px solid white;outline-offset:4px;border-radius:4px}
+.leaf:hover .leaf-label,.leaf[aria-pressed=true] .leaf-label,.leaf:focus-visible .leaf-label {color:#170e23;background:#fff2fb}
+.leaf:focus-visible {outline:none}
+.leaf:focus-visible .leaf-label {outline:2px solid white;outline-offset:4px}
+.bloom.printed canvas.iris-film {opacity:1;transition:none}
+.bloom.printed img {opacity:0;transition:none}
+[data-tone="1"] .iris-film {filter:hue-rotate(-89deg)}
+[data-tone="2"] .iris-film {filter:hue-rotate(70deg)}
+.diving .bloom {z-index:9;animation:none}
+.diving .art {z-index:5;transition:none}
+.diving :is(.chapters,.deck,.dust,.orbit,.silk) {opacity:var(--fade)}
 .exploring .pitch {display:none}
 .chapters,.descriptions,.chapter {display:contents}
+.diving :is(.chapter>*,.turns,.kicker) {opacity:var(--fade)}
 .chapters .kicker {grid-column:1/-1}
 .chapters b {font-weight:400;color:var(--muted)}
 .chapter h2 {grid-column:1/-1;font-size:clamp(4rem,min(7.5vw,13svh),8rem);margin:.23em 0 0 -.03em}
@@ -836,7 +828,7 @@ footer nav a {text-decoration:none}
 .scene.still :is(.leaf,.leaf-label,#corolla,.bloom,.leaf::before) {transition:none}
 @media(min-width:761px){
   .chapters {display:grid;grid-template-columns:minmax(0,1fr);column-gap:1rem;align-items:center;width:44%;z-index:2}
-  .exploring .bloom:hover {scale:.36}
+
 }
 @media(max-width:760px){
   .chapters .kicker {font-size:.77rem;gap:.6rem}
@@ -848,7 +840,7 @@ footer nav a {text-decoration:none}
   .turns {order:4;justify-content:center;margin:.55rem auto 0}
   .turns button {width:2.75rem;height:2.75rem}
   .leaf-label {font-size:clamp(.71rem,3.4vw,.97rem);gap:.15em}
-  .leaf-label .icon {width:1.34em;height:1.34em}
+  .leaf-label .icon {display:none}
   .exploring .art {margin-bottom:0}
   .exploring .deck {margin-top:.7rem}
 }
@@ -859,8 +851,7 @@ footer nav a {text-decoration:none}
  .turns {grid-row:4;grid-column:1;align-self:center;justify-self:start}
  .chapter .button {grid-column:1/-1;grid-row:4;margin-left:7.8rem}
 
- .art {transition:top var(--hinge)}
- .exploring .art {top:52%}
+
 }
 @media(min-width:761px) and (max-width:980px){
  .chapter .button {font-size:.92rem;padding:.9rem 1rem;margin-left:6.4rem}
@@ -873,4 +864,45 @@ footer nav a {text-decoration:none}
  .exploring .art {width:min(97vw,45svh,30rem)}
  .chapter h2 {white-space:nowrap;font-size:min(8vw,3rem)}
  .chapter .intro {max-width:95%;min-height:4.44em}
+}
+
+html:has(.portal[open]) {overflow:hidden}
+.portal {
+  position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;height:100%;
+  max-width:none;max-height:none;overflow:auto;background:#0b0a10;color:white;
+  overscroll-behavior:contain;
+}
+.portal::backdrop {background:transparent}
+.passage {
+  position:relative;isolation:isolate;display:grid;grid-template-rows:auto 1fr auto;
+  min-height:100%;overflow:hidden;padding:clamp(1.3rem,4vw,4rem) 6%;gap:2rem;
+  background:radial-gradient(ellipse at 86% 44%,color-mix(in srgb,var(--light) 28%,transparent),transparent 65%);
+}
+.passage::before {
+  content:"";position:absolute;inset:-12%;z-index:-1;background:var(--photo) center/cover;
+  filter:blur(32px);opacity:.28;mask-image:linear-gradient(90deg,transparent,black);
+}
+.return-rose,.passage-nav button {display:flex;align-items:center;gap:.72rem;min-height:44px;width:fit-content}
+.return-rose .emblem {width:2.1rem;height:2.1rem;color:var(--light)}
+.destination {display:grid;align-items:center;grid-template-columns:37% 63%;gap:4%}
+.vista {min-width:0;position:relative;z-index:1}
+.vista h2 {font-size:clamp(3rem,5.55vw,6.6rem);margin:.3em 0;letter-spacing:-.06em}
+.vista :is(.kicker,em) {color:var(--light);-webkit-text-fill-color:currentColor}
+.vista .kicker::before,.vista .button {background:var(--light)}
+.vista p:not(.kicker) {max-width:34ch;font-size:clamp(1rem,1.43vw,1.55rem);color:#e6e3ec;text-wrap:pretty;margin-bottom:1.9rem}
+.window {display:block;transform:perspective(1200px) rotateY(calc(-12deg + var(--yaw,0deg))) rotateX(calc(3deg + var(--pitch,0deg)));border-radius:1.2rem;overflow:hidden;border:1px solid #fffdff77;box-shadow:0 3rem 7rem #04020bc9,0 0 0 7px #ffffff0f;transition:transform .65s}
+.window:hover {transform:perspective(1200px) rotateY(-3deg)}
+.window img {display:block;width:100%;height:auto}
+.passage-nav {display:flex;justify-content:space-between;align-items:center;border-top:1px solid #ffffff36;padding-top:1rem}
+.passage-nav span {color:var(--light);letter-spacing:.16em;font-size:.81rem}
+.passage-nav button:hover,.return-rose:hover {color:var(--light)}
+@media(max-width:760px){
+  .passage {padding: max(1rem,env(safe-area-inset-top)) 6% max(1rem,env(safe-area-inset-bottom));gap:1.5rem}
+  .destination {display:flex;flex-direction:column-reverse;justify-content:center;gap:2.35rem}
+  .vista {width:100%}
+  .window {width:98%;transform:perspective(900px) rotateX(6deg) rotateY(-5deg);border-radius:.7rem}
+  .vista h2 {font-size:11.2vw;margin:.22em 0}
+  .vista p:not(.kicker) {margin:1rem 0 1.3rem}
+  .passage-nav {font-size:.92rem;padding-top:.45rem}
+  .passage-nav button {gap:.32rem}
 }

@@ -1,5 +1,5 @@
 // One sheet for each petal. The spiral follows the golden angle, from the bud to the open corolla.
-export function mesh(cols = 88, rows = 44) {
+export function mesh(cols = 88, rows = 44, spread = false) {
   const count = 22, stride = cols + 1;
   const vertices = new Float32Array(count * stride * (rows + 1) * 9);
   const Index = vertices.length / 9 > 65535 ? Uint32Array : Uint16Array;
@@ -20,7 +20,23 @@ export function mesh(cols = 88, rows = 44) {
          (.97 - .17*t*t + .12*t + .039*wave*y - .45*(1-edge)**2);
       const z = -.47 + height * (1-(1-y)**2) + .42*y - (.06+.13*k)*lip
          + y * ((.41+.26*k)*(edge-1) - .051*t + .051*(k+.23)*wave*y);
-      return [cos(arc) * r, sin(arc) * r, z];
+      // Same sheet, same vertex indices and UVs at both ends of the opening.
+      if (!spread) return [cos(arc) * r, sin(arc) * r, z];
+      if (petal<17) {
+        const a=arc+.28*(1-k);
+        const scale=.68+.1*k;
+        return [cos(a)*r*scale,sin(a)*r*scale,z*.80+.12];
+      }
+      // Loosen the spiral from the stem out. Keep the asymmetry and rolled
+      // lip of each of the five outermost petals in their golden-angle order.
+      const slot=[4,2,0,3,1][petal-17];
+      const axis=PI/2-slot*2*PI/5;
+      const a=axis+t*(.74-.135*y)+.19*(1-y)+.045*wave*y;
+      const radius=(.02+.96*(1-(1-y)**2)+.09*lip)
+        *(.97-.14*t*t+.052*t+.028*wave-.32*(1-edge)**2);
+      const depth=-.47+.73*(1-(1-y)**2)-.32*y+.16*lip
+        +y*(.34*(edge-1)-.08*t+.049*wave*y)+.025*sin(turn*8);
+      return [cos(a)*radius,sin(a)*radius,depth];
     }
     const offset = v / 9;
     for (let j = 0; j <= rows; j++) for (let i = 0; i <= cols; i++) {
@@ -63,6 +79,9 @@ layout(location=0) in vec3 position;
 layout(location=1) in vec3 normal;
 layout(location=2) in vec3 param;
 uniform vec4 pose;
+layout(location=3) in vec3 spreadPosition;
+layout(location=4) in vec3 spreadNormal;
+uniform vec4 iris; // aperture, camera X, camera Y, dolly
 out vec3 P;
 out vec3 N;
 out vec3 uv;
@@ -109,13 +128,24 @@ void unfold(inout vec3 p, inout vec3 n){
 void main(){
   P=position; N=normal; uv=param;
   if(unfolding<1.) unfold(P,N);
+  if(iris.x>0.){
+    float f=smoothstep(.15*(1.-param.z),1.-.12*param.z,iris.x);
+    P=mix(P,spreadPosition,f);
+    N=normalize(mix(N,spreadNormal,f));
+    float arch=sin(f*3.14159265)*param.y*param.z;
+    P.z+=.14*arch;
+    P.xy=rot(.16*arch)*P.xy;
+  }
   float bloom=pose.w*.07*param.z;
   P.xy *= 1.+bloom;
   P.z -= bloom*param.y;
   P.xy=rot(pose.z)*P.xy; N.xy=rot(pose.z)*N.xy;
   P.yz=rot(pose.x)*P.yz; N.yz=rot(pose.x)*N.yz;
   P.xz=rot(pose.y)*P.xz; N.xz=rot(pose.y)*N.xz;
-  gl_Position=vec4(P.xy*.90,-P.z*.7,1.-.09*P.z);
+  float zoom=1.+iris.w*3.7;
+  vec2 aim=iris.yz*iris.w;
+  float perspective=1.-(.09+.46*iris.w)*P.z;
+  gl_Position=vec4((P.xy-aim)*.90*zoom,-P.z*.46,perspective);
 }`;
 export const fragment = `#version 300 es
 precision highp float;
@@ -123,6 +153,7 @@ in vec3 P;
 in vec3 N;
 in vec3 uv;
 uniform float palette;
+uniform highp vec4 iris;
 uniform highp float unfolding;
 out vec4 color;
 float line(float d,float w){float v=d/w;return 1./(1.+v*v);}
@@ -170,6 +201,7 @@ void main(){
   col+=smoothstep(.72,1.,t)*(.98-k)*(.24+.31*ice)*dye;
   col = col * (.61+.35*occ);
   col = pow(max(vec3(.002),col),vec3(1.11,1.12,1.06));
+  if(k>.78) col+=iris.x*(.10*dye+.34*ice*line(streak-.834,.022)+.25*dye*line(t-.88,.07));
   float grain = fract(52.982 * fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
   col+=.036*(grain-.5);
   vec3 ocean = vec3(col.b*.70,col.g*.56+col.r*.54,col.r*.25+col.b*.84);
@@ -216,6 +248,14 @@ export function renderer(canvas) {
     gl.enableVertexAttribArray(i);
     gl.vertexAttribPointer(i,3,gl.FLOAT,false,36,i*12);
   }
+  const [spread]=mobile ? mesh(52,26,true) : mesh(68,34,true);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER,spread,gl.STATIC_DRAW);
+  for(let i=0;i<2;i++){
+    gl.enableVertexAttribArray(i+3);
+    gl.vertexAttribPointer(i+3,3,gl.FLOAT,false,36,i*12);
+  }
+  const iris=gl.getUniformLocation(program,'iris');
   gl.enable(gl.DEPTH_TEST);
   const angles = gl.getUniformLocation(program, 'pose');
   const tone = gl.getUniformLocation(program, 'palette');
@@ -223,7 +263,7 @@ export function renderer(canvas) {
   let quality = 1;
   function resize() {
     const w = Math.round(Math.min(mobile ? 790 : 1152, canvas.clientWidth * Math.min(devicePixelRatio,1.9))*quality);
-    if (w !== canvas.width && w > 0) {
+    if ((w !== canvas.width || w !== canvas.height) && w > 0) {
       canvas.width = canvas.height = w;
       gl.viewport(0,0,w,w);
     }
@@ -236,7 +276,8 @@ export function renderer(canvas) {
       quality = .7;
       resize();
     },
-    draw(x,y,z,open,shade,phase=1) {
+    draw(x,y,z,open,shade,phase=1,aperture=0,cx=0,cy=0,zoom=0) {
+      gl.uniform4f(iris,aperture,cx,cy,zoom);
       gl.uniform1f(progress,phase);
       gl.uniform4f(angles,x,y,z,open);
       gl.uniform1f(tone,shade);

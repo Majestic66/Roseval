@@ -105,15 +105,186 @@ function animateRose(scene,reduced) {
   const pages=Array.from(chapters.querySelectorAll('.chapter'));
   const [prev,next]=chapters.querySelectorAll('.turns button');
   let opened=false, index=0, angle=0, touch=null, aperture=0;
+  const portal=document.querySelector('.portal');
+  const rooms=[...portal.querySelectorAll('.destination')];
+  const back=portal.querySelector('.return-rose');
+  const nav=portal.querySelectorAll('.passage-nav button');
+  const clamp=v=>Math.max(0,Math.min(1,v));
+  function smooth(v){v=clamp(v);return v*v*(3-2*v)}
+  let camera=0, aimX=0, aimY=0, turn=0, moving=false, basePose=null;
+  let frames=[], plate, lastImage, currentRoom=0;
+  // Only for browsers without WebGL2. These views use exactly the same vertices,
+  // normals, illumination and camera as the real-time renderer.
+  function cacheViews(){
+    if(gpu)return;
+    for(const i of [20,0,...Array.from({length:19},(_,i)=>i+1)]){
+      if(frames[i] || (i!==20 && (still||navigator.connection?.saveData)))continue;
+      const frame=new Image();
+      frame.decoding='async';
+      frame.onload=()=>{if(opened)request()};
+      frame.src='/assets/iris/'+i+'.webp';
+      frames[i]=frame;
+    }
+  }
+  function showView(f){
+    if(!f || gpu){
+      plate?.remove();plate=null;lastImage=null;
+      bloom.classList.remove('printed');return;
+    }
+    const idx=Math.round(20*f);
+    const frame=frames[idx]?.naturalWidth?frames[idx]:f>.5?frames[20]:null;
+    if(!frame?.naturalWidth)return;
+    if(!plate){
+      plate=document.createElement('canvas');
+      plate.className='iris-film';
+      plate.setAttribute('aria-hidden','true');
+      bloom.append(plate);bloom.classList.add('printed');
+    }
+    if(frame!==lastImage){
+      plate.width=plate.height=frame.naturalWidth;
+      plate.getContext('2d').drawImage(frame,0,0);
+      lastImage=frame;
+    }
+    const initial=spin*180/Math.PI;
+    const step=turn-initial;
+    plate.style.rotate=(initial+f*(step-360*Math.round(step/360)))+'deg';
+  }
+  function prepare(i){
+    const pic=rooms[i].querySelector('img');
+    if(!pic.hasAttribute('src'))pic.src=pic.dataset.photo;
+    return pic;
+  }
+  function room(i){
+    const n=rooms.length;
+    currentRoom=(i+n)%n;
+    const pic=prepare(currentRoom);
+    rooms.forEach((item,j)=>item.hidden=j!==currentRoom);
+    portal.style.setProperty('--photo','url("'+pic.dataset.photo+'")');
+    portal.style.setProperty('--light',rooms[currentRoom].style.getPropertyValue('--shine'));
+    portal.querySelector('.passage-nav span').textContent='0'+(currentRoom+1)+' / 05';
+    portal.scrollTop=0;
+  }
+  function animateRoom(){
+    if(still)return;
+    const item=rooms[currentRoom];
+    item.querySelector('.window').animate([
+      {transform:'perspective(1200px) translateZ(-260px) rotateY(-20deg)',opacity:.12},
+      {transform:getComputedStyle(item.querySelector('.window')).transform,opacity:1}
+    ],{duration:900,easing:'cubic-bezier(.16,.76,.22,1)'});
+    item.querySelector('.vista').animate([{opacity:0,translate:'0 24px'},{opacity:1,translate:'0 0'}],{duration:600,easing:'ease-out'});
+  }
+  // One reversible shot. Track a point on the selected outer sheet, then
+  // open the project from that projected position rather than screen centre.
+  function travel(inward){
+    moving=true;
+    const box=art.getBoundingClientRect();
+    const ox=box.left+box.width*(.5+.45*aimX);
+    const oy=box.top+box.height*(.5-.45*aimY);
+    const radius=Math.hypot(innerWidth+box.width,innerHeight+box.height);
+    const start=performance.now();
+    const duration=still?0:inward?1160:880;
+    function tick(now){
+      if(!portal.open)return;
+      const fraction=duration?clamp((now-start)/duration):1;
+      const t=inward?fraction:1-fraction;
+      const u=smooth((t-.05)/.84);
+      camera=.7*u;
+      const scale=1+(gpu?1.14:3.4)*u*u;
+      const cx=ox+(innerWidth*.5-ox)*u,cy=oy+(innerHeight*.5-oy)*u;
+      const shift=gpu?(1-camera)*(1+3.7*camera):1;
+      const dx=cx-box.left-box.width*.5-aimX*.45*box.width*scale*shift;
+      const dy=cy-box.top-box.height*.5+aimY*.45*box.height*scale*shift;
+      bloom.style.transform='translate3d('+dx+'px,'+dy+'px,0) scale('+scale+')';
+      scene.style.setProperty('--fade',1-smooth(t/.35));
+      wheel.style.opacity=String(1-smooth(t/.23));
+      const opening=smooth((t-.37)/.61);
+      portal.style.clipPath='circle('+radius*opening+'px at '+cx+'px '+cy+'px)';
+      portal.style.opacity=String(smooth((t-.36)/.3));
+      request();
+      if(fraction<1){requestAnimationFrame(tick);return}
+      moving=false;
+      if(inward){
+        portal.style.clipPath='none';
+        back.focus({preventScroll:true});
+      }else{
+        portal.close();
+        camera=0;
+        bloom.style.removeProperty('transform');
+        wheel.style.removeProperty('opacity');
+        scene.style.removeProperty('--fade');
+        scene.classList.remove('diving');
+        select(currentRoom);
+        petals[currentRoom].focus({preventScroll:true});
+        request();
+      }
+    }
+    tick(start);
+  }
+  function enter(i){
+    if(!opened||portal.open||moving)return;
+    const a=(72*i+turn)*Math.PI/180;
+    aimX=.755*Math.sin(a);aimY=.755*Math.cos(a);
+    scene.classList.add('diving');
+    room(i);
+    portal.style.opacity='0';
+    portal.showModal();
+    travel(true);
+    if(!still)setTimeout(()=>{if(portal.open&&currentRoom===i)animateRoom()},410);
+  }
+  function leave(){
+    if(!moving&&portal.open){
+      const theta=(72*currentRoom+turn)*Math.PI/180;
+      aimX=.755*Math.sin(theta);aimY=.755*Math.cos(theta);
+      travel(false);
+    }
+  }
+  let originTouch=null;
+  portal.addEventListener('touchstart',e=>{
+    originTouch=e.touches.length===1 ? e.touches[0] : null;
+  },{passive:true});
+  portal.addEventListener('touchend',e=>{
+    if(!originTouch)return;
+    const dx=e.changedTouches[0].clientX-originTouch.clientX;
+    const dy=e.changedTouches[0].clientY-originTouch.clientY;
+    originTouch=null;
+    if(Math.abs(dx)>50 && Math.abs(dx)>2*Math.abs(dy))cycle(dx<0?1:-1);
+  },{passive:true});
+  portal.addEventListener('pointermove',e=>{
+    if(still || e.pointerType!=='mouse' || moving)return;
+    const view=rooms[currentRoom];
+    view.style.setProperty('--yaw',(e.clientX/innerWidth-.5)*8+'deg');
+    view.style.setProperty('--pitch',(.5-e.clientY/innerHeight)*6+'deg');
+  });
+  function cycle(step){
+    if(moving)return;
+    room(currentRoom+step);
+    animateRoom();
+  }
+  nav[0].addEventListener('click',()=>cycle(-1));
+  nav[1].addEventListener('click',()=>cycle(1));
+  back.addEventListener('click',leave);
+  portal.addEventListener('cancel',e=>{e.preventDefault();leave()});
+  portal.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+      e.preventDefault();cycle(e.key==='ArrowRight'?1:-1);
+    }
+  });
+  portal.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{
+    if(portal.open){portal.close();moving=false;camera=0;bloom.style.removeProperty('transform');
+      scene.classList.remove('diving');scene.style.removeProperty('--fade');
+      wheel.style.removeProperty('opacity');request();}
+  }));
+  pages.forEach((p,i)=>p.querySelector('.enter').addEventListener('click',()=>enter(i)));
+  petals.forEach((p,i)=>p.addEventListener('pointerenter',()=>prepare(i)));
   function select(i){
     const n=petals.length;
     i=(i+n)%n;
     let steps=i-index;
     if(Math.abs(steps)>n/2) steps-=Math.sign(steps)*n;
     angle-=steps*360/n;
-    if(!still) targetSpin-=steps*.48;
+    prepare(i);request();
     index=i;
-    art.style.setProperty('--turn',angle+'deg');
+
     scene.style.setProperty('--world-hue',petals[i].parentNode.style.getPropertyValue('--tint-shift'));
     chapters.querySelector('b').textContent='0'+(i+1)+' / 05';
     petals.forEach((p,j)=>{
@@ -129,7 +300,10 @@ function animateRose(scene,reduced) {
   }
   function toggleWorld(){
     finish();
+    if(portal.open)return;
     opened=!opened;
+    if(opened)cacheViews();
+
     scene.classList.toggle('exploring',opened);
     chapters.hidden=!opened;
     wheel.inert=!opened;
@@ -142,7 +316,7 @@ function animateRose(scene,reduced) {
     else bloom.focus({preventScroll:true});
     request();
   }
-  petals.forEach((p,i)=>p.addEventListener('click',()=>select(i)));
+  petals.forEach((p,i)=>p.addEventListener('click',()=>enter(i)));
   prev.addEventListener('click',()=>select(index-1));
   next.addEventListener('click',()=>select(index+1));
   explore.addEventListener('click',toggleWorld);
@@ -284,32 +458,48 @@ function animateRose(scene,reduced) {
   }
   function paint(now) {
     frame = 0;
-    if (document.hidden || !visible) return;
+    if (document.hidden || !visible || (portal.open&&!moving)) return;
     if (active && openingFrame(now)) return;
     if (last && now-last < (drag ? 14 : 31) && !still) return request();
     const dt = last ? Math.min((now-last)/1000,.1) : .016;
     last = now;
     if (gpu && !still && dt > .062 && ++slowFrames === 14) gpu.economize();
     const ease = still ? 1 : 1 - Math.exp(-dt * (drag ? 20 : 6));
-    if (!still && !drag) time += dt;
+    if (!still && !drag && !opened && !aperture) time += dt;
     spin += (targetSpin-spin)*ease;
     x += (tiltX-x)*ease;
     y += (tiltY-y)*ease;
     tone += (targetTone-tone)*ease;
-    aperture += (Number(opened)-aperture)*ease;
-    if (gpu) {
-      gpu.draw(-.31 + .115*Math.sin(time*.46) + y, .26+.145*Math.sin(time*.31)+x,
-        -.42 + spin + time*.061, .5*Math.sin(time*.65)+1.05*aperture, tone);
-      if (!bloom.classList.contains('rendering')) bloom.classList.add('rendering');
-    } else {
-      bloom.style.setProperty('--angle', spin+'rad');
+    const rest=[-.31+.115*Math.sin(time*.46)+y,.26+.145*Math.sin(time*.31)+x,-.42+spin+time*.061];
+    if(!aperture || !basePose)basePose=rest;
+    if(!opened&&aperture)basePose[2]+=Math.atan2(Math.sin(rest[2]-basePose[2]),Math.cos(rest[2]-basePose[2]))*ease;
+    aperture=still?Number(opened):clamp(aperture+(opened?1:-1)*dt/1.12);
+    const f=smooth(aperture);
+    if(!portal.open){
+      if(still || Math.abs(angle-turn)<.055)turn=angle;
+      else turn+=(angle-turn)*(1-Math.exp(-dt*6.8));
     }
-    if (!still && (gpu || Math.abs(targetSpin-spin)>.001)) request();
+    art.style.setProperty('--turn',turn+'deg');
+    art.classList.toggle('spread',aperture>.86);
+    const z=basePose[2];
+    const end=-turn*Math.PI/180;
+    const delta=Math.atan2(Math.sin(end-z),Math.cos(end-z));
+    if(gpu){
+      if(plate)showView(0);
+      gpu.draw(basePose[0]*(1-f),basePose[1]*(1-f),z+delta*f,
+        .5*Math.sin(time*.65)*(1-f),tone,1,aperture,aimX,aimY,camera);
+      bloom.classList.add('rendering');
+    }else{
+      bloom.style.setProperty('--angle',spin+'rad');
+      showView(aperture);
+    }
+    if (!still && ((gpu&&!opened)||moving||turn!==angle||aperture!==Number(opened)||Math.abs(targetSpin-spin)>.001||Math.abs(targetTone-tone)>.001)) request();
     else last = 0;
   }
   function motion(value) {
     if (value) finish();
     still = value;
+    if(ready && !still && !gpu)cacheViews();
     scene.classList.toggle('still', still);
     switcher.title = still ? 'Activer l’animation' : 'Mettre l’animation en pause';
     switcher.setAttribute('aria-label', switcher.title);
@@ -370,10 +560,13 @@ function animateRose(scene,reduced) {
   if('ResizeObserver' in window)new ResizeObserver(resizeArt).observe(art);
   async function load() {
     try {
-      const {renderer} = await import('/assets/rose.js?v=univers1');
+      const {renderer} = await import('/assets/rose.js?v=iris1');
       gpu = renderer(canvas);
     } catch { gpu=null; }
-    if (!gpu && active && root.dataset.opening) loadFilm();
+    if(!gpu){
+      if(active && root.dataset.opening)loadFilm();
+      if(!navigator.connection?.saveData)setTimeout(cacheViews,3100);
+    }
     ready = true;
     request();
   }
@@ -381,6 +574,7 @@ function animateRose(scene,reduced) {
     e.preventDefault();
     finish();
     gpu=null;
+    cacheViews();request();
     bloom.classList.remove('rendering');
   });
   canvas.addEventListener('webglcontextrestored', load);

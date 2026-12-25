@@ -136,9 +136,35 @@ const worlds = [
   ['Logiciel','Logiciels','métier','Réservations, files d’attente et scores en direct. Entrez dans les coulisses d’un bowling avec Lanevo.','Découvrir Lanevo','/#logiciel',tools[3]],
   ['Concepts','Expériences','immersives','Explorez une brasserie ou un bowling à travers deux concepts interactifs imaginés par le studio.','Voir les concepts','/concept',icon('<path d="M12 2 3 7v10l9 5 9-5V7L12 2ZM3 7l9 5 9-5m-9 5v10"/>')]
 ];
+const destinations=[
+  ['AP Design','Vitrine','Une cuisine terminée, les détails d’une pose et un contact direct. Le visiteur découvre le travail de l’agenceur avant de demander un devis.','/portfolio/ap-design.webp','/realisations/ap-design','#ffaf80'],
+  ['Yvette','Boutique','Une photo, un prénom, un bijou. Les choix du client prennent forme sur le médaillon avant la commande.','/portfolio/yvette-est-unique.webp','/realisations/yvette-est-unique','#ff9bbb'],
+  ['ImmoInspect','Application','Dans chaque pièce, le professionnel consigne ses observations et ses photos pour préparer le rapport de visite.','/portfolio/immo-inspect-express.webp','/realisations/immo-inspect-express','#8bdde7'],
+  ['Lanevo','Logiciel métier','Au comptoir, une seule vue rassemble les pistes, les parties et les arrivées. Le personnel voit où placer le prochain groupe.','/lanevo/overview.webp','/#logiciel','#a59cff'],
+  ['Amafolia','Concept indépendant','La lumière de la salle, la terrasse et les cartes donnent un avant-goût de la brasserie avant de choisir sa table.','/concepts/amafolia-accueil.webp','/concept#amafolia','#f4c888']
+];
+const portal=`<dialog class="portal" aria-label="Les univers de Roseval Design">
+  <div class="passage">
+    <button class="return-rose" type="button" autofocus>${flower} Retour à la rose</button>
+    ${destinations.map(([title,type,copy,photo,link,color],i)=>`<article hidden class="destination" style="--shine:${color}">
+      <div class="vista">
+        <p class="kicker">0${i+1} / 05 <span>·</span> ${type}</p>
+        <h2>${title}<em>.</em></h2>
+        <p>${copy}</p>
+        <a class="button" href="${link}">Explorer le projet ${icon('<path d="M5 19 19 5M6 5h13v13"/>')}</a>
+      </div>
+      <a class="window" href="${link}" tabindex="-1" aria-hidden="true"><img data-photo="${photo}" alt="" width="960" height="540"></a>
+    </article>`).join('')}
+    <div class="passage-nav">
+      <button type="button">${icon('<path d="M20 12H4m7-7-7 7 7 7"/>')} Précédent</button>
+      <span aria-live="polite"></span>
+      <button type="button">Suivant ${icon('<path d="M4 12h16m-7-7 7 7-7 7"/>')}</button>
+    </div>
+  </div>
+</dialog>`;
 const corolla = `<div id="corolla" role="group" aria-label="Les cinq univers du studio" inert>
   ${worlds.map(([name,first,last,body,cta,url,symbol],i)=>`<div class="stalk" style="--base:${72*i}deg;--delay:${i*42}ms;--tint-shift:${[0,14,-30,-57,32][i]}deg">
-    <button class="leaf" type="button" aria-label="${first} ${last}" aria-pressed="${i===0}">
+    <button class="leaf" type="button" aria-haspopup="dialog" aria-label="${first} ${last}" aria-pressed="${i===0}">
       <span class="leaf-label">${symbol}${name}</span>
     </button>
   </div>`).join('')}
@@ -149,7 +175,7 @@ const chapters = `<div class="chapters" hidden>
     <div class="chapter"${i?' hidden':''}>
       <h2>${first} <em>${last}.</em></h2>
       <p class="intro">${body}</p>
-      <a class="button" href="${url}">${cta} ${icon('<path d="M5 19 19 5M6 5h13v13"/>')}</a>
+      <button type="button" class="button enter" aria-haspopup="dialog">Entrer ${icon('<path d="M4 12h16m-7-7 7 7-7 7"/>')}</button>
     </div>`).join('')}
   </div>
   <div class="turns">
@@ -186,6 +212,7 @@ const home = `<section class="scene" aria-labelledby="opening-title">
     <div class="deck"><a class="scroll-link" href="#metiers">${mouse}Défiler</a>${controls}</div>
   </div>
 </section>
+${portal}
 ${fieldGuide(lace)}
 ${gallery(true)}
 ${lanevo}
@@ -355,7 +382,7 @@ export function studioPage({url,title,description,body,schema=[],noindex=false})
     credits:body.includes('/assets/toulouse-garonne.webp') ? credits : '', robots:noindex?'noindex, follow':'index, follow, max-image-preview:large',
     title:esc(title), description:esc(description),canonical,body:editorial ? content.replaceAll('href="/web#contact"', 'href="/contact"').replaceAll('href="/web#about"', 'href="/#studio"').replaceAll('href="/web#portfolio"', 'href="/realisations"').replaceAll('href="/web"', 'href="/"') : content,
     layout:url==='/'?'front':editorial?'case editorial':url.startsWith('/realisations/')?'case':'inner',
-    extraHead:url==='/' ? entry+'<link rel="stylesheet" href="/lanevo/section.css"><script type="module" src="/lanevo/gallery.js"></script><link rel="preload" href="/assets/rose-cristal.webp" as="image"><link rel="modulepreload" href="/assets/rose.js?v=univers1">' : (url==='/blog'||url.startsWith('/blog/'))?'<link rel="stylesheet" href="/journal-roseval.css"><script type="module" src="/journal-roseval.js"></script>':url==='/contact'?'<script type="module" src="/assets/main.js?v=contacts-2"></script>':'',
+    extraHead:url==='/' ? entry+'<link rel="stylesheet" href="/lanevo/section.css"><script type="module" src="/lanevo/gallery.js"></script><link rel="preload" href="/assets/rose-cristal.webp" as="image"><link rel="modulepreload" href="/assets/rose.js?v=iris1">' : (url==='/blog'||url.startsWith('/blog/'))?'<link rel="stylesheet" href="/journal-roseval.css"><script type="module" src="/journal-roseval.js"></script>':url==='/contact'?'<script type="module" src="/assets/main.js?v=contacts-2"></script>':'',
     graph:JSON.stringify({'@context':'https://schema.org','@graph':graph}).replaceAll('<','\\u003c'),
     navigation:nav.map(([href,label])=>`<a href="${href}"${(url===href || (href!=='/' && url.startsWith(href+'/')))?' aria-current="page"':''}>${label}</a>`).join('')
   };
