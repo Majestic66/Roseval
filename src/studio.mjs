@@ -198,19 +198,16 @@ const portal=`<dialog class="portal" aria-label="Les univers de Roseval Design">
   </div>
  </section>
 </dialog>`;
-// Petals have a display order. Room IDs stay stable for cameras, textures and controls.
-const petalOrder = [1,0,2,3,4];
-const petals = petalOrder.map(id=>worlds[id]);
 const corolla = `<div id="corolla" role="group" aria-label="Les cinq univers du studio" inert>
-  ${petals.map(([name,first,last,body,cta,url,symbol],i)=>`<div class="stalk" style="--base:${72*i}deg;--delay:${i*42}ms;--tint-shift:${[0,14,-30,-57,32][petalOrder[i]]}deg">
-    <button class="leaf" data-room="${petalOrder[i]}" type="button" aria-haspopup="dialog" aria-label="${first} ${last}" aria-pressed="${i===0}">
+  ${worlds.map(([name,first,last,body,cta,url,symbol],i)=>`<div class="stalk" style="--base:${72*i}deg;--delay:${i*42}ms;--tint-shift:${[0,14,-30,-57,32][i]}deg">
+    <button class="leaf" type="button" aria-haspopup="dialog" aria-label="${first} ${last}" aria-pressed="${i===0}">
       <span class="leaf-label">${symbol}${name}</span>
     </button>
   </div>`).join('')}
 </div>`;
 const chapters = `<div class="chapters" hidden>
   <p class="kicker">Les univers <span>·</span> <b>01 / 05</b></p>
-  <div class="descriptions" aria-live="polite" aria-atomic="true">${petals.map(([,first,last,body,cta,url],i)=>`
+  <div class="descriptions" aria-live="polite" aria-atomic="true">${worlds.map(([,first,last,body,cta,url],i)=>`
     <div class="chapter"${i?' hidden':''}>
       <h2>${first} <em>${last}.</em></h2>
       <p class="intro">${body}</p>

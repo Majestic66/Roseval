@@ -215,7 +215,7 @@ h3 {font-size:clamp(1.7rem,2.7vw,3rem)}
 .bloom {position:absolute;inset:0;animation:float-in 1.45s cubic-bezier(.18,.75,.22,1) both;pointer-events:auto;user-select:none;touch-action:pan-y pinch-zoom;-webkit-user-select:none;cursor:grab}
 .bloom:active {cursor:grabbing}
 .bloom :is(canvas,img) {width:100%;height:100%;display:block;position:absolute;inset:0;pointer-events:none}
-.bloom img {transition:filter .65s;transform:rotate(var(--angle,0deg))}
+.bloom img {transition:opacity .4s,filter .65s;transform:rotate(var(--angle,0deg))}
 .bloom canvas {opacity:0;transition:opacity .42s}
 .bloom.rendering canvas {opacity:1}
 .bloom.rendering img {opacity:0}
@@ -884,19 +884,11 @@ html:has(.portal[open]) {overflow:hidden}
 .universe,.universe canvas,.veil {position:absolute;inset:0;width:100%;height:100%}
 .universe {touch-action:none;cursor:grab}
 .universe:active {cursor:grabbing}
-.kitchen-entry {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;opacity:0;visibility:hidden}
-@media (max-aspect-ratio:4/5) {
- .kitchen-loading .kitchen-entry {opacity:1;visibility:visible;transition:none}
-}
-@media (prefers-reduced-motion:no-preference) {
- .universe:not(.kitchen-loading) .kitchen-entry {transition:opacity .22s,visibility 0s .22s}
-}
 .universe:focus-visible {outline-offset:-4px}
 .veil {pointer-events:none;background:linear-gradient(180deg,#070612c9,transparent 24%,transparent 60%,#090711da 92%,#090711ee),radial-gradient(ellipse at 0% 0%,#090711ac,transparent 46%)}
 .return-rose,.passage-nav button,.walk-switch {display:flex;align-items:center;gap:.7rem;min-height:44px;width:fit-content;font-weight:500}
 .return-rose,.walk-switch {position:absolute;top:var(--pad);text-shadow:0 2px 6px #0008}
 .return-rose {left:var(--edge)}
-.portal.touch-entry .return-rose:focus {outline:none}
 .walk-switch {right:var(--edge);text-decoration:none;border:1px solid #fff6;background:#0e0a1e66;border-radius:4rem;padding:0 1.15rem;backdrop-filter:blur(15px)}
 .return-rose .emblem {width:2rem;height:2rem;color:var(--light)}
 .vista {position:absolute;left:var(--edge);top:calc(var(--pad) + 4.5rem);pointer-events:none;text-shadow:0 3px 22px #08071899}

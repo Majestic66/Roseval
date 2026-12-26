@@ -34,27 +34,22 @@ export function textureLibrary(renderer,compact,images=new Map()){
   const task=cache.get(id);cache.delete(id);ready.delete(id);
   task?.then(map=>map?.dispose())
  }
- function dispose(){
-  clearTimeout(timer);images.clear();
-  for(const id of cache.keys())drop(id)
- }
  function release(){
   clearTimeout(timer);
-  timer=setTimeout(dispose,18000)
+  timer=setTimeout(()=>{for(const id of cache.keys())drop(id)},18000)
  }
  function select(index,early=false){
   clearTimeout(timer);
   const list=surfaces[index];
-  for(const id of compact?cache.keys():panoramas)if(!list.includes(id.replace(/-[nr]$/,'')))drop(id);
+  for(const id of panoramas)if(!list.includes(id))drop(id);
   for(const id of list){
    if(panoramas.has(id))fetchMap(id,'map',early);
    else for(const [key,end] of kinds)fetchMap(id+end,key,early)
   }
-  if(index!==1)images.clear();
+  images.clear();
   if(early)release()
  }
- const settled=()=>Promise.all(cache.values());
- return {fetchMap,kinds,select,release,dispose,settled,ready:id=>ready.has(id),owns:map=>owned.has(map)}
+ return {fetchMap,kinds,select,release,ready:id=>ready.has(id),owns:map=>owned.has(map)}
 }
 
 export function finishes(scene,renderer,redraw,compact,library,fallback){

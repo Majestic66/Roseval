@@ -26,7 +26,7 @@ export function navigator3D(portal,camera,draw,reduce,activeIndex,onMode){
   angle=dir=i===2?.37:Math.atan2(x,z);pitch=tilt=[-.14,0,-.24,-.14,-.095][i];zoom=gait=clock=0;
  }
  function mode(next){
-  if(next===walking||(next&&activeIndex()<0))return;
+  if(next===walking||activeIndex()<0)return;
   walking=next;release();
   from.copy(camera.position);rot.copy(camera.quaternion);fov=camera.fov;
   phase=reduce()?1:0;

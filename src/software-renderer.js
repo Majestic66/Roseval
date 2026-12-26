@@ -76,8 +76,7 @@ export function softwareRenderer(canvas){
       const temp=document.createElement('canvas');temp.width=Math.min(1024,c.width);temp.height=temp.width*c.height/c.width;
       const paint=temp.getContext('2d');paint.drawImage(c,0,0,temp.width,temp.height);c=temp
      }
-     tex=c.getContext('2d').getImageData(0,0,c.width,c.height);textures.set(map,tex);
-     if(c!==map.image)c.width=c.height=1
+     tex=c.getContext('2d').getImageData(0,0,c.width,c.height);textures.set(map,tex)
     }
   return tex
  }

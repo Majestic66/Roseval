@@ -8,12 +8,9 @@ export const surfaces=[
 ];
 export const panoramas=new Set(['residential_garden','venice_sunset']);
 
-export function primeSurfaces(index,full,images,includeKitchen=false){
+export function primeSurfaces(index,full,images){
  const needed=new Set();
- // The jewellery project shares marble with the kitchen. Keep the next
- // project's images available without creating any WebGL textures yet.
- const names=includeKitchen?[...surfaces[index],...surfaces[0]]:surfaces[index];
- for(const name of names){
+ for(const name of surfaces[index]){
   for(const suffix of full&&!panoramas.has(name)?['','-n','-r']:['']){
    const id=name+suffix;
    needed.add(id);
