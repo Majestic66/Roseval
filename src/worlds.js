@@ -78,6 +78,7 @@ export function theatre(portal,images,{appleTouch=false}={}){
  const camera=new T.PerspectiveCamera(42,1,.04,90);
  let scene,actor,idx=-1,frame=0,last=0,start=0,pointer,active=false,quality=1,slow=0;
  let yaw=0,tilt=0,zoom=0,aim=0,pitch=0,dist=0;
+ let leaving=false,exitFrame,painted=false;
  const draw=()=>{if(!frame&&active&&!document.hidden)frame=requestAnimationFrame(tick)};
  const tour=navigator3D(portal,camera,draw,reduce,()=>active?idx:-1,on=>{screenPress=null;pointer=null;last=0;renderer.shadowMap.needsUpdate=true});
  let materials,finish,shine,display,screenPress,flight;
@@ -90,6 +91,8 @@ export function theatre(portal,images,{appleTouch=false}={}){
   return shapes.get(key)
  }
  function resize(preparing=false){
+  // A dialog can still have a size while its closing mask is animating.
+  if(leaving||(appleTouch&&!active))return;
   const w=preparing===true?innerWidth:host.clientWidth;
   const h=preparing===true?innerHeight:host.clientHeight;
   if(!w||!h)return;
@@ -131,7 +134,7 @@ export function theatre(portal,images,{appleTouch=false}={}){
    resting=!changing;
    if(quality<1){materials.reflections(resting);resize()}
   }
-  camera.updateProjectionMatrix();renderer.render(scene,camera);
+  camera.updateProjectionMatrix();renderer.render(scene,camera);painted=true;
   if(idx===0&&host.classList.contains('kitchen-loading')){
    const room=scene;
    requestAnimationFrame(()=>{if(scene===room)host.classList.remove('kitchen-loading')})
@@ -149,7 +152,7 @@ export function theatre(portal,images,{appleTouch=false}={}){
   actor=display=materials=finish=scene=null;idx=-1;
  }
  function buildRoom(i){
-  pointer=null;clear();idx=i;fast=false;quality=1;slow=0;last=0;yaw=tilt=zoom=aim=pitch=dist=0;
+  pointer=null;clear();idx=i;painted=false;fast=false;quality=1;slow=0;last=0;yaw=tilt=zoom=aim=pitch=dist=0;
   // Release the studio render target before allocating an outdoor light probe.
   if(appleTouch&&i!==1&&i!==3){env?.dispose();env=null}
   scene=new T.Scene();scene.environment=(i===1||i===3)?studioLight():env?.texture||null;scene.environmentIntensity=.43;
@@ -167,6 +170,7 @@ export function theatre(portal,images,{appleTouch=false}={}){
   shapes.clear();
  }
  function show(i,recovered=false){
+  if(leaving)hide();
   if(!lite&&renderer.getContext().isContextLost())recover();
   if(!recovered&&lite&&performance.now()>=retryAfter)upgrade(false);
   if(i===idx&&active)return;
@@ -199,13 +203,63 @@ export function theatre(portal,images,{appleTouch=false}={}){
   }else if(!recovered&&!reduce())canvas.animate([{opacity:0},{opacity:1}],{duration:480});
   draw()
  }
- function hide(){
-  host.classList.remove('kitchen-loading');
-  canRetry=true;clearTimeout(upgradeTimer);clearTimeout(buildTimer);active=false;cancelAnimationFrame(frame);frame=0;clear();
+ function pause(){
+  active=false;canRetry=true;clearTimeout(upgradeTimer);clearTimeout(buildTimer);
+  cancelAnimationFrame(frame);frame=0;pointer=screenPress=null;
+  tour.freeze()
+ }
+ function shrink(){
+  if(canvas.width>1){
+   if(lite){renderer.setPixelRatio(1);renderer.setSize(1,1)}
+   else renderer.setDrawingBufferSize(1,1,1)
+  }
+  previousWidth=previousHeight=ratio=0
+ }
+ function releaseRoom(){
+  clear(leaving);
   if(appleTouch){
    maps.dispose();env?.dispose();env=null;
-   if(!lite){renderer.setDrawingBufferSize(1,1,1);previousWidth=previousHeight=ratio=0}
+   renderer.renderLists?.dispose()
   }else maps.release()
+ }
+ // Keep the exact final viewpoint for the mask without retaining the
+ // full multisampled target and the room assets while the rose is drawing.
+ function beginReturn(animate){
+  if(!appleTouch||leaving)return;
+  leaving=true;
+  pause();
+  if(animate&&painted&&actor&&!lite&&!renderer.getContext().isContextLost()){
+   const still=document.createElement('canvas');
+   still.width=canvas.width;still.height=canvas.height;
+   still.setAttribute('aria-hidden','true');
+   try{
+    const ctx=still.getContext('2d',{alpha:false});
+    if(ctx){
+     // A WebGL buffer is only readable in the same frame as the draw.
+     renderer.render(scene,camera);
+     ctx.drawImage(canvas,0,0);
+     host.append(still);exitFrame=still
+    }
+   }catch{/* Leave the last presented canvas visible if copying is unavailable. */}
+  }
+  releaseRoom();
+  if(exitFrame||!animate||!painted)shrink()
+ }
+ function endReturn(){
+  if(!leaving)return;
+  if(exitFrame){
+   exitFrame.remove();exitFrame.width=exitFrame.height=1;exitFrame=null
+  }
+  shrink()
+ }
+ function hide(){
+  host.classList.remove('kitchen-loading');
+  if(leaving){
+   endReturn();leaving=false;tour.stop()
+  }else{
+   pause();releaseRoom();
+   if(appleTouch)shrink()
+  }
  }
  // Rebuild the same camera and material selection on a fresh WebGL context.
  // A second loss in quick succession must not cause a recreation loop.
@@ -243,11 +297,12 @@ export function theatre(portal,images,{appleTouch=false}={}){
   replaceRenderer(next||createFallback(),resume)
  }
  function resumeView(){
+  if(leaving||(appleTouch&&!active))return;
   if(!lite&&renderer.getContext().isContextLost())recover();
   else if(lite&&active&&portal.open&&performance.now()>=retryAfter)upgrade(true);
   draw()
  }
- portal.addEventListener('close',hide);
+ portal.addEventListener('close',()=>{if(!portal.open)hide()});
  new ResizeObserver(resize).observe(host);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)resumeView()});
  window.addEventListener('pageshow',resumeView);
@@ -255,7 +310,7 @@ export function theatre(portal,images,{appleTouch=false}={}){
  bindCanvas();
  function bindCanvas(){
   if(!lite)canvas.addEventListener('webglcontextlost',event=>{
-   if(event.target===canvas)recover()
+   if(event.target===canvas&&!leaving&&(!appleTouch||active))recover()
   },{once:true});
   canvas.onpointerdown=e=>{
    if(tour.active){
@@ -922,5 +977,5 @@ export function theatre(portal,images,{appleTouch=false}={}){
   if(lite&&inRoom&&!fast&&!reduce()){fast=true;resize()}
   return state
  }
- return {show,hide,focusScreen,warm}
+ return {show,hide,focusScreen,warm,beginReturn,endReturn}
 }

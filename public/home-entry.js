@@ -184,9 +184,9 @@ function animateRose(scene,reduced) {
     const step=turn-initial;
     plate.style.rotate=(initial+f*(step-360*Math.round(step/360)))+'deg';
   }
-  let loaded,engine,stage,pendingWarm,covered=false;
+  let loaded,engine,stage,pendingWarm,covered=false,returning=false;
   function showRoom(){
-    if(!engine)return;
+    if(!engine||returning)return;
     stage??=engine.theatre(portal,surfaces,{appleTouch});
     stage.show(roomIds[currentRoom]);
   }
@@ -221,7 +221,7 @@ function animateRose(scene,reduced) {
       if(!loaded)warm(i);
       else pendingWarm=setTimeout(()=>warm(i),120);
     }
-    loaded??=import('/assets/worlds.js?v=hd1').then(module=>{
+    loaded??=import('/assets/worlds.js?v=return1').then(module=>{
       engine=module;
       if(portal.open)showRoom();
       else if(!appleTouch){
@@ -268,10 +268,25 @@ function animateRose(scene,reduced) {
     const radius=Math.hypot(innerWidth+box.width,innerHeight+box.height);
     const start=performance.now();
     const duration=still?0:inward?1160:880;
+    const appleReturn=!inward&&appleTouch;
+    let resumeRose=appleReturn,releaseView=appleReturn;
     function tick(now){
       if(!portal.open)return;
       const fraction=duration?clamp((now-start)/duration):1;
       const t=inward?fraction:1-fraction;
+      // Give WebKit a frame to retire the scene's textures before
+      // restoring the rose. The screen is still fully covered here.
+      if(resumeRose&&fraction>0){resumeRose=false;last=0;gpu?.resize()}
+      if(releaseView&&t<=.36){
+        // The portal is now fully transparent, including the project card.
+        // This also runs when the visitor left before the viewer loaded.
+        releaseView=false;
+        stage?.endReturn();
+        universe.classList.remove('kitchen-loading');
+        portal.querySelector('.world-status').textContent='';
+        entry.remove();entry.removeAttribute('src');
+        for(const room of rooms)room.querySelector('.webview img').removeAttribute('src');
+      }
       const u=smooth((t-.05)/.84);
       camera=.7*u;
       const scale=1+(gpu||appleTouch?1.14:3.4)*u*u;
@@ -287,7 +302,12 @@ function animateRose(scene,reduced) {
       covered=t>=.66&&radius*opening>=Math.hypot(Math.max(cx,innerWidth-cx),Math.max(cy,innerHeight-cy));
       portal.style.clipPath=covered?'none':'circle('+radius*opening+'px at '+cx+'px '+cy+'px)';
       portal.style.opacity=String(smooth((t-.36)/.3));
-      if(!covered)request();
+      // After resizing, paint the live rose in the same frame that reveals
+      // it. A second RAF would expose a cleared WebGL buffer for one frame.
+      if(!covered){
+        if(appleReturn&&fraction<1)paint(now);
+        else request();
+      }
       if(fraction<1){requestAnimationFrame(tick);return}
       moving=false;
       if(inward){
@@ -296,13 +316,14 @@ function animateRose(scene,reduced) {
         if(!viewer.open)back.focus({preventScroll:true});
       }else{
         portal.close();
+        returning=false;portal.querySelector('.passage').inert=false;
         if(!gpu)cacheViews();
         camera=0;
         bloom.style.removeProperty('transform');
         wheel.style.removeProperty('opacity');
         scene.style.removeProperty('--fade');
         scene.classList.remove('diving');
-        select(currentRoom);
+        select(currentRoom,!appleTouch);
         petals[currentRoom].focus({preventScroll:true});
         request();
       }
@@ -327,7 +348,15 @@ function animateRose(scene,reduced) {
     if(!moving&&portal.open){
       const theta=(72*currentRoom+turn)*Math.PI/180;
       aimX=.755*Math.sin(theta);aimY=.755*Math.cos(theta);
-      if(appleTouch)gpu?.resize();
+      returning=true;
+      clearTimeout(pendingWarm);
+      if(appleTouch){
+        cancelAnimationFrame(frame);frame=0;
+        viewer.reset();
+        portal.querySelector('.passage').inert=true;
+        stage?.beginReturn(!still);
+        surfaces.clear();
+      }
       travel(false);
     }
   }
@@ -348,20 +377,24 @@ function animateRose(scene,reduced) {
   });
   portal.querySelectorAll('a:not(.webview)').forEach(a=>a.addEventListener('click',()=>{
     if(a.target==='_blank')return;
-    if(portal.open){portal.close();moving=false;camera=0;bloom.style.removeProperty('transform');
+    if(portal.open){
+      if(appleTouch)stage?.beginReturn(false);
+      portal.close();moving=returning=false;camera=0;bloom.style.removeProperty('transform');
+      portal.querySelector('.passage').inert=false;
+      if(appleTouch)gpu?.resize();
       scene.classList.remove('diving');scene.style.removeProperty('--fade');
       wheel.style.removeProperty('opacity');request();}
   }));
   pages.forEach((p,i)=>p.querySelector('.enter').addEventListener('click',()=>enter(i)));
   petals.forEach((p,i)=>p.addEventListener('pointerenter',()=>prepare(i)));
-  function select(i){
+  function select(i,preload=true){
     const n=petals.length;
     i=(i+n)%n;
     let steps=i-index;
     if(Math.abs(steps)>n/2) steps-=Math.sign(steps)*n;
     angle-=steps*360/n;
-    prepare(i);request();
-    index=i;
+    if(preload)prepare(i);
+    request();index=i;
 
     scene.style.setProperty('--world-hue',petals[i].parentNode.style.getPropertyValue('--tint-shift'));
     chapters.querySelector('b').textContent='0'+(i+1)+' / 05';
@@ -384,7 +417,7 @@ function animateRose(scene,reduced) {
     if(!opened&&visible&&!document.hidden&&allowAhead()&&!loaded&&!primed){
       primed=true;
       const pre=document.createElement('link');
-      pre.rel='modulepreload';pre.href='/assets/worlds.js?v=hd1';
+      pre.rel='modulepreload';pre.href='/assets/worlds.js?v=return1';
       pre.fetchPriority=early?'low':'high';
       document.head.append(pre);
     }
@@ -566,6 +599,7 @@ function animateRose(scene,reduced) {
   }
 
   function request() {
+    if (returning&&appleTouch) return;
     if (!frame && visible && !document.hidden) frame = requestAnimationFrame(paint);
   }
   function paint(now) {
