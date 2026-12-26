@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-26",
+  "slug": "bouton-demander-devis-mobile-site-artisan",
+  "category": "Design",
+  "title": "Où placer le bouton « Demander un devis » sur un site artisan mobile ?",
+  "excerpt": "Placez le bouton de devis près des informations qui aident à décider. Testez le parcours sur mobile et au clavier avec un exemple de menuiserie.",
+  "image": "/journal/bouton-demander-devis-mobile-site-artisan.webp",
+  "alt": "Porte de meuble en verre rose entrouverte, avec une grande poignée chromée et une lueur violette à l’intérieur",
+  "tags": [
+    "UX mobile",
+    "Site internet artisan",
+    "Demande de devis",
+    "Design d’interface",
+    "Accessibilité web"
+  ],
+  "summary": "Placez le bouton « Demander un devis » après une courte présentation de la prestation et de la zone d’intervention. Répétez cette action après une réalisation pertinente et vérifiez que le formulaire reste utilisable sur petit écran, avec le clavier et avec le texte agrandi.",
+  "content": "**Sur mobile, placez le bouton « Demander un devis » juste après la prestation et la zone d’intervention, puis proposez la même action après une réalisation pertinente.** Une personne qui arrive directement sur une page service peut ainsi décider si le projet correspond à son besoin, puis ouvrir le formulaire sans repasser par l’accueil.\n\n## Faites correspondre le bouton à la page d’arrivée\n\nPrenons une menuiserie fictive qui fabrique des placards sous escalier. Une cliente arrive depuis une recherche sur son téléphone. Elle veut ranger un aspirateur et des chaussures sous un escalier étroit.\n\n**Avant.** L’écran commence par une grande photo suivie d’un lien « En savoir plus ». Pour envoyer son projet, la cliente doit ouvrir le menu, choisir « Contact », puis expliquer qu’elle vient de la page des placards.\n\n**Après.** La page annonce « Placards sous escalier sur mesure », précise la zone desservie et affiche « Demander un devis pour mon placard ». Plus bas, une réalisation montre comment des tiroirs de profondeurs différentes suivent la pente. À la fin de cette réalisation, le même bouton mène au même formulaire, avec le sujet « Placard sous escalier » visible et modifiable.\n\n## Dessinez le parcours avant de choisir la couleur\n\n1. **Donnez une destination précise.** Le bouton ouvre le formulaire de devis ou y mène dans la page. Pour un lien interne au formulaire, vérifiez que le titre de la section reste visible après le déplacement.\n2. **Hiérarchisez les actions.** Sur cette page, le devis est l’action principale. Un lien « Voir une réalisation » peut aider à décider. Sur une page de dépannage urgent, un appel peut devenir prioritaire.\n3. **Agrandissez la zone cliquable.** Pour le bouton principal, essayez une hauteur de 44 pixels CSS et laissez de l’espace autour. C’est une cible de conception confortable à tester. Le critère WCAG 2.2 de taille minimale demande généralement au moins 24 × 24 pixels CSS et prévoit des exceptions, notamment selon l’espacement.\n4. **Préparez le premier échange.** Dans l’exemple du placard, demandez la commune, une dimension approximative et un moyen de réponse. Prévoyez une façon d’indiquer qu’une dimension est inconnue. Après envoi, affichez une confirmation explicite.\n\n## Le piège de la barre fixe en bas de l’écran\n\nUne barre fixe peut faciliter l’accès au devis sur une longue page. Elle peut aussi recouvrir le dernier champ ou la confirmation, surtout quand le clavier du téléphone est ouvert. Commencez par les boutons intégrés à la page. Si vous ajoutez une barre fixe, testez-la pendant la saisie et passez au clavier sur les éléments proches du bas de l’écran. Le critère WCAG 2.2 sur le focus exige que l’élément qui reçoit le focus reste au moins partiellement visible.\n\n## Essayez le parcours en trois conditions\n\n1. **Sur un vrai téléphone.** Ouvrez directement la page service. Activez le bouton au pouce, ouvrez le clavier, puis vérifiez que vous pouvez finir la saisie et lire la confirmation. Faites l’envoi dans un environnement de test.\n2. **À 320 pixels CSS de large.** Vérifiez que le libellé et le formulaire se réorganisent sans défilement horizontal. Recommencez avec du texte agrandi. Le W3C utilise cette largeur de référence pour le critère de redistribution des contenus à défilement vertical.\n3. **Au clavier.** Parcourez les liens et les champs avec Tab et Maj + Tab. Vérifiez que le focus se voit, puis activez « Demander un devis » avec Entrée. Après une erreur de saisie, vérifiez que le message indique le champ à corriger.\n\nPour comparer deux maquettes, donnez à quelqu’un cette consigne simple : « Demandez un devis pour un placard sous escalier, sans connaître sa largeur. » Observez où la personne hésite et si elle atteint la confirmation. Vous aurez un point précis à corriger avant d’évaluer le parcours sur davantage de visites.",
+  "quiz": {
+    "question": "En testant le formulaire au clavier, le bouton d’envoi reçoit le focus mais la barre fixe de devis le recouvre entièrement. Quelle correction tester en priorité ?",
+    "options": [
+      "Augmenter le contraste du bouton sous la barre",
+      "Ajouter un deuxième bouton d’envoi en haut de page",
+      "Retirer la barre dans la zone du formulaire ou ajuster la disposition pour garder le bouton visible"
+    ],
+    "answer": 2,
+    "explanation": "Le problème vient du recouvrement. Le parcours doit laisser visible l’élément qui reçoit le focus. Retestez avec Tab et avec le clavier du téléphone ouvert."
+  },
+  "takeaways": [
+    "Placez l’action de devis après le contexte qui permet au visiteur de décider.",
+    "Donnez au bouton une destination claire et gardez le sujet de la demande visible dans le formulaire.",
+    "Validez le parcours sur téléphone, à 320 pixels CSS et au clavier."
+  ],
+  "relatedLinks": [
+    {
+      "url": "/devis-site-internet-artisan",
+      "label": "Préparer le devis de votre site internet d’artisan"
+    },
+    {
+      "url": "/creer-site-web",
+      "label": "Comparer les options pour créer un site web professionnel"
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html",
+      "label": "W3C WAI — Taille minimale des cibles, WCAG 2.2"
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html",
+      "label": "W3C WAI — Visibilité du focus au clavier, WCAG 2.2"
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/reflow.html",
+      "label": "W3C WAI — Redistribution du contenu, WCAG 2.2"
+    }
+  ]
+}
