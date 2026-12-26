@@ -101,7 +101,7 @@ function animateRose(scene,reduced) {
   // A killed tab cannot handle contextlost. Avoid repeating a failed GPU
   // start on immediate recovery. Ordinary navigation clears the marker.
   const key='roseval:graphics:active';
-  let software=false,startedGPU=false;
+  let skipIntro=false,startedGPU=false,roseUnavailable=false;
   function markGraphics(on){
     if(!appleTouch)return;
     try{
@@ -110,7 +110,7 @@ function animateRose(scene,reduced) {
     }catch{}
   }
   if(appleTouch){
-    try{software=Date.now()-Number(sessionStorage.getItem(key))<300000}catch{}
+    try{skipIntro=Date.now()-Number(sessionStorage.getItem(key))<300000}catch{}
     markGraphics(!document.hidden);
     window.addEventListener('pagehide',()=>markGraphics(false));
     window.addEventListener('pageshow',()=>markGraphics(!document.hidden));
@@ -129,7 +129,9 @@ function animateRose(scene,reduced) {
   const [prev,next]=chapters.querySelectorAll('.turns button');
   let opened=false, index=0, angle=0, touch=null, aperture=0;
   const portal=document.querySelector('.portal');
-  const rooms=[...portal.querySelectorAll('.destination')];
+  const destinations=portal.querySelectorAll('.destination');
+  const roomIds=petals.map((petal,i)=>Number(petal.dataset.room??i));
+  const rooms=roomIds.map(id=>destinations[id]);
   const back=portal.querySelector('.return-rose');
   const nav=portal.querySelectorAll('.passage-nav button');
   const clamp=v=>Math.max(0,Math.min(1,v));
@@ -139,11 +141,11 @@ function animateRose(scene,reduced) {
   // Only for browsers without WebGL2. These views use exactly the same vertices,
   // normals, illumination and camera as the real-time renderer.
   function cacheViews(){
-    if(gpu||(appleTouch&&(!software||!opened||portal.open))||frames.filter(f=>f&&!f.complete).length>=4)return;
+    if(gpu||(appleTouch&&(!roseUnavailable||!opened||portal.open))||frames.filter(f=>f&&!f.complete).length>=4)return;
     // Prioritise a complete opening over individual intermediate frames
     // on low-throughput connections, then fill every gap in order.
     for(const i of [20,0,10,5,15,2,7,12,17,1,3,4,6,8,9,11,13,14,16,18,19]){
-      if((appleTouch&&i%5!==0)||frames[i] || (i!==20 && (still||navigator.connection?.saveData)))continue;
+      if(frames[i] || (i!==20 && (still||navigator.connection?.saveData)))continue;
       const frame=new Image();
       frame.decoding='async';
       frame.fetchPriority=i===20?'auto':'low';
@@ -159,7 +161,7 @@ function animateRose(scene,reduced) {
       plate?.remove();plate=null;lastImage=null;
       bloom.classList.remove('printed');return;
     }
-    const idx=appleTouch?5*Math.round(4*f):Math.round(20*f);
+    const idx=Math.round(20*f);
     const frame=frames[idx]?.naturalWidth?frames[idx]:f>.5?frames[20]:null;
     if(!frame?.naturalWidth)return;
     if(!plate){
@@ -185,21 +187,32 @@ function animateRose(scene,reduced) {
   let loaded,engine,stage,pendingWarm,covered=false;
   function showRoom(){
     if(!engine)return;
-    stage??=engine.theatre(portal,surfaces,{appleTouch,software});
-    stage.show(currentRoom);
+    stage??=engine.theatre(portal,surfaces,{appleTouch});
+    stage.show(roomIds[currentRoom]);
   }
   const surfaces=new Map();
+  const universe=portal.querySelector('.universe');
+  // A capture of the first frame from the same mobile camera covers shader startup.
+  const entry=new Image();
+  entry.alt='';entry.className='kitchen-entry';entry.decoding='async';
+  function primeEntry(){
+    if(entry.parentNode||!matchMedia('(max-aspect-ratio: 4/5)').matches)return;
+    entry.src='/assets/atelier/ap-design-entry.webp';
+    universe.append(entry);
+  }
   const idle=fn=>'requestIdleCallback' in window?requestIdleCallback(fn,{timeout:850}):setTimeout(fn,40);
   const allowAhead=()=>!navigator.connection?.saveData&&!/2g/.test(navigator.connection?.effectiveType||'');
   function warm(i){
-    if(!opened||portal.open||!allowAhead()||(stage&&appleTouch))return;
+    if(!opened||portal.open||!allowAhead())return;
     const shot=rooms[i].querySelector('.webview img');
     if(!shot.hasAttribute('src')){
       shot.fetchPriority='low';
       shot.src=shot.dataset.source;
     }
-    if(stage)stage.warm(i);
-    else primeSurfaces(i,Boolean(gpu),surfaces);
+    const id=roomIds[i];
+    if(id===1||id===0)primeEntry();
+    if(!stage||appleTouch||id===1)primeSurfaces(id,true,surfaces,id===1);
+    if(stage&&!appleTouch)stage.warm(id);
   }
   const viewer=projectBrowser(portal,()=>stage,()=>still);
   function prepare(i){
@@ -208,7 +221,7 @@ function animateRose(scene,reduced) {
       if(!loaded)warm(i);
       else pendingWarm=setTimeout(()=>warm(i),120);
     }
-    loaded??=import('/assets/worlds.js?v=ios1').then(module=>{
+    loaded??=import('/assets/worlds.js?v=hd1').then(module=>{
       engine=module;
       if(portal.open)showRoom();
       else if(!appleTouch){
@@ -224,6 +237,10 @@ function animateRose(scene,reduced) {
     viewer.reset();
     currentRoom=(i+rooms.length)%rooms.length;
     rooms.forEach((item,j)=>item.hidden=j!==currentRoom);
+    const kitchen=roomIds[currentRoom]===0;
+    if(kitchen)primeEntry();
+    universe.classList.toggle('kitchen-loading',kitchen&&entry.isConnected&&
+      rooms[currentRoom].querySelector('.actions3d button').getAttribute('aria-pressed')==='true');
     const shot=rooms[currentRoom].querySelector('.webview img');
     shot.fetchPriority='auto';
     if(!shot.hasAttribute('src'))shot.src=shot.dataset.source;
@@ -231,7 +248,8 @@ function animateRose(scene,reduced) {
     portal.querySelector('.passage-nav span').textContent='0'+(currentRoom+1)+' / 05';
     portal.scrollTop=0;
     if(!stage){
-      primeSurfaces(currentRoom,Boolean(gpu),surfaces);
+      const id=roomIds[currentRoom];
+      primeSurfaces(id,true,surfaces,id===1&&allowAhead());
       portal.querySelector('.world-status').textContent='Ouverture de l’univers…';
     }
     prepare();
@@ -366,7 +384,7 @@ function animateRose(scene,reduced) {
     if(!opened&&visible&&!document.hidden&&allowAhead()&&!loaded&&!primed){
       primed=true;
       const pre=document.createElement('link');
-      pre.rel='modulepreload';pre.href='/assets/worlds.js?v=ios1';
+      pre.rel='modulepreload';pre.href='/assets/worlds.js?v=hd1';
       pre.fetchPriority=early?'low':'high';
       document.head.append(pre);
     }
@@ -716,16 +734,18 @@ function animateRose(scene,reduced) {
       }
       if(!gpu){
         canvas.addEventListener('webglcontextlost',lost);
-        if(!appleTouch)canvas.addEventListener('webglcontextrestored',load);
+        canvas.addEventListener('webglcontextrestored',load);
         const {renderer}=await import('/assets/rose.js?v=worker1');
         gpu=renderer(canvas);
       }
     } catch { gpu=null; }
     if(gpu){
+      roseUnavailable=false;
+      if(appleTouch&&portal.open&&covered)gpu.resize(1,1);
       const current=gpu;
       idle(()=>{if(gpu===current)current.prepareSpread()});
     }else{
-      if(appleTouch){software=true;cacheViews()}
+      if(appleTouch){roseUnavailable=true;cacheViews()}
       if(active && root.dataset.opening&&!strips.length)loadFilm();
       if(!navigator.connection?.saveData)setTimeout(cacheViews,3100);
     }
@@ -736,7 +756,7 @@ function animateRose(scene,reduced) {
     e.preventDefault();
     finish();
     gpu=null;
-    if(appleTouch)software=true;
+    if(appleTouch)roseUnavailable=true;
     cacheViews();request();
     bloom.classList.remove('rendering');
   }
@@ -746,7 +766,7 @@ function animateRose(scene,reduced) {
   }
   // Paint the original monogram before starting GPU initialization.
   function activateRose(){
-    if(!appleTouch||startedGPU||software)return;
+    if(!appleTouch||startedGPU)return;
     startedGPU=true;
     markGraphics(true);
     load();
@@ -755,8 +775,8 @@ function animateRose(scene,reduced) {
     // Use the original opening frames. No worker, GL context or hidden 3D
     // room on first paint. Start the live mesh on explicit interaction.
     bloom.querySelector('img').loading='eager';
-    if(active&&!software)loadFilm();
-    if(software)finish();
+    if(active&&!skipIntro)loadFilm();
+    if(skipIntro)finish();
     ready=true;
     request();
     for(const control of [bloom,explore,...buttons]){

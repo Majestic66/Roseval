@@ -35,7 +35,7 @@ export function textureLibrary(renderer,compact,images=new Map()){
   task?.then(map=>map?.dispose())
  }
  function dispose(){
-  clearTimeout(timer);
+  clearTimeout(timer);images.clear();
   for(const id of cache.keys())drop(id)
  }
  function release(){
@@ -50,10 +50,11 @@ export function textureLibrary(renderer,compact,images=new Map()){
    if(panoramas.has(id))fetchMap(id,'map',early);
    else for(const [key,end] of kinds)fetchMap(id+end,key,early)
   }
-  images.clear();
+  if(index!==1)images.clear();
   if(early)release()
  }
- return {fetchMap,kinds,select,release,dispose,ready:id=>ready.has(id),owns:map=>owned.has(map)}
+ const settled=()=>Promise.all(cache.values());
+ return {fetchMap,kinds,select,release,dispose,settled,ready:id=>ready.has(id),owns:map=>owned.has(map)}
 }
 
 export function finishes(scene,renderer,redraw,compact,library,fallback){
