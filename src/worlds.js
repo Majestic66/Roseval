@@ -11,32 +11,34 @@ function surface(size,paint){
  const c=document.createElement('canvas');c.width=c.height=size;paint(c.getContext('2d',{willReadFrequently:true}),size);
  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t
 }
-export function theatre(portal,images){
+export function theatre(portal,images,{appleTouch=false,software=false}={}){
  const host=portal.querySelector('.universe');
  let canvas=document.createElement('canvas'),renderer,env;
  try{
-  const context=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'high-performance'});
+  const context=!software&&canvas.getContext('webgl2',{
+   alpha:false,antialias:!appleTouch,powerPreference:appleTouch?'default':'high-performance'
+  });
   if(context){
-   renderer=new T.WebGLRenderer({canvas,context,antialias:true});
+   renderer=new T.WebGLRenderer({canvas,context,antialias:!appleTouch});
    renderer.toneMapping=T.ACESFilmicToneMapping;
    renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
 
   }
  }catch{renderer=null}
  if(!renderer){canvas=document.createElement('canvas');renderer=softwareRenderer(canvas)}
- const lite=!renderer.isWebGLRenderer;
+ let lite=!renderer.isWebGLRenderer;
  // The kitchen, apartment and terrace already have their own light probe.
  // Bake the generic studio only when needed, or if an exterior failed.
  function studioLight(){
   if(lite)return null;
   if(!env){
    const pm=new T.PMREMGenerator(renderer),room=new RoomEnvironment();
-   try{env=pm.fromScene(room,.04).texture}finally{room.dispose();pm.dispose()}
+   try{env=pm.fromScene(room,.04,.1,100,{size:compact()?128:256}).texture}finally{room.dispose();pm.dispose()}
   }
   return env
  }
  const compact=()=>(host.clientWidth||innerWidth)<850||matchMedia('(pointer:coarse)').matches;
- const maps=textureLibrary(renderer,matchMedia('(max-width:849px),(pointer:coarse)').matches,images);
+ let maps=textureLibrary(renderer,matchMedia('(max-width:849px),(pointer:coarse)').matches,images);
  let buildTimer,expiry;
  function warm(i){
   if(active||portal.open)return;
@@ -45,7 +47,7 @@ export function theatre(portal,images){
   maps.select(i,true);
   // Build just the selected kitchen while the petals open. Wait until
   // the user enters before starting the camera or drawing the room.
-  if(i===0&&idx<0&&compact()){
+  if(!appleTouch&&i===0&&idx<0&&compact()){
    buildTimer=setTimeout(()=>{
     if(active||portal.open||document.hidden||!document.querySelector('.scene.exploring'))return;
     buildRoom(0);
@@ -98,6 +100,7 @@ export function theatre(portal,images){
  }
  function tick(now){
   frame=0;if(!active||!portal.open||!actor)return;
+  if(!lite&&renderer.getContext().isContextLost()){recover();return}
   if(flight){
    if(flight.inRoom)flight.paint(flight.progress);
    else {camera.updateProjectionMatrix();renderer.render(scene,camera)}
@@ -124,15 +127,15 @@ export function theatre(portal,images){
   camera.updateProjectionMatrix();renderer.render(scene,camera);
   if(changing)draw();
  }
- function clear(){
+ function clear(keepTour=false){
   clearTimeout(expiry);
   if(!scene)return;
-  flight=null;tour.stop();materials.dispose();shine?.dispose();
+  flight=null;if(!keepTour)tour.stop();materials?.dispose();shine?.dispose();shine=null;
   const resources=new Set();
   scene.traverse(m=>{if(m.geometry)resources.add(m.geometry);if(m.material){resources.add(m.material);for(const key of ['map','roughnessMap','normalMap'])if(m.material[key]&&!maps.owns(m.material[key]))resources.add(m.material[key])}m.shadow?.dispose()});
   for(const item of resources)item.dispose();
   shapes.clear();
-  actor=null;scene=null;idx=-1;
+  actor=display=materials=finish=scene=null;idx=-1;
  }
  function buildRoom(i){
   pointer=null;clear();idx=i;fast=false;quality=1;slow=0;last=0;yaw=tilt=zoom=aim=pitch=dist=0;
@@ -150,7 +153,8 @@ export function theatre(portal,images){
   display=installScreen(i);materials.batch();
   shapes.clear();
  }
- function show(i){
+ function show(i,recovered=false){
+  if(!lite&&renderer.getContext().isContextLost())recover();
   if(i===idx&&active)return;
   clearTimeout(buildTimer);clearTimeout(expiry);
   maps.select(i);
@@ -158,68 +162,108 @@ export function theatre(portal,images){
   active=true;
   renderer.shadowMap.needsUpdate=true;
   portal.querySelector('.world-status').textContent='';
-  resize();start=performance.now();
-  if(!reduce())canvas.animate([{opacity:0},{opacity:1}],{duration:480});
+  resize();start=performance.now()-(recovered?1500:0);
+  if(!recovered&&!reduce())canvas.animate([{opacity:0},{opacity:1}],{duration:480});
   draw()
  }
- function hide(){clearTimeout(buildTimer);active=false;cancelAnimationFrame(frame);frame=0;clear();maps.release()}
+ function hide(){
+  clearTimeout(buildTimer);active=false;cancelAnimationFrame(frame);frame=0;clear();
+  if(appleTouch){
+   maps.dispose();
+   if(!lite){renderer.setDrawingBufferSize(1,1,1);previousWidth=previousHeight=ratio=0}
+  }else maps.release()
+ }
+ // WebKit can reclaim a context without restoring it. Keep the dialog, its
+ // controls and the current visit. A 2D context requires a fresh canvas.
+ function recover(){
+  if(lite)return;
+  const room=idx,resume=active&&portal.open&&room>=0;
+  const pose=[yaw,tilt,zoom,aim,pitch,dist];
+  active=false;
+  clearTimeout(buildTimer);cancelAnimationFrame(frame);frame=0;
+  pointer=screenPress=null;flight?.release();tour.freeze();
+  clear(resume&&tour.active);maps.dispose();env?.dispose();env=null;
+  try{renderer.dispose()}catch{}
+  const old=canvas;
+  canvas=document.createElement('canvas');
+  renderer=softwareRenderer(canvas);lite=true;
+  maps=textureLibrary(renderer,compact());
+  previousWidth=previousHeight=ratio=0;
+  old.replaceWith(canvas);
+  bindCanvas();
+  if(resume){
+   show(room,true);
+   [yaw,tilt,zoom,aim,pitch,dist]=pose
+  }
+ }
+ function resumeView(){
+  if(!lite&&renderer.getContext().isContextLost())recover();
+  draw()
+ }
  portal.addEventListener('close',hide);
  new ResizeObserver(resize).observe(host);
- document.addEventListener('visibilitychange',draw);
- canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();hide();portal.querySelector('.world-status').textContent='Rendu interrompu. Revenez à la rose pour réessayer.'});
- canvas.onpointerdown=e=>{
-  if(tour.active){
-   canvas.setPointerCapture(e.pointerId);tour.down(e);
-   screenPress=[e.pointerId,e.clientX,e.clientY];return
-  }
-  if(!e.isPrimary)return;pointer=[e.clientX,e.clientY,aim,pitch];canvas.setPointerCapture(e.pointerId)};
- canvas.onpointermove=e=>{
-  if(tour.active){
-   if(screenPress&&Math.hypot(e.clientX-screenPress[1],e.clientY-screenPress[2])>6)screenPress=null;
-   tour.move(e);return
-  }
-  if(!pointer||!e.isPrimary)return;
-  if(Math.hypot(e.clientX-pointer[0],e.clientY-pointer[1])>7)pointer[4]=true;
-  if(!pointer[4])return;
-  const bound=[.61,PI*2,PI*2,.24,.64][idx];
-  aim=clamp(pointer[2]+(pointer[0]-e.clientX)*min(.011,5/host.clientWidth),-bound,bound);
-  pitch=clamp(pointer[3]+(e.clientY-pointer[1])*.004,-.24,.32);draw()
- };
- canvas.onlostpointercapture=canvas.onpointercancel=e=>{tour.up(e);if(e.isPrimary)pointer=null};
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)resumeView()});
+ window.addEventListener('pageshow',resumeView);
+ canvas.addEventListener('webglcontextlost',event=>{
+  event.preventDefault();
+  recover()
+ },{once:true});
  const ray=new T.Raycaster();
- canvas.onpointerup=e=>{
-  if(tour.active){
-   tour.up(e);
-   if(!screenPress||screenPress[0]!==e.pointerId)return;
-   screenPress=null;
-   const b=canvas.getBoundingClientRect();
-   ray.setFromCamera(new T.Vector2((e.clientX-b.left)*2/b.width-1,1-2*(e.clientY-b.top)/b.height),camera);
-   const targets=[];scene.traverseVisible(o=>{if(o.isMesh)targets.push(o)});
-   const hit=ray.intersectObjects(targets,false)[0];
-   if(hit?.object.userData.site)portal.querySelector('.screen-go').click();
-   return
-  }
-  if(!e.isPrimary||!pointer)return;
-  const drag=pointer[4]||Math.hypot(e.clientX-pointer[0],e.clientY-pointer[1])>7;pointer=null;
-  if(drag||!active||!actor||e.button!==0)return;
-  const rect=canvas.getBoundingClientRect();
-  const ndc=new T.Vector2((e.clientX-rect.left)*2/rect.width-1,1-(e.clientY-rect.top)*2/rect.height);
-  ray.setFromCamera(ndc,camera);
-  const hit=ray.intersectObjects(scene.children,true).find(h=>{
-   for(let p=h.object;p;p=p.parent)if(!p.visible)return false;
-   return true
-  });
-  if(!hit)return;
-  const {x,z}=hit.point;
-  let choice=(chosen()+1)%3;
-  if(idx===2)choice=x<.61?0:z<-.56?2:1;
-  if(idx===3)choice=x<-.55?0:x>.55?2:1;
-  portal.querySelectorAll('.actions3d')[idx].querySelectorAll('button')[choice].click()
- };
+ bindCanvas();
+ function bindCanvas(){
+  canvas.onpointerdown=e=>{
+   if(tour.active){
+    canvas.setPointerCapture(e.pointerId);tour.down(e);
+    screenPress=[e.pointerId,e.clientX,e.clientY];return
+   }
+   if(!e.isPrimary)return;pointer=[e.clientX,e.clientY,aim,pitch];canvas.setPointerCapture(e.pointerId)};
+  canvas.onpointermove=e=>{
+   if(tour.active){
+    if(screenPress&&Math.hypot(e.clientX-screenPress[1],e.clientY-screenPress[2])>6)screenPress=null;
+    tour.move(e);return
+   }
+   if(!pointer||!e.isPrimary)return;
+   if(Math.hypot(e.clientX-pointer[0],e.clientY-pointer[1])>7)pointer[4]=true;
+   if(!pointer[4])return;
+   const bound=[.61,PI*2,PI*2,.24,.64][idx];
+   aim=clamp(pointer[2]+(pointer[0]-e.clientX)*min(.011,5/host.clientWidth),-bound,bound);
+   pitch=clamp(pointer[3]+(e.clientY-pointer[1])*.004,-.24,.32);draw()
+  };
+  canvas.onlostpointercapture=canvas.onpointercancel=e=>{tour.up(e);if(e.isPrimary)pointer=null};
+  canvas.onpointerup=e=>{
+   if(tour.active){
+    tour.up(e);
+    if(!screenPress||screenPress[0]!==e.pointerId)return;
+    screenPress=null;
+    const b=canvas.getBoundingClientRect();
+    ray.setFromCamera(new T.Vector2((e.clientX-b.left)*2/b.width-1,1-2*(e.clientY-b.top)/b.height),camera);
+    const targets=[];scene.traverseVisible(o=>{if(o.isMesh)targets.push(o)});
+    const hit=ray.intersectObjects(targets,false)[0];
+    if(hit?.object.userData.site)portal.querySelector('.screen-go').click();
+    return
+   }
+   if(!e.isPrimary||!pointer)return;
+   const drag=pointer[4]||Math.hypot(e.clientX-pointer[0],e.clientY-pointer[1])>7;pointer=null;
+   if(drag||!active||!actor||e.button!==0)return;
+   const rect=canvas.getBoundingClientRect();
+   const ndc=new T.Vector2((e.clientX-rect.left)*2/rect.width-1,1-(e.clientY-rect.top)*2/rect.height);
+   ray.setFromCamera(ndc,camera);
+   const hit=ray.intersectObjects(scene.children,true).find(h=>{
+    for(let p=h.object;p;p=p.parent)if(!p.visible)return false;
+    return true
+   });
+   if(!hit)return;
+   const {x,z}=hit.point;
+   let choice=(chosen()+1)%3;
+   if(idx===2)choice=x<.61?0:z<-.56?2:1;
+   if(idx===3)choice=x<-.55?0:x>.55?2:1;
+   portal.querySelectorAll('.actions3d')[idx].querySelectorAll('button')[choice].click()
+  };
+  canvas.onwheel=e=>{if(!e.ctrlKey){e.preventDefault();adjust(-Math.sign(e.deltaY)*.045)}};
+ }
  function home(){if(tour.active){tour.home();return}reset();actor?.home?.()}
  function adjust(step){if(tour.active){tour.adjust(step);return}dist=clamp(dist+step,-.18,idx===3?.16:.34);draw()}
  portal.querySelectorAll('[data-camera]').forEach((el,i)=>el.onclick=()=>i===1?home():adjust(i===0?-.12:.12));
- canvas.onwheel=e=>{if(!e.ctrlKey){e.preventDefault();adjust(-Math.sign(e.deltaY)*.045)}};
  host.onkeydown=e=>{
   if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','+','-'].includes(e.key))return;
   e.stopPropagation();e.preventDefault();

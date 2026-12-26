@@ -889,6 +889,7 @@ html:has(.portal[open]) {overflow:hidden}
 .return-rose,.passage-nav button,.walk-switch {display:flex;align-items:center;gap:.7rem;min-height:44px;width:fit-content;font-weight:500}
 .return-rose,.walk-switch {position:absolute;top:var(--pad);text-shadow:0 2px 6px #0008}
 .return-rose {left:var(--edge)}
+.portal.touch-entry .return-rose:focus {outline:none}
 .walk-switch {right:var(--edge);text-decoration:none;border:1px solid #fff6;background:#0e0a1e66;border-radius:4rem;padding:0 1.15rem;backdrop-filter:blur(15px)}
 .return-rose .emblem {width:2rem;height:2rem;color:var(--light)}
 .vista {position:absolute;left:var(--edge);top:calc(var(--pad) + 4.5rem);pointer-events:none;text-shadow:0 3px 22px #08071899}

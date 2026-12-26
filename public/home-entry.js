@@ -96,6 +96,26 @@ function animateRose(scene,reduced) {
   let still = reduced.matches, visible = true, frame = 0, last = 0, time = 0;
   let targetTone = 0, tone = 0, targetSpin = 0, spin = 0;
   let tiltX = 0, tiltY = 0, x = 0, y = 0, drag = null, gpu = null;
+  const appleTouch=/iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  // A killed tab cannot handle contextlost. Avoid repeating a failed GPU
+  // start on immediate recovery. Ordinary navigation clears the marker.
+  const key='roseval:graphics:active';
+  let software=false,startedGPU=false;
+  function markGraphics(on){
+    if(!appleTouch)return;
+    try{
+      if(on)sessionStorage.setItem(key,String(Date.now()));
+      else sessionStorage.removeItem(key);
+    }catch{}
+  }
+  if(appleTouch){
+    try{software=Date.now()-Number(sessionStorage.getItem(key))<300000}catch{}
+    markGraphics(!document.hidden);
+    window.addEventListener('pagehide',()=>markGraphics(false));
+    window.addEventListener('pageshow',()=>markGraphics(!document.hidden));
+    document.addEventListener('visibilitychange',()=>markGraphics(!document.hidden));
+  }
   let slowFrames = 0;
   // Drive the opening and the interactive rose on one clock and one canvas.
   const intro = scene.querySelector('.opening');
@@ -119,11 +139,11 @@ function animateRose(scene,reduced) {
   // Only for browsers without WebGL2. These views use exactly the same vertices,
   // normals, illumination and camera as the real-time renderer.
   function cacheViews(){
-    if(gpu||frames.filter(f=>f&&!f.complete).length>=4)return;
+    if(gpu||(appleTouch&&(!software||!opened||portal.open))||frames.filter(f=>f&&!f.complete).length>=4)return;
     // Prioritise a complete opening over individual intermediate frames
     // on low-throughput connections, then fill every gap in order.
     for(const i of [20,0,10,5,15,2,7,12,17,1,3,4,6,8,9,11,13,14,16,18,19]){
-      if(frames[i] || (i!==20 && (still||navigator.connection?.saveData)))continue;
+      if((appleTouch&&i%5!==0)||frames[i] || (i!==20 && (still||navigator.connection?.saveData)))continue;
       const frame=new Image();
       frame.decoding='async';
       frame.fetchPriority=i===20?'auto':'low';
@@ -135,10 +155,11 @@ function animateRose(scene,reduced) {
   }
   function showView(f){
     if(!f || gpu){
+      if(plate)plate.width=plate.height=1;
       plate?.remove();plate=null;lastImage=null;
       bloom.classList.remove('printed');return;
     }
-    const idx=Math.round(20*f);
+    const idx=appleTouch?5*Math.round(4*f):Math.round(20*f);
     const frame=frames[idx]?.naturalWidth?frames[idx]:f>.5?frames[20]:null;
     if(!frame?.naturalWidth)return;
     if(!plate){
@@ -152,6 +173,7 @@ function animateRose(scene,reduced) {
         plate.width=frame.naturalWidth;plate.height=frame.naturalHeight;
       }
       const ctx=plate.getContext('2d');
+      if(!ctx){bloom.classList.remove('printed');return}
       ctx.clearRect(0,0,plate.width,plate.height);
       ctx.drawImage(frame,0,0);
       lastImage=frame;
@@ -160,12 +182,17 @@ function animateRose(scene,reduced) {
     const step=turn-initial;
     plate.style.rotate=(initial+f*(step-360*Math.round(step/360)))+'deg';
   }
-  let loaded,stage,pendingWarm,covered=false;
+  let loaded,engine,stage,pendingWarm,covered=false;
+  function showRoom(){
+    if(!engine)return;
+    stage??=engine.theatre(portal,surfaces,{appleTouch,software});
+    stage.show(currentRoom);
+  }
   const surfaces=new Map();
   const idle=fn=>'requestIdleCallback' in window?requestIdleCallback(fn,{timeout:850}):setTimeout(fn,40);
   const allowAhead=()=>!navigator.connection?.saveData&&!/2g/.test(navigator.connection?.effectiveType||'');
   function warm(i){
-    if(!opened||portal.open||!allowAhead())return;
+    if(!opened||portal.open||!allowAhead()||(stage&&appleTouch))return;
     const shot=rooms[i].querySelector('.webview img');
     if(!shot.hasAttribute('src')){
       shot.fetchPriority='low';
@@ -181,10 +208,13 @@ function animateRose(scene,reduced) {
       if(!loaded)warm(i);
       else pendingWarm=setTimeout(()=>warm(i),120);
     }
-    loaded??=import('/assets/worlds.js?v=psi2').then(module=>{
-      stage=module.theatre(portal,surfaces);
-      if(portal.open)stage.show(currentRoom);
-      else warm(index);
+    loaded??=import('/assets/worlds.js?v=ios1').then(module=>{
+      engine=module;
+      if(portal.open)showRoom();
+      else if(!appleTouch){
+        stage=module.theatre(portal,surfaces);
+        warm(index);
+      }
     }).catch(()=>{
       loaded=null;
       portal.querySelector('.world-status').textContent='La scène ne se charge pas. Le projet reste accessible en haut.';
@@ -205,7 +235,7 @@ function animateRose(scene,reduced) {
       portal.querySelector('.world-status').textContent='Ouverture de l’univers…';
     }
     prepare();
-    if(portal.open)stage?.show(currentRoom);
+    if(portal.open)showRoom();
   }
   function animateRoom(){
     if(!still)rooms[currentRoom].querySelector('.vista').animate([{opacity:0,translate:'0 14px'},{opacity:1,translate:'0 0'}],{duration:500,easing:'ease-out'});
@@ -226,7 +256,7 @@ function animateRose(scene,reduced) {
       const t=inward?fraction:1-fraction;
       const u=smooth((t-.05)/.84);
       camera=.7*u;
-      const scale=1+(gpu?1.14:3.4)*u*u;
+      const scale=1+(gpu||appleTouch?1.14:3.4)*u*u;
       const cx=ox+(innerWidth*.5-ox)*u,cy=oy+(innerHeight*.5-oy)*u;
       const shift=gpu?(1-camera)*(1+3.7*camera):1;
       const dx=cx-box.left-box.width*.5-aimX*.45*box.width*scale*shift;
@@ -244,9 +274,11 @@ function animateRose(scene,reduced) {
       moving=false;
       if(inward){
         portal.style.clipPath='none';
+        if(appleTouch)gpu?.resize(1,1);
         if(!viewer.open)back.focus({preventScroll:true});
       }else{
         portal.close();
+        if(!gpu)cacheViews();
         camera=0;
         bloom.style.removeProperty('transform');
         wheel.style.removeProperty('opacity');
@@ -259,6 +291,8 @@ function animateRose(scene,reduced) {
     }
     tick(start);
   }
+  document.addEventListener('pointerdown',e=>portal.classList.toggle('touch-entry',e.pointerType==='touch'),{passive:true});
+  document.addEventListener('keydown',()=>portal.classList.remove('touch-entry'));
   function enter(i){
     if(!opened||portal.open||moving)return;
     const a=(72*i+turn)*Math.PI/180;
@@ -268,13 +302,14 @@ function animateRose(scene,reduced) {
     portal.style.opacity='0';
     portal.showModal();
     travel(true);
-    stage?.show(currentRoom);
+    showRoom();
     if(!still)setTimeout(()=>{if(portal.open&&currentRoom===i)animateRoom()},410);
   }
   function leave(){
     if(!moving&&portal.open){
       const theta=(72*currentRoom+turn)*Math.PI/180;
       aimX=.755*Math.sin(theta);aimY=.755*Math.cos(theta);
+      if(appleTouch)gpu?.resize();
       travel(false);
     }
   }
@@ -331,7 +366,7 @@ function animateRose(scene,reduced) {
     if(!opened&&visible&&!document.hidden&&allowAhead()&&!loaded&&!primed){
       primed=true;
       const pre=document.createElement('link');
-      pre.rel='modulepreload';pre.href='/assets/worlds.js?v=psi2';
+      pre.rel='modulepreload';pre.href='/assets/worlds.js?v=ios1';
       pre.fetchPriority=early?'low':'high';
       document.head.append(pre);
     }
@@ -343,7 +378,7 @@ function animateRose(scene,reduced) {
     openedAt=performance.now();
     fromAperture=aperture;
     opened=!opened;
-    if(opened)cacheViews();
+    if(opened){activateRose();cacheViews()}
 
     scene.classList.toggle('exploring',opened);
     chapters.hidden=!opened;
@@ -412,7 +447,10 @@ function animateRose(scene,reduced) {
   }
   function showFilm(phase,ms) {
     const cell = Math.round(phase*47);
-    const sheet = strips[Math.floor(cell/6)];
+    const pos = Math.floor(cell/6);
+    // Keep at most the current and upcoming sheets once playback starts.
+    for(let i=0;i<pos;i++)strips[i]=null;
+    const sheet = strips[pos];
     if (cell!==lastCell && sheet?.naturalWidth && sheet.complete) {
       if (!film) {
         const layer = document.createElement('canvas');
@@ -436,9 +474,10 @@ function animateRose(scene,reduced) {
     if (!active) return;
     active = false;
     listeners.abort();
+    if(film)film.canvas.width=film.canvas.height=1;
     film?.canvas.remove();
     film = null;
-    for(const strip of strips)if(!strip.complete)strip.removeAttribute('src');
+    for(const strip of strips)if(strip&&!strip.complete)strip.removeAttribute('src');
     strips = [];
     bloom.style.removeProperty('--still');
     bloom.classList.add('arrived');
@@ -619,7 +658,7 @@ function animateRose(scene,reduced) {
     last = 0;
     request();
   }).observe(bloom);
-  const resizeArt=()=>{bounds=null;gpu?.resize();request();};
+  const resizeArt=()=>{bounds=null;if(!(appleTouch&&portal.open&&covered))gpu?.resize();request();};
   document.fonts?.ready.then(()=>{bounds=null});
   window.addEventListener('resize',resizeArt,{passive:true});
   if('ResizeObserver' in window){
@@ -671,13 +710,13 @@ function animateRose(scene,reduced) {
   let attempted=false;
   async function load() {
     try {
-      if(!attempted && canvas.transferControlToOffscreen && window.Worker){
+      if(!appleTouch && !attempted && canvas.transferControlToOffscreen && window.Worker){
         attempted=true;
         gpu=await offscreen().catch(()=>null);
       }
       if(!gpu){
         canvas.addEventListener('webglcontextlost',lost);
-        canvas.addEventListener('webglcontextrestored',load);
+        if(!appleTouch)canvas.addEventListener('webglcontextrestored',load);
         const {renderer}=await import('/assets/rose.js?v=worker1');
         gpu=renderer(canvas);
       }
@@ -686,7 +725,8 @@ function animateRose(scene,reduced) {
       const current=gpu;
       idle(()=>{if(gpu===current)current.prepareSpread()});
     }else{
-      if(active && root.dataset.opening)loadFilm();
+      if(appleTouch){software=true;cacheViews()}
+      if(active && root.dataset.opening&&!strips.length)loadFilm();
       if(!navigator.connection?.saveData)setTimeout(cacheViews,3100);
     }
     ready = true;
@@ -696,14 +736,33 @@ function animateRose(scene,reduced) {
     e.preventDefault();
     finish();
     gpu=null;
+    if(appleTouch)software=true;
     cacheViews();request();
     bloom.classList.remove('rendering');
   }
   // Don't queue the viewer behind GPU driver startup on phones.
-  if(matchMedia('(pointer:coarse)').matches&&(!navigator.connection?.effectiveType||navigator.connection.effectiveType==='4g')){
+  if(!appleTouch&&matchMedia('(pointer:coarse)').matches&&(!navigator.connection?.effectiveType||navigator.connection.effectiveType==='4g')){
     setTimeout(()=>idle(()=>primeEngine(true)),950);
   }
   // Paint the original monogram before starting GPU initialization.
-  if(active)requestAnimationFrame(()=>setTimeout(load,0));
+  function activateRose(){
+    if(!appleTouch||startedGPU||software)return;
+    startedGPU=true;
+    markGraphics(true);
+    load();
+  }
+  if(appleTouch){
+    // Use the original opening frames. No worker, GL context or hidden 3D
+    // room on first paint. Start the live mesh on explicit interaction.
+    bloom.querySelector('img').loading='eager';
+    if(active&&!software)loadFilm();
+    if(software)finish();
+    ready=true;
+    request();
+    for(const control of [bloom,explore,...buttons]){
+      control.addEventListener('pointerdown',activateRose,{once:true,passive:true});
+      control.addEventListener('keydown',activateRose,{once:true});
+    }
+  }else if(active)requestAnimationFrame(()=>setTimeout(load,0));
   else load();
 }
