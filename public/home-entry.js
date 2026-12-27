@@ -1,5 +1,3 @@
-import {primeSurfaces} from '../src/surfaces.js';
-import {projectBrowser} from './project-screen.js?v=studio3';
 // Preserve bookmarks to the studio and its earlier pricing, FAQ and process sections.
 const studioSections = new Set(['hero', 'services', 'portfolio', 'about', 'pricing', 'process', 'testimonials', 'faq', 'contact']);
 function routeStudioBookmark() {
@@ -108,14 +106,10 @@ function animateRose(scene,reduced) {
   const pages=Array.from(chapters.querySelectorAll('.chapter'));
   const [prev,next]=chapters.querySelectorAll('.turns button');
   let opened=false, index=0, angle=0, touch=null, aperture=0;
-  const portal=document.querySelector('.portal');
-  const rooms=[...portal.querySelectorAll('.destination')];
-  const back=portal.querySelector('.return-rose');
-  const nav=portal.querySelectorAll('.passage-nav button');
   const clamp=v=>Math.max(0,Math.min(1,v));
   function smooth(v){v=clamp(v);return v*v*(3-2*v)}
-  let camera=0, aimX=0, aimY=0, turn=0, moving=false, basePose=null;
-  let frames=[], plate, lastImage, currentRoom=0;
+  let turn=0, lastTurn=0, basePose=null;
+  let frames=[], plate, lastImage;
   // Only for browsers without WebGL2. These views use exactly the same vertices,
   // normals, illumination and camera as the real-time renderer.
   function cacheViews(){
@@ -127,7 +121,7 @@ function animateRose(scene,reduced) {
       const frame=new Image();
       frame.decoding='async';
       frame.fetchPriority=i===20?'auto':'low';
-      frame.onload=frame.onerror=()=>{if(opened)request();if(!gpu&&!still)cacheViews()};
+      frame.onload=frame.onerror=()=>{if(opened)request();if(opened&&!gpu&&!still)cacheViews()};
       frame.src='/assets/iris/'+i+'.webp';
       frames[i]=frame;
       if(frames.filter(f=>f&&!f.complete).length>=4)break;
@@ -160,154 +154,14 @@ function animateRose(scene,reduced) {
     const step=turn-initial;
     plate.style.rotate=(initial+f*(step-360*Math.round(step/360)))+'deg';
   }
-  let loaded,stage,pendingWarm,covered=false;
-  const surfaces=new Map();
   const idle=fn=>'requestIdleCallback' in window?requestIdleCallback(fn,{timeout:850}):setTimeout(fn,40);
-  const allowAhead=()=>!navigator.connection?.saveData&&!/2g/.test(navigator.connection?.effectiveType||'');
-  function warm(i){
-    if(!opened||portal.open||!allowAhead())return;
-    const shot=rooms[i].querySelector('.webview img');
-    if(!shot.hasAttribute('src')){
-      shot.fetchPriority='low';
-      shot.src=shot.dataset.source;
-    }
-    if(stage)stage.warm(i);
-    else primeSurfaces(i,Boolean(gpu),surfaces);
-  }
-  const viewer=projectBrowser(portal,()=>stage,()=>still);
-  function prepare(i){
-    clearTimeout(pendingWarm);
-    if(i!=null){
-      if(!loaded)warm(i);
-      else pendingWarm=setTimeout(()=>warm(i),120);
-    }
-    loaded??=import('/assets/worlds.js?v=psi2').then(module=>{
-      stage=module.theatre(portal,surfaces);
-      if(portal.open)stage.show(currentRoom);
-      else warm(index);
-    }).catch(()=>{
-      loaded=null;
-      portal.querySelector('.world-status').textContent='La scène ne se charge pas. Le projet reste accessible en haut.';
-    });
-  }
-  function room(i){
-    viewer.reset();
-    currentRoom=(i+rooms.length)%rooms.length;
-    rooms.forEach((item,j)=>item.hidden=j!==currentRoom);
-    const shot=rooms[currentRoom].querySelector('.webview img');
-    shot.fetchPriority='auto';
-    if(!shot.hasAttribute('src'))shot.src=shot.dataset.source;
-    portal.style.setProperty('--light',rooms[currentRoom].style.getPropertyValue('--shine'));
-    portal.querySelector('.passage-nav span').textContent='0'+(currentRoom+1)+' / 05';
-    portal.scrollTop=0;
-    if(!stage){
-      primeSurfaces(currentRoom,Boolean(gpu),surfaces);
-      portal.querySelector('.world-status').textContent='Ouverture de l’univers…';
-    }
-    prepare();
-    if(portal.open)stage?.show(currentRoom);
-  }
-  function animateRoom(){
-    if(!still)rooms[currentRoom].querySelector('.vista').animate([{opacity:0,translate:'0 14px'},{opacity:1,translate:'0 0'}],{duration:500,easing:'ease-out'});
-  }
-  // One reversible shot. Track a point on the selected outer sheet, then
-  // open the project from that projected position rather than screen centre.
-  function travel(inward){
-    moving=true;covered=false;
-    const box=art.getBoundingClientRect();
-    const ox=box.left+box.width*(.5+.45*aimX);
-    const oy=box.top+box.height*(.5-.45*aimY);
-    const radius=Math.hypot(innerWidth+box.width,innerHeight+box.height);
-    const start=performance.now();
-    const duration=still?0:inward?1160:880;
-    function tick(now){
-      if(!portal.open)return;
-      const fraction=duration?clamp((now-start)/duration):1;
-      const t=inward?fraction:1-fraction;
-      const u=smooth((t-.05)/.84);
-      camera=.7*u;
-      const scale=1+(gpu?1.14:3.4)*u*u;
-      const cx=ox+(innerWidth*.5-ox)*u,cy=oy+(innerHeight*.5-oy)*u;
-      const shift=gpu?(1-camera)*(1+3.7*camera):1;
-      const dx=cx-box.left-box.width*.5-aimX*.45*box.width*scale*shift;
-      const dy=cy-box.top-box.height*.5+aimY*.45*box.height*scale*shift;
-      bloom.style.transform='translate3d('+dx+'px,'+dy+'px,0) scale('+scale+')';
-      scene.style.setProperty('--fade',1-smooth(t/.35));
-      wheel.style.opacity=String(1-smooth(t/.23));
-      const opening=smooth((t-.37)/.61);
-      // Avoid drawing two full-resolution scenes when the mask covers the rose.
-      covered=t>=.66&&radius*opening>=Math.hypot(Math.max(cx,innerWidth-cx),Math.max(cy,innerHeight-cy));
-      portal.style.clipPath=covered?'none':'circle('+radius*opening+'px at '+cx+'px '+cy+'px)';
-      portal.style.opacity=String(smooth((t-.36)/.3));
-      if(!covered)request();
-      if(fraction<1){requestAnimationFrame(tick);return}
-      moving=false;
-      if(inward){
-        portal.style.clipPath='none';
-        if(!viewer.open)back.focus({preventScroll:true});
-      }else{
-        portal.close();
-        camera=0;
-        bloom.style.removeProperty('transform');
-        wheel.style.removeProperty('opacity');
-        scene.style.removeProperty('--fade');
-        scene.classList.remove('diving');
-        select(currentRoom);
-        petals[currentRoom].focus({preventScroll:true});
-        request();
-      }
-    }
-    tick(start);
-  }
-  function enter(i){
-    if(!opened||portal.open||moving)return;
-    const a=(72*i+turn)*Math.PI/180;
-    aimX=.755*Math.sin(a);aimY=.755*Math.cos(a);
-    scene.classList.add('diving');
-    room(i);
-    portal.style.opacity='0';
-    portal.showModal();
-    travel(true);
-    stage?.show(currentRoom);
-    if(!still)setTimeout(()=>{if(portal.open&&currentRoom===i)animateRoom()},410);
-  }
-  function leave(){
-    if(!moving&&portal.open){
-      const theta=(72*currentRoom+turn)*Math.PI/180;
-      aimX=.755*Math.sin(theta);aimY=.755*Math.cos(theta);
-      travel(false);
-    }
-  }
-  function cycle(step){
-    if(moving)return;
-    room(currentRoom+step);
-    animateRoom();
-  }
-  nav[0].addEventListener('click',()=>cycle(-1));
-  nav[1].addEventListener('click',()=>cycle(1));
-  back.addEventListener('click',leave);
-  portal.addEventListener('cancel',e=>{e.preventDefault();if(viewer.open)viewer.close();else leave()});
-  portal.addEventListener('keydown',e=>{
-    if(viewer.open||e.target.matches('input'))return;
-    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
-      e.preventDefault();cycle(e.key==='ArrowRight'?1:-1);
-    }
-  });
-  portal.querySelectorAll('a:not(.webview)').forEach(a=>a.addEventListener('click',()=>{
-    if(a.target==='_blank')return;
-    if(portal.open){portal.close();moving=false;camera=0;bloom.style.removeProperty('transform');
-      scene.classList.remove('diving');scene.style.removeProperty('--fade');
-      wheel.style.removeProperty('opacity');request();}
-  }));
-  pages.forEach((p,i)=>p.querySelector('.enter').addEventListener('click',()=>enter(i)));
-  petals.forEach((p,i)=>p.addEventListener('pointerenter',()=>prepare(i)));
   function select(i){
     const n=petals.length;
     i=(i+n)%n;
     let steps=i-index;
     if(Math.abs(steps)>n/2) steps-=Math.sign(steps)*n;
     angle-=steps*360/n;
-    prepare(i);request();
+    request();
     index=i;
 
     scene.style.setProperty('--world-hue',petals[i].parentNode.style.getPropertyValue('--tint-shift'));
@@ -324,26 +178,12 @@ function animateRose(scene,reduced) {
     }
   }
   let openedAt=0, fromAperture=0;
-  // Share the viewer module across all five projects. Do not fetch any
-  // textures until the user actually opens the rose.
-  let primed=false;
-  function primeEngine(early=false){
-    if(!opened&&visible&&!document.hidden&&allowAhead()&&!loaded&&!primed){
-      primed=true;
-      const pre=document.createElement('link');
-      pre.rel='modulepreload';pre.href='/assets/worlds.js?v=psi2';
-      pre.fetchPriority=early?'low':'high';
-      document.head.append(pre);
-    }
-  }
-  for(const control of [bloom,explore])control.addEventListener('pointerdown',()=>primeEngine(),{once:true,passive:true});
   function toggleWorld(){
     finish();
-    if(portal.open)return;
     openedAt=performance.now();
     fromAperture=aperture;
     opened=!opened;
-    if(opened)cacheViews();
+    if(opened && ready)cacheViews();
 
     scene.classList.toggle('exploring',opened);
     chapters.hidden=!opened;
@@ -360,7 +200,7 @@ function animateRose(scene,reduced) {
     }else bloom.focus({preventScroll:true});
     request();
   }
-  petals.forEach((p,i)=>p.addEventListener('click',()=>enter(i)));
+  petals.forEach((p,i)=>p.addEventListener('click',()=>select(i)));
   prev.addEventListener('click',()=>select(index-1));
   next.addEventListener('click',()=>select(index+1));
   explore.addEventListener('click',toggleWorld);
@@ -513,9 +353,9 @@ function animateRose(scene,reduced) {
   }
   function paint(now) {
     frame = 0;
-    if (document.hidden || !visible || (portal.open&&(!moving||covered))) return;
+    if (document.hidden || !visible) return;
     if (active && openingFrame(now)) return;
-    const interactive=drag||moving||turn!==angle||aperture!==Number(opened)||Math.abs(targetTone-tone)>.001;
+    const interactive=drag||turn!==angle||aperture!==Number(opened)||Math.abs(targetTone-tone)>.001;
     if(last && now-last<(interactive?14:31) && !still)return request();
     const elapsed=last?Math.max(0,(now-last)/1000):.016;
     const dt=Math.min(.1,elapsed);
@@ -539,11 +379,12 @@ function animateRose(scene,reduced) {
       aperture=clamp(fromAperture+(opened?1:-1)*age/1120);
     }
     const f=smooth(aperture);
-    if(!portal.open){
-      if(still || Math.abs(angle-turn)<.055)turn=angle;
-      else turn+=(angle-turn)*(1-Math.exp(-elapsed*6.8));
+    if(still || Math.abs(angle-turn)<.055)turn=angle;
+    else turn+=(angle-turn)*(1-Math.exp(-elapsed*6.8));
+    if(turn!==lastTurn){
+      wheel.style.setProperty('--turn',turn+'deg');
+      lastTurn=turn;
     }
-    wheel.style.setProperty('--turn',turn+'deg');
     art.classList.toggle('spread',aperture>.86);
     const z=basePose[2];
     const end=-turn*Math.PI/180;
@@ -551,19 +392,19 @@ function animateRose(scene,reduced) {
     if(gpu){
       if(plate)showView(0);
       gpu.draw(basePose[0]*(1-f),basePose[1]*(1-f),z+delta*f,
-        .5*Math.sin(time*.65)*(1-f),tone,1,aperture,aimX,aimY,camera,!still&&!opened&&!aperture&&!moving);
+        .5*Math.sin(time*.65)*(1-f),tone,1,aperture,0,0,0,!still&&!opened&&!aperture);
       bloom.classList.add('rendering');
     }else{
       bloom.style.setProperty('--angle',spin+'rad');
       showView(aperture);
     }
-    if (!still && ((gpu&&!opened)||moving||turn!==angle||aperture!==Number(opened)||Math.abs(targetSpin-spin)>.001||Math.abs(targetTone-tone)>.001)) request();
+    if (!still && ((gpu&&!opened)||turn!==angle||aperture!==Number(opened)||Math.abs(targetSpin-spin)>.001||Math.abs(targetTone-tone)>.001)) request();
     else last = 0;
   }
   function motion(value) {
     if (value) finish();
     still = value;
-    if(ready && !still && !gpu)cacheViews();
+    if(ready && opened && !still && !gpu)cacheViews();
     scene.classList.toggle('still', still);
     switcher.title = still ? 'Activer l’animation' : 'Mettre l’animation en pause';
     switcher.setAttribute('aria-label', switcher.title);
@@ -613,8 +454,15 @@ function animateRose(scene,reduced) {
   });
   scene.addEventListener('pointerleave',() => { if (!still) tiltX = tiltY = 0; });
   document.addEventListener('visibilitychange',() => { last=0; request(); });
+  let initialized = false;
+  function startRose(){
+    if(initialized)return;
+    initialized=true;
+    load();
+  }
   if ('IntersectionObserver' in window) new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
+    if(visible)startRose();
     scene.classList.toggle('away', !visible);
     last = 0;
     request();
@@ -632,7 +480,8 @@ function animateRose(scene,reduced) {
     return new Promise(resolve=>{
       const worker=new Worker('/assets/rose.js?v=worker1',{type:'module',name:'Roseval'});
       let busy=false,next,running=false,dead=false;
-      const timer=setTimeout(stop,3000);
+      // A slow worker must not trigger a second compile on the UI thread.
+      const timer=setTimeout(()=>{workerTimedOut=true;stop()},8000);
       function send(pose){busy=true;worker.postMessage({draw:pose})}
       const proxy={
         draw(...pose){if(busy)next=pose;else send(pose)},
@@ -668,14 +517,14 @@ function animateRose(scene,reduced) {
       }catch{stop()}
     })
   }
-  let attempted=false;
+  let attempted=false, workerTimedOut=false;
   async function load() {
     try {
       if(!attempted && canvas.transferControlToOffscreen && window.Worker){
         attempted=true;
         gpu=await offscreen().catch(()=>null);
       }
-      if(!gpu){
+      if(!gpu && !workerTimedOut){
         canvas.addEventListener('webglcontextlost',lost);
         canvas.addEventListener('webglcontextrestored',load);
         const {renderer}=await import('/assets/rose.js?v=worker1');
@@ -687,7 +536,7 @@ function animateRose(scene,reduced) {
       idle(()=>{if(gpu===current)current.prepareSpread()});
     }else{
       if(active && root.dataset.opening)loadFilm();
-      if(!navigator.connection?.saveData)setTimeout(cacheViews,3100);
+      if(opened)cacheViews();
     }
     ready = true;
     request();
@@ -696,14 +545,11 @@ function animateRose(scene,reduced) {
     e.preventDefault();
     finish();
     gpu=null;
-    cacheViews();request();
+    if(opened)cacheViews();
+    request();
     bloom.classList.remove('rendering');
   }
-  // Don't queue the viewer behind GPU driver startup on phones.
-  if(matchMedia('(pointer:coarse)').matches&&(!navigator.connection?.effectiveType||navigator.connection.effectiveType==='4g')){
-    setTimeout(()=>idle(()=>primeEngine(true)),950);
-  }
   // Paint the original monogram before starting GPU initialization.
-  if(active)requestAnimationFrame(()=>setTimeout(load,0));
-  else load();
+  if(active)requestAnimationFrame(()=>{if(visible)setTimeout(startRose,0)});
+  else if(!('IntersectionObserver' in window))startRose();
 }

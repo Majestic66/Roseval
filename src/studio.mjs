@@ -62,7 +62,7 @@ function gallery(front=false, items=projects, apps=false) {
 
       ${items.map((p,i) => `<article class="rv-slide">
         <a class="rv-screen" href="${esc(p.href)}" tabindex="-1" aria-hidden="true" draggable="false">
-          <img ${p.slug?'style="view-transition-name:project-'+p.slug+'" ':''}src="${esc(p.image)}" alt="" draggable="false" ${front||i>0?'loading="lazy"':'fetchpriority="high"'} decoding="async">
+          <img ${p.slug?'style="view-transition-name:project-'+p.slug+'" ':''}src="${esc(p.image)}" width="1600" height="900" data-alternate="${p.slug?'/portfolio/'+p.slug+'-2.webp':'/lanevo/reservations.webp'}" alt="" draggable="false" ${front||i>0?'loading="lazy"':'fetchpriority="high"'} decoding="async">
         </a>
         <div class="rv-copy">
           <p class="rv-category">${esc(p.category)}</p>
@@ -130,77 +130,15 @@ const lace = `<svg class="lace" aria-hidden="true" viewBox="-200 -200 400 400" s
   ${Array.from({length:8},(_,i)=>`<use href="#filament" transform="rotate(${i*45})"/>`).join('')}
 </svg>`;
 const worlds = [
-  ['Web','Sites','vitrines','Montrez vos réalisations et donnez à vos visiteurs un chemin direct vers le devis.','Créer mon site','/creer-site-web',tools[0]],
+  ['Web','Sites','vitrines','Montrez vos réalisations et donnez à vos visiteurs un chemin direct vers le devis.','Voir AP Design','/realisations/ap-design',tools[0]],
   ['Boutique','Boutiques','en ligne','Du prénom gravé au panier, découvrez comment personnaliser un cadeau directement sur la fiche produit.','Voir Yvette','/realisations/yvette-est-unique',tools[1]],
   ['Apps','Applications','web','Inspecter un bien, organiser une intervention ou créer son CV. Explorez les applications du studio.','Voir les applications','/applications',grid],
   ['Logiciel','Logiciels','métier','Réservations, files d’attente et scores en direct. Entrez dans les coulisses d’un bowling avec Lanevo.','Découvrir Lanevo','/#logiciel',tools[3]],
   ['Concepts','Expériences','immersives','Explorez une brasserie ou un bowling à travers deux concepts interactifs imaginés par le studio.','Voir les concepts','/concept',icon('<path d="M12 2 3 7v10l9 5 9-5V7L12 2ZM3 7l9 5 9-5m-9 5v10"/>')]
 ];
-const destinations=[
- ['AP Design','Cuisine sur mesure','Changer la finition','/realisations/ap-design','#ffca90',['Noyer','Sauge','Lin']],
- ['Yvette','Bijou personnalisé','Graver un prénom','/realisations/yvette-est-unique','#ffb8cb',['Or','Argent','Or rose']],
- ['ImmoInspect','Visite en coupe','Inspecter une pièce','/realisations/immo-inspect-express','#9ceadf',['Séjour','Chambre','Bain']],
- ['Lanevo','Piste 01','Choisir une trajectoire et lancer','/#logiciel','#d2bbff',['Gauche','Centre','Droite']],
- ['Amafolia','Concept de brasserie','Choisir une ambiance','/concept#amafolia','#ffce83',['Jour','Soir','Nuit']]
-];
-const showcases=[
- ['Site vitrine','/portfolio/ap-design.webp','https://ap-design.store/','Visiter le site'],
- ['Site de personnalisation','/portfolio/yvette-est-unique.webp','https://yvetteunique.vercel.app/','Visiter le site'],
- ['Application web','/portfolio/immo-inspect-express.webp','https://immo-inspect-express.vercel.app/','Ouvrir l’application'],
- ['Logiciel métier','/lanevo/overview.webp','/#logiciel','Voir la démo'],
- ['Concept de refonte','/concepts/amafolia-accueil.webp','https://amafolia-concept.vercel.app/','Visiter le concept']
-];
-const portal=`<dialog class="portal" aria-label="Les univers de Roseval Design">
- <div class="passage">
-  <div class="universe" tabindex="0" role="group" aria-label="Scène 3D. Faites glisser ou utilisez les flèches pour tourner, plus et moins pour zoomer."></div>
-  <div class="veil"></div>
-  <button class="walk-switch" type="button" aria-pressed="false">${icon('<circle cx="13" cy="4" r="2"/><path d="m6 12 3-4 4-1 3 4 3 1M13 7l-2 7 4 3 1 5m-5-8-2 5-4 2"/>')}<span>Visite libre</span></button>
-  <button type="button" class="screen-go" aria-controls="project-browser">${icon('<rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8m-4-3v3"/>')} <span>Ouvrir l’écran</span></button>
-  <div class="walk-pad" aria-hidden="true"><span></span></div>
-  <div class="walk-help">Glissez pour regarder autour de vous</div>
-  <button class="return-rose" type="button" autofocus>${flower} Retour à la rose</button>
-  <div class="camera-tools">
-    <button data-camera aria-label="Éloigner la caméra">−</button>
-    <button data-camera aria-label="Vue initiale">${icon('<path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/><circle cx="12" cy="12" r="3"/>')}</button>
-    <button data-camera aria-label="Rapprocher la caméra">+</button>
-  </div>
-  ${destinations.map(([title,type,copy,link,color,choices],i)=>`<article hidden class="destination" style="--shine:${color}">
-   <div class="vista">
-    <div class="signature"><p class="kicker">${showcases[i][0]}</p><h2>${title}<em>.</em></h2><p class="maker">Créé par <strong>Roseval Design</strong></p></div>
-    <a class="webview" href="${showcases[i][2]}" aria-controls="project-browser" aria-label="${showcases[i][3]} · ${title}">
-      <img width="1600" height="900" data-source="${showcases[i][1]}" alt="Capture de ${title}" decoding="async">
-      <span>${showcases[i][3]} ${icon('<path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/><path d="M9 12h6m-3 3V9"/>')}</span>
-    </a>
-    ${i===3?'':'<a class="work-link" href="'+link+'">Découvrir le projet →</a>'}
-   </div>
-   <div class="actions3d">
-    <p>${copy}</p>
-    ${i===1?'<input type="text" value="Ava" maxlength="14" autocomplete="off" aria-label="Prénom à graver">':''}
-    <div>${choices.map((name,j)=>`<button type="button" ${i===3?'':'aria-pressed="'+(j===(i===4?1:0))+'"'}>${i===3?play:''}${name}</button>`).join('')}</div>
-   </div>
-  </article>`).join('')}
-  <div class="world-status" aria-live="polite"></div>
-  <div class="passage-nav">
-   <button type="button">${icon('<path d="M20 12H4m7-7-7 7 7 7"/>')} Précédent</button>
-   <span aria-live="polite"></span>
-   <button type="button">Suivant ${icon('<path d="M4 12h16m-7-7 7 7-7 7"/>')}</button>
-  </div>
- </div>
- <section id="project-browser" hidden aria-label="Navigation dans le projet">
-  <div class="monitor">
-   <div class="screen-bar">
-    <button class="screen-exit" type="button">${icon('<path d="M20 12H4m7-7-7 7 7 7"/>')} Retour en 3D</button>
-    <div class="screen-caption"><b></b><small></small></div>
-    <button class="screen-home" type="button" aria-label="Revenir à l’accueil du projet" title="Accueil du projet">${icon('<path d="M3 10 12 3l9 7v11h-7v-7h-4v7H3z"/>')}</button>
-   </div>
-   <div class="screen-body"></div>
-   <div class="screen-busy" role="status" hidden><span>Chargement du site…</span><button type="button" hidden>Réessayer</button></div>
-  </div>
- </section>
-</dialog>`;
 const corolla = `<div id="corolla" role="group" aria-label="Les cinq univers du studio" inert>
   ${worlds.map(([name,first,last,body,cta,url,symbol],i)=>`<div class="stalk" style="--base:${72*i}deg;--delay:${i*42}ms;--tint-shift:${[0,14,-30,-57,32][i]}deg">
-    <button class="leaf" type="button" aria-haspopup="dialog" aria-label="${first} ${last}" aria-pressed="${i===0}">
+    <button class="leaf" type="button" aria-label="${first} ${last}" aria-pressed="${i===0}">
       <span class="leaf-label">${symbol}${name}</span>
     </button>
   </div>`).join('')}
@@ -211,7 +149,7 @@ const chapters = `<div class="chapters" hidden>
     <div class="chapter"${i?' hidden':''}>
       <h2>${first} <em>${last}.</em></h2>
       <p class="intro">${body}</p>
-      <button type="button" class="button enter" aria-haspopup="dialog">Entrer ${icon('<path d="M4 12h16m-7-7 7 7-7 7"/>')}</button>
+      <a class="button enter" href="${url}">${cta} ${arrow}</a>
     </div>`).join('')}
   </div>
   <div class="turns">
@@ -234,9 +172,9 @@ const controls = `<div class="art-controls" hidden>
   <div role="group" aria-label="Couleur de la rose" class="tones">${colorways.map((name,i)=>`<button type="button" data-tone="${i}" aria-label="${name}" title="${name}" aria-pressed="${i === 0}"><span></span></button>`).join('')}</div>
   <button type="button" class="motion" aria-label="Mettre l’animation en pause" title="Mettre l’animation en pause">${pause}${play}</button>
 </div>`;
-// The wheel stacks all the slides in one viewport, defeating native lazy
-// loading. Keep image URLs and no-script content in the original markup.
-const deferGallery = `<script>
+// Keep below-the-fold media out of the opening animation. The portfolio
+// takes over its own images as soon as its module has mounted.
+const deferMedia = `<script>
 if ('IntersectionObserver' in window) {
   const page = document.documentElement;
   page.classList.add('staging');
@@ -248,8 +186,8 @@ if ('IntersectionObserver' in window) {
         e.target.classList.remove('waiting-for-scroll');
         near.unobserve(e.target);
       }
-    },{rootMargin:'620px 0px'});
-    for(const section of document.querySelectorAll('#realisations,#logiciel')){
+    },{rootMargin:'420px 0px'});
+    for(const section of document.querySelectorAll('#logiciel')){
       section.classList.add('waiting-for-scroll');
       near.observe(section);
     }
@@ -285,8 +223,7 @@ const home = `<section class="scene" aria-labelledby="opening-title">
     <div class="deck"><a class="scroll-link" href="#metiers">${mouse}Défiler</a>${controls}</div>
   </div>
 </section>
-${portal}
-${deferGallery}
+${deferMedia}
 ${fieldGuide(lace)}
 ${gallery(true)}
 ${lanevo}
@@ -462,7 +399,7 @@ export function studioPage({url,title,description,body,schema=[],noindex=false})
   };
   if (['/','/contact','/logiciel-metier-sur-mesure'].includes(url)) fields.extraHead+='<link rel="stylesheet" href="/terrain.css"><script defer src="/terrain.js"></script>';
   if (url==='/' || url==='/realisations' || url==='/applications') {
-    fields.extraHead += '<link rel="stylesheet" href="/assets/portfolio.css?v=psi1"><script type="module" src="/assets/portfolio.js?v=3"></script>';
+    fields.extraHead += '<link rel="stylesheet" href="/assets/portfolio.css?v=psi4"><script type="module" src="/assets/portfolio.js?v=psi4"></script>';
   }
   if (url==='/concept' || url.startsWith('/realisations/')) {
     fields.extraHead += '<link rel="stylesheet" href="/assets/case-gallery.css?v=2"><script type="module" src="/assets/case-gallery.js?v=2"></script>';

@@ -156,3 +156,10 @@
 .rv-filter {display:flex;align-items:center;gap:1.6rem;margin-bottom:clamp(1.5rem,2.8vw,3rem)}
 .rv-filter a {font-size:clamp(.9rem,1.1vw,1rem);padding:.52rem 0;text-decoration:none;color:var(--muted);border-bottom:2px solid transparent}
 .rv-filter a:hover,.rv-filter [aria-current] {color:var(--pink);border-color:currentColor}
+
+/* Keep the project identifiable on a slow connection or a failed request. */
+.rv-screen.rv-pending img {opacity:0}
+.rv-screen.rv-pending::before {
+  content:attr(data-caption);position:absolute;inset:0;display:grid;place-items:center;
+  text-align:center;color:var(--pink);font-size:clamp(1rem,3vw,2.4rem);padding:1rem;
+}

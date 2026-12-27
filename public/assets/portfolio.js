@@ -15,7 +15,65 @@ function mount(root) {
   const wrap = n => (n % total + total) % total;
   const distance = n => wrap(n + total / 2) - total / 2;
   let index = 0, position = 0, frame = 0, width = 0, active = false;
-  let drag = null, blockClick = false;
+  let drag = null, blockClick = false, dragFrame = 0;
+
+  // Keep the active picture and both neighbours ready before moving the wheel.
+  // Never rely on lazy-load heuristics for transformed, temporarily hidden cards.
+  let near = !document.body.classList.contains('front') || !('IntersectionObserver' in window);
+  const constrained = navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType || '');
+  const originals = images.map(img => img.src);
+  images.forEach((img,i) => {
+    const screen = screens[i];
+    screen.dataset.caption = ticks[i].title;
+    let attempt = 0;
+    function failed() {
+      if (!img.complete || img.naturalWidth) return;
+      screen.classList.add('rv-pending');
+      if (attempt === 0) {
+        attempt++;
+        const retry = new URL(originals[i]);
+        retry.searchParams.set('retry','1');
+        img.src = retry.href;
+      } else if (attempt === 1 && img.dataset.alternate) {
+        attempt++;
+        img.src = img.dataset.alternate;
+      }
+    }
+    img.addEventListener('load', () => screen.classList.remove('rv-pending'));
+    img.addEventListener('error', failed);
+    if (!img.naturalWidth) {
+      screen.classList.add('rv-pending');
+      if (img.complete) failed();
+    }
+  });
+  function prepare(center) {
+    if (!active || !near) return;
+    for (const step of constrained ? [0,-1,1] : [0,-1,1,-2,2]) {
+      const img = images[wrap(center+step)];
+      img.fetchPriority = step===0 ? 'high' : Math.abs(step)===1 ? 'auto' : 'low';
+      img.loading = 'eager';
+    }
+  }
+  function approach() {
+    near = true;
+    prepare(index);
+    if (active) paint(position);
+  }
+  if (!near) {
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      observer.disconnect();
+      approach();
+    }, {rootMargin:'820px 0px'});
+    observer.observe(stage);
+  }
+  // Start loading during an anchor jump, before smooth scrolling finishes.
+  document.querySelectorAll('a[href="#realisations"]').forEach(link =>
+    link.addEventListener('click', approach, {once:true}));
+  ticks.forEach((tick,i) => {
+    tick.addEventListener('focus', () => prepare(i));
+    tick.addEventListener('pointerenter', () => { if (!constrained) prepare(i); });
+  });
 
   // Project only the near side of the wheel. The back is hidden at the wrap point.
   function paint(value) {
@@ -24,7 +82,7 @@ function mount(root) {
       const d = distance(i - value);
       const depth = Math.abs(d);
       const slide = slides[i];
-      if (images[i].hidden !== (depth > 2.5)) images[i].hidden = depth > 2.5;
+      if (near && images[i].hidden && depth < 2) images[i].hidden = false;
       const visibility = depth >= 2 ? 'hidden' : '';
       if(slide.style.visibility !== visibility) slide.style.visibility = visibility;
       if (depth >= 2) return;
@@ -32,7 +90,7 @@ function mount(root) {
       const x = Math.sin(angle) * width * 1.30;
       const z = (Math.cos(angle)-1) * width * 1.30;
       screen.style.transform = 'translate3d('+x+'px,0,'+z+'px) rotateY('+angle+'rad)';
-      screen.style.setProperty('--shade', Math.min(1, depth));
+      screen.style.setProperty('--shade', Math.min(1, depth).toFixed(3));
       screen.style.opacity = Math.min(1, 2-depth);
       slide.style.zIndex = String(Math.round((2-depth)*5));
     });
@@ -46,6 +104,8 @@ function mount(root) {
     const old = slides[index];
     const changed = index !== wrap(next);
     index = wrap(next);
+    if (!instant) near = true;
+    prepare(index);
     const transfer = changed && old.contains(document.activeElement);
     const target = document.activeElement?.matches('.rv-details') ? '.rv-details' : '.rv-action';
     if (transfer) controls.lastElementChild.focus({preventScroll:true});
@@ -87,6 +147,8 @@ function mount(root) {
   }
   function setMode(wheel) {
     cancelAnimationFrame(frame);
+    cancelAnimationFrame(dragFrame);
+    dragFrame = 0;
     drag = null;
     active = wheel;
     root.classList.remove('is-dragging','rv-arrive');
@@ -95,6 +157,7 @@ function mount(root) {
     for (const button of modes.children) button.setAttribute('aria-pressed',String((button.dataset.mode==='wheel')===wheel));
     if (wheel) {
       stage.setAttribute('aria-roledescription','carrousel');
+      images.forEach((img,i) => { img.hidden = !near || Math.abs(distance(i-index)) >= 2; });
       resize();
       go(index,true);
     } else {
@@ -158,11 +221,19 @@ function mount(root) {
       root.classList.add('is-dragging');
       cancelAnimationFrame(frame);
     }
-    if (!reduced.matches) paint(drag.start+Math.max(-1,Math.min(1,dx/(width*.72))));
+    if (!reduced.matches && width) {
+      drag.position = drag.start+Math.max(-1,Math.min(1,dx/(width*.72)));
+      if (!dragFrame) dragFrame = requestAnimationFrame(() => {
+        dragFrame = 0;
+        if (drag?.moving) paint(drag.position);
+      });
+    }
   });
   function finish(e) {
     if (e.type==='lostpointercapture' && e.target!==stage) return;
     if (drag?.id!==e.pointerId) return;
+    cancelAnimationFrame(dragFrame);
+    dragFrame = 0;
     const state=drag;
     drag=null;
     root.classList.remove('is-dragging');
