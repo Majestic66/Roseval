@@ -399,7 +399,7 @@ export function studioPage({url,title,description,body,schema=[],noindex=false})
   };
   if (['/','/contact','/logiciel-metier-sur-mesure'].includes(url)) fields.extraHead+='<link rel="stylesheet" href="/terrain.css"><script defer src="/terrain.js"></script>';
   if (url==='/' || url==='/realisations' || url==='/applications') {
-    fields.extraHead += '<link rel="stylesheet" href="/assets/portfolio.css?v=psi4"><script type="module" src="/assets/portfolio.js?v=psi4"></script>';
+    fields.extraHead += '<link rel="stylesheet" href="/assets/portfolio.css?v=psi5"><script type="module" src="/assets/portfolio.js?v=psi5"></script>';
   }
   if (url==='/concept' || url.startsWith('/realisations/')) {
     fields.extraHead += '<link rel="stylesheet" href="/assets/case-gallery.css?v=2"><script type="module" src="/assets/case-gallery.js?v=2"></script>';

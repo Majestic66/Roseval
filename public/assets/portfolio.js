@@ -25,6 +25,7 @@ function mount(root) {
   images.forEach((img,i) => {
     const screen = screens[i];
     screen.dataset.caption = ticks[i].title;
+    screen.dataset.preview = img.getAttribute('src');
     let attempt = 0;
     function failed() {
       if (!img.complete || img.naturalWidth) return;
