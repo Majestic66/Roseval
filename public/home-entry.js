@@ -436,7 +436,7 @@ function animateRose(scene,reduced) {
         syncLights();
       }
     }).observe(path);
-  }
+  } else path.classList.add('orbit-legacy');
   function motion(value) {
     if (value) finish();
     still = value;

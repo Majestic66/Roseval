@@ -63,7 +63,7 @@
       ]
     },
     {
-      "source": "/assets/(worlds[.]js|rose[.]js|roseval-home[.]css|portfolio[.]css|portfolio[.]js)",
+      "source": "/assets/(worlds[.]js|rose[.]js|roseval-home[.]css|portfolio[.]css|portfolio-previews[.]css|portfolio[.]js)",
       "has": [
         {
           "type": "query",

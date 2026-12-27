@@ -229,10 +229,13 @@ h3 {font-size:clamp(1.7rem,2.7vw,3rem)}
   offset-path:ellipse(50% 50% at center);
   position:absolute;left:0;top:0;width:8px;aspect-ratio:1;border-radius:50%;background:#fffafa;
   box-shadow:0 0 7px 2px var(--pink),0 0 28px 4px var(--tint);
-  animation:orbit 30s linear infinite;
+  animation-duration:30s;animation-timing-function:linear;animation-iteration-count:infinite;
   animation-delay:-13.6s;
 }
 .path span+span {animation-delay:-28.6s;width:5px;box-shadow:0 0 7px 2px var(--violet),0 0 28px 4px var(--glow)}
+/* Only use motion paths on browsers without compositor keyframes. */
+.path.orbit-legacy span {animation-name:orbit}
+@media (scripting:none) { .path span {animation-name:orbit} }
 .path.orbit-transform span {
   offset-path:none;animation:none;left:50%;top:50%;margin:-4px;
 }
@@ -652,7 +655,11 @@ footer nav a {text-decoration:none}
   visibility:hidden;animation:none
 }
 [data-opening]:not([data-opening="landing"]) .pitch h1>* {animation:none}
-[data-opening="landing"] .mast {animation:emerge .55s both}
+/* The rose is transparent until its first frame. Keep the whole box
+   transparent too while the mobile consent panel reserves its space. */
+[data-opening="waiting"] .art {opacity:0}
+@keyframes reveal-nav {from {opacity:.68}}
+[data-opening="landing"] .mast {animation:reveal-nav .55s both}
 [data-opening="landing"] .opening-skip {display:none}
 [data-opening] .bloom canvas.rose-film {opacity:1}
 [data-opening] .bloom:not(.rendering) img {opacity:var(--still,1)}
