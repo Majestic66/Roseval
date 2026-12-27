@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-27",
+  "slug": "menu-restaurant-en-ligne-qr-code",
+  "category": "Développement web",
+  "title": "Comment publier un menu de restaurant en ligne avec un QR code durable ?",
+  "excerpt": "Publiez une carte de restaurant lisible sur téléphone, reliée à un QR code permanent. Un exemple montre comment mettre à jour un menu de fête.",
+  "image": "/journal/menu-restaurant-en-ligne-qr-code.webp",
+  "alt": "Cloche de service chromée soulevée au-dessus de feuillets de menu en verre rose, sur un plateau réfléchissant",
+  "tags": [
+    "Menu restaurant en ligne",
+    "QR code",
+    "Site web restaurant",
+    "Accessibilité web",
+    "Fiche d’établissement Google"
+  ],
+  "summary": "Reliez le QR code imprimé à une adresse stable de votre site, comme /menu. Publiez la carte en texte HTML et indiquez les dates de service des menus temporaires. Testez le QR imprimé, la lecture sur téléphone et les liens de réservation après chaque changement.",
+  "content": "**Publiez votre menu de restaurant en ligne sous forme de page HTML et faites pointer le QR code imprimé vers son adresse permanente.** L’équipe peut ensuite changer les plats et les prix sur la page en gardant les mêmes chevalets sur les tables. Un PDF daté peut accompagner la carte pour l’impression.\n\n## Une seule adresse pour la carte habituelle et le menu de fête\n\nPrenons un bistrot fictif qui sert sa carte habituelle au déjeuner et une formule spéciale le 31 décembre au soir. L’équipe a déjà imprimé ses QR codes. Si elle encode directement le fichier « menu-decembre.pdf », elle devra maintenir cette adresse ou corriger les supports le jour où elle retire le PDF. En envoyant les clients vers **/menu**, elle garde la main sur ce qui s’affiche.\n\nEn haut de la page, ajoutez un accès « Menu du 31 décembre ». Dans la section correspondante, affichez ensemble **la date, le service, le prix et la façon de réserver**. Exemple : « 31 décembre 2026, dîner uniquement · 58 € par personne · Réserver pour le 31 décembre ». Ce tarif sert uniquement à illustrer la mise en page. Le 1er janvier, l’équipe retire le bloc temporaire et conserve l’adresse de la carte.\n\n## Faites une page que l’équipe peut mettre à jour\n\n1. **Structurez les plats en texte.** Utilisez un titre de page, puis des titres de section pour les entrées, plats et desserts. Sur chaque ligne, gardez le nom et le prix proches. Placez les photos à côté des informations qu’elles illustrent.\n2. **Donnez la main à une personne de l’équipe.** Dans l’éditeur du site, prévoyez des champs pour le nom, le prix, la description et la disponibilité. Faites modifier un prix fictif en prévisualisation, puis vérifiez le résultat sur un téléphone.\n3. **Utilisez la même adresse dans les canaux publics.** Encodez l’adresse HTTPS complète de la page dans le QR code. Ajoutez-la dans la navigation du site et, si l’option est disponible, dans le champ de lien du menu de la fiche d’établissement Google. Imprimez aussi une adresse courte lisible à côté du QR.\n4. **Prévoyez la fin de l’offre.** Attribuez à quelqu’un le retrait du menu de fête et la vérification du lien de réservation le lendemain. Si un PDF imprimable est proposé, vérifiez que ses prix et ses dates correspondent à la page.\n\n## Le piège du PDF comme seul accès\n\nGoogle indique qu’il peut indexer les PDF. Pour le client à table, l’enjeu est de retrouver les informations sur un petit écran. Une carte exportée en image ou un PDF à plusieurs colonnes peut obliger à zoomer puis à déplacer la page de gauche à droite. Une carte HTML bien construite peut réorganiser le texte selon la largeur et permettre de chercher directement un plat dans le navigateur.\n\n## Testez le QR avec les yeux d’un client\n\n1. **Scannez un exemplaire imprimé**, depuis un téléphone déconnecté du Wi-Fi du restaurant. Vérifiez que la carte s’ouvre sans compte et que l’adresse correspond à celle prévue.\n2. **Cherchez un plat et son prix.** À 320 pixels CSS de large, la colonne principale doit rester lisible sans balayage horizontal. Demandez à quelqu’un de trouver « le prix de la formule du 31 décembre » sans lui montrer le chemin.\n3. **Faites une mise à jour en prévisualisation.** Sur une page de test, générez un QR vers son adresse, changez un prix et scannez à nouveau le même code. Sur le site public, vérifiez les changements réels avec le chevalet imprimé. Contrôlez aussi le lien de réservation et la disparition de l’offre à la date prévue.\n\nQuand vous comparez des devis de création de site web, demandez une démonstration de la modification d’un plat et du retrait d’un menu temporaire. Deux gestes suffisent pour savoir qui pourra faire vivre la carte après la livraison.",
+  "quiz": {
+    "question": "Le bistrot change sa carte après le réveillon. Quelle adresse doit rester encodée sur les QR codes des tables ?",
+    "options": [
+      "L’adresse du PDF du réveillon",
+      "L’adresse permanente de la page de menu sur le site du bistrot",
+      "L’adresse de l’outil d’édition utilisé par l’équipe"
+    ],
+    "answer": 1,
+    "explanation": "Le QR continue d’ouvrir la même page publique. L’équipe peut en modifier le contenu à chaque service sans refaire les supports imprimés."
+  },
+  "takeaways": [
+    "Faites pointer les QR imprimés vers une adresse que vous contrôlez.",
+    "Affichez les dates, les prix et les conditions du menu de fête sur la page publique.",
+    "Faites tester une mise à jour par la personne qui gérera la carte."
+  ],
+  "relatedLinks": [
+    {
+      "url": "/creer-site-web",
+      "label": "Comparer les options pour créer un site web avec un menu modifiable"
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://support.google.com/business/answer/9455840?hl=fr",
+      "label": "Google — Gérer le menu et son lien dans la fiche d’établissement"
+    },
+    {
+      "url": "https://developers.google.com/search/docs/crawling-indexing/indexable-file-types?hl=fr",
+      "label": "Google Search Central — Types de fichiers indexables, dont le PDF"
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/reflow.html",
+      "label": "W3C WAI — Réorganisation du contenu sur une faible largeur"
+    },
+    {
+      "url": "https://www.w3.org/WAI/tutorials/page-structure/headings/",
+      "label": "W3C WAI — Utiliser les titres pour structurer une page"
+    }
+  ]
+}
