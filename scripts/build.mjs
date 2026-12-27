@@ -3,7 +3,7 @@ import {buildCasePages} from '../src/case-studies.mjs';
 import {buildSearchPages,enhanceSearch} from '../src/search-pages.mjs';
 import {buildKitsPacks} from './build-kits-packs.mjs';
 import {protectPreview} from './indexing.mjs';
-import fs from 'node:fs/promises';import path from 'node:path';import {build} from 'esbuild';import {portableFiles} from './portable-files.mjs';
+import fs from 'node:fs/promises';import path from 'node:path';import {build,transform} from 'esbuild';import {portableFiles} from './portable-files.mjs';
 import {fullHome,page,data,journal,article,esc} from '../src/templates.mjs';
 await fs.rm('dist',{recursive:true,force:true});
 await fs.mkdir('dist/assets',{recursive:true});await fs.cp('public','dist',{recursive:true});await buildKitsPacks();await fs.copyFile('src/style.css','dist/assets/style.css');await fs.copyFile('src/universes.css','dist/assets/universes.css');
@@ -13,6 +13,30 @@ await build({entryPoints:['public/home-entry.js'],bundle:true,external:['/assets
 await build({absWorkingDir:process.cwd(),tsconfigRaw:{compilerOptions:{}},entryPoints:[path.resolve('src/main.js'),path.resolve('src/plus-entry.js')],plugins:[portableFiles],bundle:true,splitting:true,format:'esm',outdir:'dist/assets',minify:true,target:'es2022',entryNames:'[name]',chunkNames:'chunk-[hash]'});
 const urls=['/kits','/kits/atelier','/roseval-plus'];async function write(url,options){const dir=path.join('dist',url);await fs.mkdir(dir,{recursive:true});await fs.writeFile(path.join(dir,'index.html'),(studioRoutes.has(url) || isEditorialPage(url) || url.startsWith('/realisations/') ? studioPage : page)({...options,url}));urls.push(url)}
 for (const [url, options] of studioRoutes) await write(url,options);
+// Keep project thumbnails out of the render-blocking CSS. Inline the small
+// section rules on the landing page so their layout is ready on first paint.
+{
+  const files = ['/lanevo/section.css','/terrain.css','/assets/portfolio.css'];
+  const styles = await Promise.all(files.map(file=>fs.readFile('dist'+file,'utf8')));
+  const previews = [];
+  styles[2] = styles[2].replace(/^\.rv-screen\[data-preview=.*$/gm, rule=>{
+    previews.push(rule);
+    return '';
+  });
+  const {code} = await transform(styles.join('\n'),{loader:'css',minifyWhitespace:true});
+  const file = 'dist/index.html';
+  let home = await fs.readFile(file,'utf8');
+  for(const href of files) {
+    home = home.replace(/<link rel="stylesheet" href="([^"]+)">/g,
+      (link,url)=>url.split('?')[0]===href?'':link);
+  }
+  if(previews.length){
+    await fs.writeFile('dist/assets/portfolio-previews.css',previews.join('\n'));
+    home = home.replace('</head>',`<link rel="stylesheet" href="/assets/portfolio-previews.css?v=psi6" media="print" onload="this.onload=null;this.media='all'"></head>`);
+  }
+  await fs.writeFile(file, home.replace('</head>',()=>'<style>'+code+'</style></head>'));
+}
+
 await write('/web',{body:fullHome(),title:'Freelance web à Toulouse : sites et SEO | Roseval Design',description:'Antonny Freval Ros, freelance à Toulouse. Création de sites internet dès 399 € HT, SEO local, identité visuelle et automatisation IA. Devis gratuit sous 24h.',schema:[{'@type':'FAQPage',mainEntity:data.faq.map(f=>({'@type':'Question',name:f.question,acceptedAnswer:{'@type':'Answer',text:f.answer}}))}]});
 const breadcrumb=(name,url)=>({'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Accueil',item:'https://rosevaldesign.com/'},{'@type':'ListItem',position:2,name,url:'https://rosevaldesign.com'+url,item:'https://rosevaldesign.com'+url}]});
 await write('/blog',{body:journal(),title:'Journal web, logiciel, code, no-code, IA et design | Roseval Design',description:'Conseils pratiques du studio Roseval Design à Toulouse. Développement web et logiciel, code, no-code, IA et design avec exemples et sources.',schema:[breadcrumb('Journal','/blog')]});

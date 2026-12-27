@@ -302,11 +302,13 @@ function animateRose(scene,reduced) {
       if (['Escape','Tab',' ','PageDown','ArrowDown'].includes(e.key)) finish();
     },options);
     reduced.addEventListener('change',finish,options);
-    if (scrollY || document.hidden || still) finish();
+    if (document.hidden || still) finish();
   }
   function openingFrame(now) {
     if (!root.dataset.opening) { finish(); return false; }
     if (!ready) return true;
+    // Read geometry together, before changing any opening styles.
+    if(!bounds)bounds=[art.getBoundingClientRect(),logo.getBoundingClientRect()];
     if (started === undefined) {
       started = now;
       root.dataset.opening = 'bloom';
@@ -315,7 +317,6 @@ function animateRose(scene,reduced) {
     if (ms >= 2920) { finish(); return false; }
     const ramp = (a,b) => Math.min(1,Math.max(0,(ms-a)/(b-a)));
     const smooth = (a,b) => {const t = ramp(a,b); return t*t*(3-2*t);};
-    if(!bounds)bounds=[art.getBoundingClientRect(),logo.getBoundingClientRect()];
     const [box,source]=bounds;
     const phase = ramp(240,2390);
     if (!gpu) showFilm(phase,ms);
@@ -401,9 +402,45 @@ function animateRose(scene,reduced) {
     if (!still && ((gpu&&!opened)||turn!==angle||aperture!==Number(opened)||Math.abs(targetSpin-spin)>.001||Math.abs(targetTone-tone)>.001)) request();
     else last = 0;
   }
+  // Use compositor transforms for the two lights. Space the keyframes by
+  // distance along the ellipse to preserve the original constant speed.
+  const path = scene.querySelector('.orbit .path');
+  let lights = [];
+  function syncLights() {
+    for (const light of lights) {
+      if (still || !visible || document.hidden) light.pause();
+      else light.play();
+    }
+  }
+  if (path.animate && window.ResizeObserver && window.KeyframeEffect) {
+    new ResizeObserver(([entry]) => {
+      const rx = entry.contentRect.width/2 + 1, ry = entry.contentRect.height/2 + 1;
+      if (rx <= 1 || ry <= 1) return;
+      const keys = [];
+      let distance = 0, x = rx, y = 0;
+      for (let i=0; i<=192; i++) {
+        const a = i * Math.PI / 96;
+        const dx = rx*Math.cos(a), dy = ry*Math.sin(a);
+        distance += Math.hypot(dx-x,dy-y);
+        x=dx; y=dy;
+        keys.push({transform:'translate3d('+x.toFixed(3)+'px,'+y.toFixed(3)+'px,0)',offset:distance});
+      }
+      for (const key of keys) key.offset /= distance;
+      if (lights.length) {
+        for (const light of lights) light.effect.setKeyframes(keys);
+      } else {
+        path.classList.add('orbit-transform');
+        lights = [...path.children].map((dot,i) => dot.animate(keys,{
+          duration:30000, iterations:Infinity, delay:i ? -28600 : -13600
+        }));
+        syncLights();
+      }
+    }).observe(path);
+  }
   function motion(value) {
     if (value) finish();
     still = value;
+    syncLights();
     if(ready && opened && !still && !gpu)cacheViews();
     scene.classList.toggle('still', still);
     switcher.title = still ? 'Activer l’animation' : 'Mettre l’animation en pause';
@@ -453,7 +490,7 @@ function animateRose(scene,reduced) {
     }
   });
   scene.addEventListener('pointerleave',() => { if (!still) tiltX = tiltY = 0; });
-  document.addEventListener('visibilitychange',() => { last=0; request(); });
+  document.addEventListener('visibilitychange',() => { last=0; syncLights(); request(); });
   let initialized = false;
   function startRose(){
     if(initialized)return;
@@ -462,6 +499,8 @@ function animateRose(scene,reduced) {
   }
   if ('IntersectionObserver' in window) new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
+    if(active && (!visible || window.scrollY))finish();
+    syncLights();
     if(visible)startRose();
     scene.classList.toggle('away', !visible);
     last = 0;

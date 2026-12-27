@@ -141,9 +141,9 @@ function mount(root) {
     frame = requestAnimationFrame(move);
   }
 
-  function resize() {
+  function resize(entries) {
     if (!active) return;
-    width = screens[0].offsetWidth;
+    width = entries?.[0]?.borderBoxSize?.[0]?.inlineSize ?? screens[0].offsetWidth;
     paint(position);
   }
   function setMode(wheel) {
@@ -159,7 +159,8 @@ function mount(root) {
     if (wheel) {
       stage.setAttribute('aria-roledescription','carrousel');
       images.forEach((img,i) => { img.hidden = !near || Math.abs(distance(i-index)) >= 2; });
-      resize();
+      // ResizeObserver supplies the final border box after style calculation.
+      if (!('ResizeObserver' in window)) resize();
       go(index,true);
     } else {
       stage.removeAttribute('aria-roledescription');

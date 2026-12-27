@@ -233,6 +233,10 @@ h3 {font-size:clamp(1.7rem,2.7vw,3rem)}
   animation-delay:-13.6s;
 }
 .path span+span {animation-delay:-28.6s;width:5px;box-shadow:0 0 7px 2px var(--violet),0 0 28px 4px var(--glow)}
+.path.orbit-transform span {
+  offset-path:none;animation:none;left:50%;top:50%;margin:-4px;
+}
+.path.orbit-transform span+span {margin:-2.5px}
 .dust {position:absolute;inset:0}
 .dust i {position:absolute;display:block;width:2.4%;aspect-ratio:1;animation:glint 4.7s ease-in-out infinite alternate;filter:drop-shadow(0 0 5px var(--pink))}
 .dust i::after {content:"";position:absolute;inset:0;background:white;clip-path:polygon(50% 0,56% 37%,63% 44%,100% 50%,63% 56%,56% 63%,50% 100%,44% 63%,37% 56%,0 50%,37% 44%,44% 37%)}
