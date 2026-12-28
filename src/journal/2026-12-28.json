@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-28",
+  "slug": "tester-restauration-sauvegarde-logiciel-metier",
+  "category": "Développement logiciel",
+  "title": "Comment tester la restauration d’une sauvegarde de logiciel métier ?",
+  "excerpt": "Restaurez une copie de votre logiciel et de ses pièces jointes dans un environnement isolé. Un exercice chiffré montre comment vérifier la reprise.",
+  "image": "/journal/tester-restauration-sauvegarde-logiciel-metier.webp",
+  "alt": "Maquette d’appartement en verre rose avec une dalle suspendue et des plaques de verre sur un socle chromé",
+  "tags": [
+    "Sauvegarde des données",
+    "Test de restauration",
+    "Logiciel métier",
+    "Plan de reprise",
+    "PostgreSQL"
+  ],
+  "summary": "Restaurez une copie complète dans un environnement isolé, ouvrez un dossier avec ses pièces jointes et rejouez un geste métier. Mesurez séparément le temps de reprise et l’écart entre l’heure de la panne et le point de sauvegarde restauré.",
+  "content": "**Pour tester une sauvegarde de logiciel métier, restaurez une copie dans un environnement isolé, puis vérifiez qu’une personne peut reprendre une tâche réelle.** Dans un logiciel d’état des lieux, cela veut dire ouvrir un dossier, retrouver ses photos et générer un rapport.\n\n## Définissez ce qu’il faut récupérer\n\nPrenons une agence immobilière fictive. Ses dossiers sont dans une base de données. Les photos sont stockées à part et le logiciel assemble les deux pour produire les rapports. Si la base revient mais que les photos restent absentes, l’équipe voit les dossiers sans pouvoir livrer un rapport complet.\n\nAvant l’exercice, listez **la base, les fichiers et les éléments nécessaires au redémarrage**. Notez la version de l’application, les réglages nécessaires, le responsable de la reprise et la procédure d’accès aux secrets de secours. Ajoutez un dossier fictif de référence avec deux pièces, trois photos et un statut connu.\n\n## Mesurez deux délais avec un exemple\n\nL’agence se fixe deux objectifs fictifs : perdre au maximum deux heures de modifications et retrouver le service en une heure.\n\nLors de la simulation, la panne commence à **7 h 30**. La dernière version cohérente récupérable date de **minuit**. La fenêtre de modifications potentiellement perdues est donc de **7 h 30**, au-delà des deux heures acceptées. Si l’équipe valide le premier rapport à **8 h 22**, le service a été indisponible **52 minutes** dans le scénario. L’objectif de délai est atteint. Celui de perte de données reste à traiter.\n\nPour refaire le calcul, relevez l’heure de l’incident simulé, l’heure du point restauré et celle où une tâche complète redevient possible. Si la base et les fichiers ont été sauvegardés séparément, vérifiez qu’ils correspondent au même état métier ou qu’une procédure permet de les rapprocher.\n\n## Faites une répétition de bout en bout\n\n1. **Préparez un environnement séparé.** Utilisez des accès distincts, un jeu de données fictif pour le premier essai et des destinations de test pour les courriels et autres intégrations.\n2. **Récupérez une sauvegarde depuis son emplacement de secours.** Suivez la procédure écrite et relevez le temps nécessaire pour retrouver la bonne version et y accéder.\n3. **Restaurez les données et les fichiers.** Avec PostgreSQL, une archive créée au format personnalisé par pg_dump peut être restaurée dans une base de test avec pg_restore. Prévoyez séparément les photos stockées hors de la base et les réglages nécessaires au démarrage.\n4. **Rejouez le geste métier.** Avec un compte de test, ouvrez le dossier, vérifiez les deux pièces et les trois photos, puis générez et ouvrez le rapport. Notez l’heure de fin, les erreurs et les actions manuelles nécessaires.\n\n## Le piège du test qui s’arrête au message « terminé »\n\nUne restauration peut se terminer alors que des fichiers manquent ou qu’un rapport est inutilisable. Pour le constater, retirez volontairement une photo **dans le jeu de données fictif** et recommencez l’exercice. La vérification doit révéler le fichier manquant avant que l’équipe déclare le service prêt.\n\nConsignez le résultat dans une fiche courte : objectif, point restauré, heure de fin, étapes réussies, blocages et correction à retester. Si la perte potentielle est trop grande, vérifiez la fréquence et la cohérence des copies. Si le redémarrage prend trop de temps, identifiez l’étape qui bloque avant de modifier toute la procédure.",
+  "quiz": {
+    "question": "L’archive de la base est restaurée et les dossiers s’affichent. Les photos restent indisponibles. Que faut-il faire pour valider l’exercice ?",
+    "options": [
+      "Déclarer la reprise terminée puisque la liste des dossiers s’ouvre",
+      "Rétablir les pièces jointes cohérentes avec la base, puis ouvrir un rapport complet",
+      "Refaire uniquement la restauration de la base et comparer le nombre de lignes"
+    ],
+    "answer": 1,
+    "explanation": "L’agence doit pouvoir consulter les photos et générer le rapport. La validation porte sur cette tâche complète, avec des fichiers qui correspondent aux dossiers restaurés."
+  },
+  "takeaways": [
+    "Inventoriez la base, les pièces jointes et les réglages qui font fonctionner le logiciel.",
+    "Chronométrez la reprise jusqu’à un geste métier réussi et calculez la fenêtre de perte séparément.",
+    "Vérifiez que l’exercice détecte aussi un fichier manquant."
+  ],
+  "relatedLinks": [
+    {
+      "url": "/realisations/immo-inspect-express",
+      "label": "Découvrir le logiciel d’état des lieux ImmoInspectExpress"
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://messervices.cyber.gouv.fr/documents-guides/anssi_essentiels_sauvegarde-si_v1.1.pdf",
+      "label": "ANSSI — Sauvegarde des systèmes d’information"
+    },
+    {
+      "url": "https://www.postgresql.org/docs/current/backup-dump.html",
+      "label": "PostgreSQL — Sauvegarder et restaurer un export SQL"
+    },
+    {
+      "url": "https://www.postgresql.org/docs/current/app-pgrestore.html",
+      "label": "PostgreSQL — Restaurer une archive pg_dump avec pg_restore"
+    }
+  ]
+}
