@@ -19,7 +19,7 @@ export const caseStudies = [
     ]
   },
   {
-    slug:'trading-bot',project:'Trading Bot AI',
+    slug:'trading-bot',project:'Roseval Trade',
     title:'Roseval Trade — interface de simulation crypto | Roseval Design',
     description:'Un terminal web de simulation pour explorer les marchés crypto, configurer des stratégies et suivre un portefeuille virtuel.',
     need:'Sur un même écran, distinguer la valeur du portefeuille, la tendance du marché et les paramètres de la simulation.',

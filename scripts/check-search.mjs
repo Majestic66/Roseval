@@ -9,12 +9,13 @@ for(const route of ['/logiciel-metier-sur-mesure','/devis-site-internet-artisan'
 assert(urls.includes('/concept'));
 assert(urls.includes('/applications'));
 assert.equal(urls.length,35+caseStudies.length+(await fs.readdir('src/journal')).filter(f=>f.endsWith('.json')).length);
-const titles=new Set(),descriptions=new Set();
+const titles=new Set(),descriptions=new Set(), journalLinks=new Set();
 for(const url of urls){
  const file=path.join('dist',url,'index.html');
  const html=await fs.readFile(file,'utf8');
  assert(!/Roseval\s*(Kits|\+)|\/(kits|roseval-plus)\b|\/outils\/(generateur-|kit-lancement)/i.test(html),url);
  assert(html.includes('name="twitter:image:alt"'),url);
+ if(!url.startsWith('/blog'))for(const m of html.matchAll(/href="\/blog\/([^"#?]+)"/g))journalLinks.add(m[1]);
  const title=html.match(/<title>(.*?)<\/title>/s)?.[1];
  const description=html.match(/<meta name="description" content="([^"]*)"/)?.[1];
  assert(title&&!titles.has(title),'Titre unique : '+url);titles.add(title);
@@ -27,6 +28,7 @@ for(const url of urls){
  assert(graphs.some(n=>n['@type']==='WebPage'&&n.url==='https://rosevaldesign.com'+url),'WebPage '+url);
  if(url.startsWith('/outils/'))assert(graphs.some(n=>['SoftwareApplication','WebApplication'].includes(n['@type'])),'Application '+url);
 }
+for(const slug of ['creer-affiche-ia-identite-visuelle','definition-importance-seo','eviter-doubles-reservations-planning','pourquoi-avoir-site-web-2026'])assert(journalLinks.has(slug),slug);
 assert((await fs.readFile('dist/intro.html','utf8')).includes('noindex, follow'));
 assert((await fs.readFile('dist/404.html','utf8')).includes('noindex, follow'));
 for(const old of ['kits','roseval-plus'])await assert.rejects(fs.access('dist/'+old));

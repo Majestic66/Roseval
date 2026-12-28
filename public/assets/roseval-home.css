@@ -948,3 +948,7 @@ footer nav a {text-decoration:none}
 .rd-guide ol{padding-left:1.7rem;margin:2.1rem 0}.rd-guide li{padding-left:.6rem;list-style:decimal}
 .rd-guide li::marker{color:#ff92bf;font-weight:600}.rd-more{padding-bottom:4rem}
 @media(max-width:800px){.rd-first,.rd-links{grid-template-columns:minmax(0,1fr);gap:2.3rem}.rd-guide section{margin-top:3rem}.rd-guide nav{margin-bottom:2rem}}
+.rd-reading{display:grid;gap:.65rem;max-width:47rem;margin:2.6rem 0;padding:1.55rem 0 1.8rem;border-block:1px solid #fff2}
+.rd-reading span{font-size:.8rem;letter-spacing:.13em;text-transform:uppercase;color:#f6a5ca}
+.rd-reading a{font-size:clamp(1.05rem,2vw,1.25rem);line-height:1.45;text-decoration:underline;text-underline-offset:.2em;text-decoration-color:#ffb1d577}
+.rd-reading a:hover{color:#ffb1d5}

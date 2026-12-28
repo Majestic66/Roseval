@@ -86,7 +86,76 @@ export async function writeProducts(write){
   }
 }
 
+// Keep editorial headlines intact while giving long articles a concise search title.
+const titles = {
+  'llms-txt-visibilite-reponses-ia':'Fichier llms.txt et visibilité dans les réponses IA',
+  'securiser-agent-ia-no-code-approbation-humaine':'Sécuriser un agent IA no-code par validation humaine',
+  'tri-naturel-javascript-references-produits':'Tri naturel en JavaScript avec Intl.Collator',
+  'bouton-demander-devis-mobile-site-artisan':'Bouton de devis sur mobile pour un site artisan',
+  'ia-web-design-revolution':'Comment tester une maquette web créée avec l’IA ?',
+  'seo-local-toulouse-2026':'SEO local à Toulouse pour les artisans',
+  'sortie-structuree-ia-json-gemini':'Vérifier une sortie JSON structurée de Gemini',
+  'refonte-site-internet-artisan-occitanie':'Refonte de site artisan en Occitanie et budget',
+  'menu-restaurant-en-ligne-qr-code':'Menu de restaurant en ligne avec un QR code durable',
+  'creer-affiche-ia-identite-visuelle':'Créer une affiche avec l’IA en respectant sa charte',
+  'definition-importance-seo':'Le SEO en trois vérifications pour votre site',
+  'typescript-7-1-tester-mise-a-jour':'TypeScript 7.1 – Tester la mise à jour du projet',
+  'passkey-recuperation-compte':'Passkeys et récupération de compte',
+  'presenter-chantier-renovation':'Photos avant et après un chantier de rénovation',
+  'eviter-doubles-reservations-planning':'Éviter les doubles réservations dans un planning',
+  'tester-restauration-sauvegarde-logiciel-metier':'Tester la restauration d’un logiciel métier'
+}
+export const journalTitle=p=>(titles[p.slug]||p.title)+' | Roseval Design';
+
+const reading={
+  affiche:['creer-affiche-ia-identite-visuelle','Créer une affiche avec l’IA en gardant sa charte graphique'],
+  seo:['definition-importance-seo','Comprendre le référencement avec trois vérifications simples'],
+  planning:['eviter-doubles-reservations-planning','Éviter de confirmer deux réservations sur un même créneau'],
+  site:['pourquoi-avoir-site-web-2026','À quoi sert un site web quand on a déjà Instagram ?'],
+  video:['video-site-web-chargement-au-clic','Intégrer une vidéo sans ralentir la page'],
+  chantier:['presenter-chantier-renovation','Photographier un chantier avant et après les travaux'],
+  sauvegarde:['tester-restauration-sauvegarde-logiciel-metier','Vérifier qu’une sauvegarde peut être restaurée'],
+  maquette:['ia-web-design-revolution','Tester une maquette web avant de la développer'],
+  references:['tri-naturel-javascript-references-produits','Trier les références produits dans le bon ordre'],
+  compte:['passkey-recuperation-compte','Prévoir la récupération d’un compte avec une passkey'],
+  devis:['bouton-demander-devis-mobile-site-artisan','Placer le bouton de devis sur mobile'],
+  donnees:['sortie-structuree-ia-json-gemini','Vérifier les données extraites d’un document'],
+  menus:['menu-restaurant-en-ligne-qr-code','Publier un menu de restaurant accessible par QR code']
+};
+const related={
+  '/outils/roseval-designer':'affiche','/outils/roseval-architect':'chantier',
+  '/outils/roseval-studio':'video','/outils/roseval-assistant':'donnees','/outils/lanevo':'planning',
+  '/logiciel-metier-sur-mesure':'planning','/creer-site-web':'site','/creation-site-web-toulouse':'site',
+  '/identite-visuelle-toulouse':'affiche','/referencement-local-toulouse':'seo','/concept':'menus',
+  '/realisations/ap-design':'chantier','/realisations/fl-renovation':'devis',
+  '/realisations/dpc-immobilier':'site','/realisations/cabinet-dentaire':'seo',
+  '/realisations/yvette-est-unique':'affiche','/realisations/ljdc':'planning',
+  '/realisations/beat-hunter':'maquette','/realisations/trading-bot':'donnees',
+  '/realisations/helpy-express':'compte','/realisations/cv-genius':'donnees',
+  '/realisations/immo-inspect-express':'sauvegarde','/realisations/prixfrance':'references',
+  '/realisations/turf-predictor-pro':'maquette'
+};
+const appCases={
+  'helpy-express':'helpy-express','immo-inspect-express':'immo-inspect-express',
+  'beat-hunter':'beat-hunter','ljdc':'ljdc','cv-genius':'cvgeniuspro',
+  'trading-bot':'tradingbotairosevaldesign','prixfrance':'prixfrance'
+};
+function linkArticle(html,url) {
+  const match=reading[related[url]];
+  if(!match)return html;
+  const [slug,label]=match;
+  const href='/blog/'+slug;
+  if(html.includes('href="'+href+'"'))return html;
+  const anchor='<a href="'+href+'">'+esc(label)+'</a>';
+  if(url.startsWith('/realisations/'))return html.replace('Pour préparer votre projet</h2><ul>','Pour préparer votre projet</h2><ul><li>'+anchor+'</li>');
+  const aside='<aside class="rd-reading" aria-label="À lire dans le Journal"><span>Dans le Journal</span>'+anchor+'</aside>';
+  if(url.startsWith('/outils/'))return html.replace('</section></article>',aside+'</section></article>');
+  if(html.includes('</article>'))return html.replace('</article>',aside+'</article>');
+  return html.replace('</main>','<div class="wrap">'+aside+'</div></main>');
+}
+
 export function improveSearch(url,html){
+  html=linkArticle(html,url);
   const app=all.find(a=>a.path===url);
   const title=html.match(/<title>(.*?)<\/title>/s)[1];
   const desc=html.match(/<meta name="description" content="([^"]*)"/)[1];
@@ -115,6 +184,14 @@ export function improveSearch(url,html){
     trail.push([url,app?.label||page.name.split(' | ')[0]]);
     page.breadcrumb={'@id':origin+url+'#breadcrumb'};
     graph.push({'@type':'BreadcrumbList',...page.breadcrumb,itemListElement:trail.map(([path,name],i)=>({'@type':'ListItem',position:i+1,name,item:origin+path}))});
+  }
+  if(url.startsWith('/realisations/')){
+    const work=graph.find(n=>n['@type']==='CreativeWork');
+    const host=appCases[url.split('/').pop()];
+    if(host && work){
+      const base='https://'+host+'.vercel.app/';
+      work.about={'@id':base+'#app','@type':'WebApplication',url:base,name:work.name};
+    }
   }
   if(app)page.mainEntity={'@id':app.url+'#app'};
   if(url==='/outils')page.mainEntity={'@id':origin+'/outils#list'};
