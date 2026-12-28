@@ -66,12 +66,15 @@ function stage(a) {
     </svg>
     <div class="suite-orb"><i></i><i></i><i></i></div>
   </div>`;
+  // Embedded first paint, generated from the same artwork at 128px wide.
+  const tiny=readFileSync(new URL('./suite-previews/'+a.key+'.webp',import.meta.url)).toString('base64');
   const detail = {
     studio:`<div class="suite-film"><div></div><i></i><i></i><i></i><b></b></div>`,
     designer:`<div class="suite-selection"><i></i><i></i><i></i><i></i>${svg('M3 2 21 13l-8 1.5L9 22Z')}</div>`,
     architect:'<div class="suite-plan"></div>'
   };
-  return `<img loading="lazy" decoding="async" fetchpriority="low" src="/suite/${a.key}.webp" width="${a.size[0]}" height="${a.size[1]}" alt="" draggable="false">${detail[a.key]}`;
+  return `<img loading="lazy" decoding="async" fetchpriority="low" src="/suite/${a.key}.webp" width="${a.size[0]}" height="${a.size[1]}" alt="" draggable="false">
+    <img class="suite-tiny" width="${a.size[0]}" height="${a.size[1]}" alt="" draggable="false" src="data:image/webp;base64,${tiny}">${detail[a.key]}`;
 }
 
 export const suiteSection = `<section class="suite wrap" id="univers" aria-labelledby="suite-title">

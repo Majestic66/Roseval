@@ -220,3 +220,8 @@ html:has(.suite-dialog[open]) {overflow:hidden}
 }
 
 .service-links {display:flex;flex-wrap:wrap;gap:0 1.6rem}
+
+/* Keep the composition visible while the full image crosses the network. */
+.suite-visual .suite-tiny {display:none;pointer-events:none;filter:blur(3px);transition:opacity .34s}
+.suite.is-ready.in-view .suite-visual .suite-tiny {display:block}
+.suite-visual .is-sharp + .suite-tiny {opacity:0}

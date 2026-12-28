@@ -32,10 +32,29 @@ function mount(root) {
     current=index;
     if(visible) warm();
   }
-  function warm(){
-    const image=panels[current].querySelector('.suite-visual img');
-    if(image) image.loading='eager';
+  const pictures=panels.map(panel=>panel.querySelector('.suite-visual img:not(.suite-tiny)'));
+  for(const image of pictures) {
+    if(!image) continue;
+    const reveal=()=>{ if(image.naturalWidth) image.classList.add('is-sharp'); };
+    image.addEventListener('load',reveal,{once:true});
+    if(image.complete) reveal();
   }
+  function warm(index=current) {
+    const image=pictures[index];
+    if(!image || image.complete && image.naturalWidth)return;
+    image.fetchPriority='auto';
+    image.loading='eager';
+  }
+  // Start the full-size image during the trip from the menu to the panel.
+  document.addEventListener('click',e=>{
+    const anchor=e.target.closest('a');
+    if(!anchor || anchor.origin!==location.origin || anchor.pathname!=='/')return;
+    if(anchor.hash==='#univers') warm();
+    else {
+      const index=tabs.findIndex(tab=>tab.hash===anchor.hash);
+      if(index!==-1)warm(index);
+    }
+  });
   choose(Math.max(0,find()));
   root.classList.add('is-ready');
   if ('IntersectionObserver' in window) {
