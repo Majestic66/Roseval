@@ -20,6 +20,17 @@ function mount(root) {
   let index = 0, position = 0, frame = 0, width = 0, active = false;
   let drag = null, blockClick = false, dragFrame = 0;
 
+  // Save only the selection for this history entry, never the visitor's data.
+  const selectedFilter = () => choices.find(a=>a.hasAttribute('aria-current'));
+  function remember() {
+    const gallery={
+      item:screens[index]?.getAttribute('href'),
+      filter:selectedFilter()?.hash,
+      wheel:active
+    };
+    try { history.replaceState({...history.state,gallery},''); } catch {}
+  }
+
   // Keep the active picture and both neighbours ready before moving the wheel.
   // Never rely on lazy-load heuristics for transformed, temporarily hidden cards.
   let near = !document.body.classList.contains('front') || !('IntersectionObserver' in window);
@@ -109,7 +120,7 @@ function mount(root) {
     const old = slides[index];
     const changed = index !== wrap(next);
     index = wrap(next);
-    if (!instant) near = true;
+    if (!instant) { near = true; remember(); }
     prepare(index);
     const transfer = changed && old.contains(document.activeElement);
     const target = document.activeElement?.matches('.rv-details') ? '.rv-details' : '.rv-action';
@@ -168,6 +179,7 @@ function mount(root) {
       go(index,true);
     } else {
       stage.removeAttribute('aria-roledescription');
+      status.textContent=total+' projets';
       slides.forEach((slide,i) => {
         slide.removeAttribute('style');
         screens[i].removeAttribute('style');
@@ -182,7 +194,8 @@ function mount(root) {
     const button = e.target.closest('button');
     if (!button) return;
     setMode(button.dataset.mode==='wheel');
-    if (location.hash==='#grille' && active) history.replaceState(null,'',location.pathname+location.search);
+    if (location.hash==='#grille' && active) history.replaceState(history.state,'',location.pathname+location.search);
+    remember();
   });
   controls.firstElementChild.onclick = () => go(index-1);
   controls.lastElementChild.onclick = () => go(index+1);
@@ -257,14 +270,18 @@ function mount(root) {
   },true);
   const sizeObserver = 'ResizeObserver' in window ? new ResizeObserver(resize) : null;
   if (!sizeObserver) window.addEventListener('resize',resize);
-  function filterBy(link, wheel) {
+  function selectFilter(link) {
     if (!link || link.hasAttribute('aria-current')) return;
     const key = link.hash.slice(1);
     const matches = all.filter(({slide}) => key==='realisations' || slide.dataset.kind === key);
     if (!matches.length) return;
     choices.forEach(a => a.removeAttribute('aria-current'));
     link.setAttribute('aria-current','true');
-    for (const entry of all) entry.slide.hidden = entry.tick.hidden = !matches.includes(entry);
+    for (const entry of all) {
+      entry.tick.removeAttribute('aria-current');
+      entry.slide.classList.remove('is-current');
+      entry.slide.hidden = entry.tick.hidden = !matches.includes(entry);
+    }
     slides=matches.map(row=>row.slide);
     screens=matches.map(row=>row.screen);
     images=matches.map(row=>row.image);
@@ -275,29 +292,57 @@ function mount(root) {
     root.classList.toggle('rv-pair',total===2);
     sizeObserver?.disconnect();
     sizeObserver?.observe(screens[0]);
-    setMode(wheel);
-    if (wheel) resize();
-    else status.textContent=total+' projets';
+    return true;
   }
+  function filterBy(link, wheel) {
+    if (!selectFilter(link)) return;
+    setMode(wheel);
+    if (wheel && near && sizeObserver) resize();
+  }
+  const fromHash = () => choices.find(a=>a.hash===location.hash);
+  function restore() {
+    const saved=history.state?.gallery;
+    const wheel=location.hash!=='#grille' && saved?.wheel!==false;
+    if (filters) {
+      const match=fromHash() || choices.find(a=>a.hash===saved?.filter) || choices[0];
+      selectFilter(match);
+    } else {
+      sizeObserver?.observe(screens[0]);
+    }
+    const restored=screens.findIndex(a=>a.getAttribute('href')===saved?.item);
+    index=position=restored<0 ? 0 : restored;
+    setMode(wheel);
+    if(wheel && near && sizeObserver)resize();
+  }
+  restore();
   if (filters) {
-    const current = () => choices.find(a=>a.hash===location.hash);
-    filterBy(current() || choices[0], location.hash!=='#grille');
     filters.hidden=false;
     for (const link of choices) link.addEventListener('click', e=>{
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
       if(location.hash!==link.hash) history.replaceState(history.state,'',link.hash);
       filterBy(link,active);
+      remember();
       approach();
     });
-    window.addEventListener('hashchange', () => {
-      const match=current();
-      if(match){filterBy(match,active);approach();}
-    });
-  } else {
-    sizeObserver?.observe(screens[0]);
-    setMode(location.hash!=='#grille');
   }
+  window.addEventListener('popstate',()=>{
+    if(history.state?.gallery)restore();
+  });
+  window.addEventListener('hashchange',()=>{
+    const match=fromHash();
+    if(match){filterBy(match,active);approach();}
+    if(location.hash==='#grille')setMode(false);
+  });
+  window.addEventListener('pageshow',e=>{
+    if(e.persisted && active) {resize();prepare(index);}
+  });
+  // A grid visit should bring the same project to the front in wheel mode.
+  stage.addEventListener('click',e=>{
+    if(active)return;
+    const i=slides.indexOf(e.target.closest('.rv-slide'));
+    if(i>=0 && e.target.closest('a')){index=position=i;remember();}
+  });
   modes.hidden=false;
   if (active && !reduced.matches && 'IntersectionObserver' in window) {
     const entrance = new IntersectionObserver(entries => {

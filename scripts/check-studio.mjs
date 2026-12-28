@@ -147,7 +147,7 @@ console.log('PASS : ouverture, accès direct, retour, réduction des animations 
 // Keep the shortcuts, the petal navigation and on-demand previews in sync.
 const {suite} = await import('../src/suite.mjs');
 const {data} = await import('../src/templates.mjs');
-assert.deepEqual(suite.map(a=>a.key).sort(),['architect','assistant','designer','studio']);
+assert.deepEqual(suite.map(a=>a.key).sort(),['architect','designer','studio']);
 const ids=[...home.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
 assert.equal(new Set(ids).size,ids.length);
 for(const link of home.matchAll(/<a\b[^>]* href="#([^"]+)"/g)) assert(ids.includes(link[1]),link[1]);
@@ -158,6 +158,7 @@ const kinds = [...home.matchAll(/class="rv-slide" data-kind="([^"]+)"/g)].map(m=
 assert.deepEqual([...new Set(kinds)].sort(),['applications','jeux','sites']);
 assert.equal(kinds.length,projects.length+1);
 const summaries = await Promise.all(['llms.txt','llms-full.txt'].map(file=>readFile('dist/'+file,'utf8')));
+for(const copy of summaries) assert(!/roseval[ -]assistant/i.test(copy));
 for(const app of suite) {
   assert(home.includes('href="/#'+app.id+'"') && home.includes('href="#'+app.id+'"'));
   assert(home.includes('aria-controls="panel-'+app.key+'"') && ids.includes('panel-'+app.key));
@@ -169,4 +170,4 @@ for(const app of suite) {
 }
 assert(!home.includes('<iframe'));
 for(const post of data.posts.slice(0,3)) assert(home.includes('href="/blog/'+post.slug+'"'));
-console.log('PASS : cinq univers, filtres, quatre outils, aperçus locaux et derniers articles.');
+console.log('PASS : cinq univers, filtres, trois outils, aperçus locaux et derniers articles.');

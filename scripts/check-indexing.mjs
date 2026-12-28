@@ -30,8 +30,13 @@ try {
   assert(robots.includes('Allow: /') && !robots.includes('Sitemap:'));
 } finally { await fs.rm(root, {recursive: true, force: true}); }
 
+const config = JSON.parse(await fs.readFile('vercel.json', 'utf8'));
+const retired = config.redirects.find(rule => rule.source === '/outils/roseval-assistant');
+assert.equal(retired?.destination, '/outils');
+assert.equal(retired.permanent, false);
+
 const script = await fs.readFile('public/home-entry.js', 'utf8');
-for (const [pathname, hash, expected] of [['/', '#contact', '/contact'], ['/', '#pricing', '/web#pricing'], ['/', '#services', '/services'], ['/', '#parcours', null], ['/web', '#contact', null]]) {
+for (const [pathname, hash, expected] of [['/', '#assistant', '#univers'], ['/', '#contact', '/contact'], ['/', '#pricing', '/web#pricing'], ['/', '#services', '/services'], ['/', '#parcours', null], ['/web', '#contact', null]]) {
   let target = null;
   const listeners = {};
   vm.runInNewContext(script, {location: {pathname, hash, replace: url => {target = url;}}, window: {addEventListener: (event, cb) => {listeners[event] = cb;}}, document: {querySelector: () => null, querySelectorAll: () => []}});

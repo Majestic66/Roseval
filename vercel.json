@@ -72,6 +72,16 @@
   ],
   "redirects": [
     {
+      "source": "/outils/roseval-assistant",
+      "destination": "/outils",
+      "permanent": false
+    },
+    {
+      "source": "/outils/roseval-assistant/:path*",
+      "destination": "/outils",
+      "permanent": false
+    },
+    {
       "source": "/portfolio",
       "destination": "/realisations",
       "permanent": true

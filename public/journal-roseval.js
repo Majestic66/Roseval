@@ -7,8 +7,19 @@ if (journal) {
   const search = journal.querySelector('input');
   const more = journal.querySelector('.rv-more');
   const filters = journal.querySelectorAll('[data-topic]');
-  let topic = 'Tous', limit = 9;
+  const saved=history.state?.journal;
+  let topic = [...filters].some(b=>b.dataset.topic===saved?.topic) ? saved.topic : 'Tous';
+  let limit = Number.isSafeInteger(saved?.limit) && saved.limit>=9 ? saved.limit : 9;
+  if (typeof saved?.search==='string') search.value=saved.search;
+  function remember(){
+    try {history.replaceState({...history.state,journal:{topic,limit,search:search.value}},'');} catch {}
+  }
+  // The result list can be recreated before the browser restores the scroll position.
+  journal.addEventListener('click',e=>{if(e.target.closest('a[href]'))remember()},true);
+  window.addEventListener('pagehide',remember);
+  window.addEventListener('pageshow',refresh);
   function refresh() {
+    filters.forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.topic===topic)));
     const terms = clean(search.value).trim().split(/\s+/);
     let count = 0;
     for (const {card,text} of articles) {
@@ -22,7 +33,6 @@ if (journal) {
   }
   for(const filter of filters) filter.onclick = () => {
     topic = filter.dataset.topic;
-    filters.forEach(x=>x.setAttribute('aria-pressed',String(x===filter)));
     limit=9;
     refresh();
   };
@@ -32,6 +42,7 @@ if (journal) {
     limit+=9;
     refresh();
     journal.querySelectorAll('.post-card:not([hidden]) a')[index]?.focus({preventScroll:true});
+    remember();
   };
   refresh();
 }

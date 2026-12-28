@@ -7,7 +7,7 @@ import {protectPreview} from './indexing.mjs';
 import fs from 'node:fs/promises';import path from 'node:path';import {build,transform} from 'esbuild';import {portableFiles} from './portable-files.mjs';
 import {fullHome,page,data,journal,article,esc} from '../src/templates.mjs';
 await fs.rm('dist',{recursive:true,force:true});
-await fs.mkdir('dist/assets',{recursive:true});await fs.cp('public','dist',{recursive:true,filter:src=>!['public/kits','public/roseval-plus'].includes(src)});
+await fs.mkdir('dist/assets',{recursive:true});await fs.cp('public','dist',{recursive:true,filter:src=>!['public/kits','public/roseval-plus','public/suite/assistant.svg','public/suite/assistant-ui.webp'].includes(src)});
 await fs.mkdir('dist/assets/type',{recursive:true});
 for (const suffix of ['.woff2','-LICENSE.txt']) {
   const name='cormorant-garamond'+suffix;

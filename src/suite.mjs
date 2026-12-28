@@ -18,11 +18,6 @@ export const suite = [
     description:'Dessinez votre plan, agencez la pièce en 3D et comparez les prix des fournitures.',
     alt:'Roseval Architect, cuisine Atelier Rive et outils de conception de plans',
     size:[1696,1280]
-  },
-  {
-    key:'assistant', id:'assistant', name:'Assistant', field:'Voix et documents',
-    description:'Dictez une idée, résumez un PDF ou posez une question à voix haute. Le modèle se télécharge au premier usage.',
-    alt:'Roseval Assistant, conversation locale, documents et mode vocal'
   }
 ].map(app => ({
   ...app, url:'https://roseval-'+app.key+'.vercel.app/',
@@ -46,6 +41,7 @@ export function navigation(url) {
     <div class="universe-map">
       <div><p>La suite Roseval</p>
         ${suite.map(a=>`<a href="/#${a.id}">${mark(a,'map')}<span>${a.name}<small>${a.field}</small></span></a>`).join('')}
+        <a href="/outils">Comparer les outils →</a>
       </div>
       <div><p>Découvrir</p>
         ${[['/#sites','Sites et boutiques'],['/applications','Applications'],['/#jeux','Jeux'],['/concept','Concepts'],['/#logiciel','Lanevo'],['/#metiers','Votre métier']].map(link).join('')}
@@ -59,13 +55,6 @@ export const shortcuts = `<div class="suite-shortcuts"><a href="#univers">La sui
 
 // A single active panel, with a different motion signature for each product.
 function stage(a) {
-  if(a.key==='assistant') return `<div class="suite-voice">
-    <svg viewBox="0 0 640 420" fill="none">
-      <defs><linearGradient id="wave-light"><stop stop-color="#777bff" stop-opacity="0"/><stop offset=".37" stop-color="#a8e8ff"/><stop offset=".58" stop-color="#efaeff"/><stop offset="1" stop-color="#e653ff" stop-opacity="0"/></linearGradient></defs>
-      <g stroke="url(#wave-light)">${Array.from({length:22},(_,i)=>`<path opacity="${i===8?1:.27}" d="M0 210C170 ${140+i*6} 167 ${358-i*5} 299 ${152-i*2}S450 ${283+i*4} 640 186"/>`).join('')}</g>
-    </svg>
-    <div class="suite-orb"><i></i><i></i><i></i></div>
-  </div>`;
   // Embedded first paint, generated from the same artwork at 128px wide.
   const tiny=readFileSync(new URL('./suite-previews/'+a.key+'.webp',import.meta.url)).toString('base64');
   const detail = {
@@ -100,7 +89,7 @@ export const suiteSection = `<section class="suite wrap" id="univers" aria-label
       </div>
     </article>`).join('')}
   </div>
-  <a class="text-link suite-guide" href="/outils">Comparer les quatre outils</a>
+  <a class="text-link suite-guide" href="/outils">Comparer les trois outils</a>
   <dialog class="suite-dialog" aria-labelledby="suite-caption">
     <div><h3 id="suite-caption"></h3><button type="button" autofocus aria-label="Fermer l’aperçu">${close}</button></div>
     <img width="1360" height="846" alt="">

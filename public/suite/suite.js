@@ -36,8 +36,17 @@ function mount(root) {
   for(const image of pictures) {
     if(!image) continue;
     const reveal=()=>{ if(image.naturalWidth) image.classList.add('is-sharp'); };
+    let retried=false;
+    const retry=()=>{
+      if(retried || image.naturalWidth)return;
+      retried=true;
+      const source=new URL(image.src);
+      source.searchParams.set('retry','1');
+      image.src=source.href;
+    };
     image.addEventListener('load',reveal,{once:true});
-    if(image.complete) reveal();
+    image.addEventListener('error',retry);
+    if(image.complete) image.naturalWidth ? reveal() : retry();
   }
   function warm(index=current) {
     const image=pictures[index];
@@ -82,6 +91,7 @@ function mount(root) {
       choose(dest,true);
     });
   });
+  window.addEventListener('pageshow',()=>{if(visible)warm()});
   const stage=root.querySelector('.suite-panels');
   let drag;
   stage.addEventListener('pointerdown',e=>{
@@ -99,6 +109,13 @@ function mount(root) {
 
   // Screenshots stay local and are fetched only on demand.
   if (!dialog.showModal) return;
+  const warning=document.createElement('p');
+  warning.setAttribute('role','status');
+  warning.hidden=true;
+  warning.textContent='L’aperçu est indisponible. Vous pouvez ouvrir directement l’application.';
+  display.after(warning);
+  display.addEventListener('error',()=>{display.hidden=true;warning.hidden=false;});
+  display.addEventListener('load',()=>{display.hidden=false;warning.hidden=true;});
   for (const link of root.querySelectorAll('.suite-preview')) {
     link.setAttribute('aria-haspopup','dialog');
     link.addEventListener('click',e=>{
@@ -106,6 +123,8 @@ function mount(root) {
       e.preventDefault();
       const panel=link.closest('article');
       dialog.querySelector('h3').textContent=panel.querySelector('h3').textContent;
+      warning.hidden=true;
+      display.hidden=false;
       display.src=link.href;
       display.alt=link.dataset.alt;
       dialog.querySelector('a').href=panel.querySelector('.button').href;

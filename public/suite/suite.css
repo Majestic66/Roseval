@@ -66,7 +66,7 @@
 .suite-links .button:hover svg {transform:translate(2px,-2px)}
 .suite-preview {text-decoration:none;gap:.45em;font-size:1rem;min-height:44px}
 .suite-preview:hover {text-decoration:underline}
-.suite-visual,.suite-visual>img,.suite-visual::after,.suite-plan,.suite-voice,.suite-voice svg {position:absolute;inset:0;width:100%;height:100%}
+.suite-visual,.suite-visual>img,.suite-visual::after,.suite-plan {position:absolute;inset:0;width:100%;height:100%}
 .suite-visual {pointer-events:none;user-select:none;z-index:-1}
 .suite-visual>img {object-fit:cover;object-position:72% center}
 .suite-visual::after {content:"";background:linear-gradient(90deg,var(--surface) 0%,color-mix(in srgb,var(--surface) 83%,transparent) 32%,transparent 65%)}
@@ -94,14 +94,6 @@
 .suite-film i:last-of-type {width:22%;background-position:60% center}
 .suite-film b {position:absolute;top:0;height:100%;width:2px;background:#ffe4fc;left:45%;box-shadow:0 0 7px #eca1ff}
 .suite-film b::before {content:"";position:absolute;left:-4px;top:-2px;border-radius:3px;width:10px;height:13px;background:#ffe4fc;clip-path:polygon(0 0,100% 0,100% 65%,50% 100%,0 65%)}
-[data-app="assistant"] {--surface:#0e0b1c;--accent:#d2aaff}
-.suite-voice {left:34%;width:66%;display:grid;place-items:center;background:radial-gradient(ellipse,#572890 0%,#2a195366 50%,transparent 72%)}
-.suite-orb {position:relative;aspect-ratio:1;width:min(22vw,22rem);border-radius:50%;overflow:hidden;
-  background:radial-gradient(ellipse at 66% 15%,#fddaff,#b04add 12%,transparent 39%),radial-gradient(ellipse at 19% 73%,#8ffaff 2%,transparent 46%),linear-gradient(145deg,#8878ff,#341474 48%,#be49b5);
-  box-shadow:inset -6px -9px 24px #a592ff,inset 1px 2px 6px 2px white,0 0 6px #f4afff,0 0 62px #bf4cf580}
-.suite-orb i {position:absolute;inset:-14% 23% 10%;border-radius:50%;rotate:32deg;border:2px solid #fff9;box-shadow:0 0 .7rem #f7a7ff,inset 0 0 1.4rem #f796ff;transform:skewX(20deg)}
-.suite-orb i:nth-child(2) {rotate:115deg;inset:19% -14% 20% 5%;border-color:#e4cdfb}
-.suite-orb i:last-child {rotate:170deg;inset:-10% 12% -16% 40%;border-color:#cddcff80}
 .suite-dialog {padding:0;border-radius:1.3rem;border:1px solid var(--line);width:min(94vw,76rem);max-width:none;max-height:94dvh;background:#17141e;color:white}
 .suite-dialog::backdrop {background:#050309dd;backdrop-filter:blur(8px)}
 html:has(.suite-dialog[open]) {overflow:hidden}
@@ -135,17 +127,12 @@ html:has(.suite-dialog[open]) {overflow:hidden}
 @media(prefers-reduced-motion:no-preference) {
   .suite.in-view .suite-film b {animation:suite-seek 6s ease-in-out infinite alternate}
   .suite.in-view .suite-selection {animation:suite-stretch 5.2s ease-in-out infinite alternate;transform-origin:top left}
-  .suite.in-view .suite-orb {animation:suite-float 5s ease-in-out infinite alternate}
-  .suite.in-view .suite-orb i {animation:suite-spin 14s linear infinite}
-  .suite.in-view .suite-orb i+i {animation-direction:reverse;animation-duration:18s}
-  .suite.in-view .suite-orb i:last-child {animation-duration:8s}
   .suite.in-view [data-app="architect"] img {animation:suite-float 6s ease-in-out infinite alternate}
   .suite-dialog[open] {animation:rise .37s both}
   .scene.still~.suite * {animation-play-state:paused!important}
   @keyframes suite-seek {0%,8%{left:6%}90%,100%{left:94%}}
   @keyframes suite-float {from{translate:0 -1.6%}to{translate:0 1.6%}}
   @keyframes suite-stretch {0%,10%{transform:scale(.9)}85%,100%{transform:scale(1.03)}}
-  @keyframes suite-spin {to{transform:rotate(360deg) skewX(20deg)}}
 }
 @media(min-width:761px) and (max-width:1060px) {
   .suite-heading {gap:1.25rem}
@@ -173,8 +160,6 @@ html:has(.suite-dialog[open]) {overflow:hidden}
   [data-app="architect"] {background:radial-gradient(ellipse at 42% 0%,#8d5741,transparent 57%),var(--surface)}
   .suite-film {width:53%;right:7%;bottom:16%;height:21%;padding:2%}
   .suite-selection {inset:15% 13% 22% 26%}
-  .suite-voice {width:100%;left:0}
-  .suite-orb {width:min(35vw,13rem)}
   .suite-info {width:100%;padding:0 clamp(1.1rem,5vw,2rem) 1.55rem;display:flex;flex:1;align-items:start;flex-direction:column;margin-top:-.1rem}
   .suite-info h3 {font-size:clamp(1.8rem,8.35vw,3.1rem);margin:.35em 0}
   .suite-desc {font-size:1.02rem;line-height:1.5;min-height:6em;max-width:38ch;text-wrap:pretty}

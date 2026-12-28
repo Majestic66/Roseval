@@ -1,6 +1,10 @@
 // Preserve bookmarks to the studio and its earlier pricing, FAQ and process sections.
 const studioSections = new Set(['hero', 'services', 'portfolio', 'about', 'pricing', 'process', 'testimonials', 'faq', 'contact']);
 function routeStudioBookmark() {
+  if (location.pathname === '/' && location.hash === '#assistant') {
+    location.replace((location.search || '') + '#univers');
+    return;
+  }
   if (location.pathname === '/' && studioSections.has(location.hash.slice(1))) {
     const routes = {services:'/services', portfolio:'/realisations', contact:'/contact'};
     location.replace(routes[location.hash.slice(1)] || '/web' + location.hash);
@@ -74,8 +78,6 @@ if (mast) {
         {duration:340,easing:'ease-out'});
     });
   }
-  const projects = document.getElementById('autres-projets');
-  if (projects && location.hash === '#autres-projets') projects.open = true;
 
   if (window.matchMedia('(pointer: fine)').matches) {
     document.querySelectorAll('.featured .card').forEach(card => {
@@ -157,6 +159,7 @@ function animateRose(scene,reduced) {
         plate.width=frame.naturalWidth;plate.height=frame.naturalHeight;
       }
       const ctx=plate.getContext('2d');
+      if(!ctx){showView(0);return;}
       ctx.clearRect(0,0,plate.width,plate.height);
       ctx.drawImage(frame,0,0);
       lastImage=frame;
@@ -239,6 +242,11 @@ function animateRose(scene,reduced) {
       touch={id:e.pointerId,x:e.clientX,y:e.clientY};
       e.target.setPointerCapture?.(e.pointerId);
     }
+  });
+  art.addEventListener('pointercancel',e=>{
+    if(touch?.id===e.pointerId)touch=null;
+    if(drag?.id===e.pointerId)drag=null;
+    suppress=false;
   });
   art.addEventListener('pointerup',e=>{
     if(!opened||touch?.id!==e.pointerId)return;
@@ -510,7 +518,20 @@ function animateRose(scene,reduced) {
     }
   });
   scene.addEventListener('pointerleave',() => { if (!still) tiltX = tiltY = 0; });
-  document.addEventListener('visibilitychange',() => { last=0; syncLights(); request(); });
+  function resume() {
+    if (frame) cancelAnimationFrame(frame);
+    frame=0; last=0;
+    drag=touch=null; suppress=false;
+    syncLights();
+    request();
+  }
+  document.addEventListener('visibilitychange',resume);
+  window.addEventListener('pageshow',e=>{
+    if (!e.persisted) return;
+    bounds=null;
+    gpu?.resize();
+    resume();
+  });
   let initialized = false;
   function startRose(){
     if(initialized)return;

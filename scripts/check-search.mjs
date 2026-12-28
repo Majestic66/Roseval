@@ -8,7 +8,7 @@ const {caseStudies}=await import('../src/case-studies.mjs');
 for(const route of ['/logiciel-metier-sur-mesure','/devis-site-internet-artisan','/en/web-design-for-trades','/creer-site-web'])assert(urls.includes(route),route);
 assert(urls.includes('/concept'));
 assert(urls.includes('/applications'));
-assert.equal(urls.length,35+caseStudies.length+(await fs.readdir('src/journal')).filter(f=>f.endsWith('.json')).length);
+assert.equal(urls.length,34+caseStudies.length+(await fs.readdir('src/journal')).filter(f=>f.endsWith('.json')).length);
 const titles=new Set(),descriptions=new Set(), journalLinks=new Set();
 for(const url of urls){
  const file=path.join('dist',url,'index.html');
@@ -16,6 +16,7 @@ for(const url of urls){
  assert(!/Roseval\s*(Kits|\+)|\/(kits|roseval-plus)\b|\/outils\/(generateur-|kit-lancement)/i.test(html),url);
  assert(html.includes('name="twitter:image:alt"'),url);
  if(!url.startsWith('/blog'))for(const m of html.matchAll(/href="\/blog\/([^"#?]+)"/g))journalLinks.add(m[1]);
+ assert(!/roseval[ -]assistant|assistant-dialog|data-open-assistant|href="\/?#assistant"/i.test(html),'Ancien assistant '+url);
  const title=html.match(/<title>(.*?)<\/title>/s)?.[1];
  const description=html.match(/<meta name="description" content="([^"]*)"/)?.[1];
  assert(title&&!titles.has(title),'Titre unique : '+url);titles.add(title);
@@ -31,8 +32,8 @@ for(const url of urls){
 for(const slug of ['creer-affiche-ia-identite-visuelle','definition-importance-seo','eviter-doubles-reservations-planning','pourquoi-avoir-site-web-2026'])assert(journalLinks.has(slug),slug);
 assert((await fs.readFile('dist/intro.html','utf8')).includes('noindex, follow'));
 assert((await fs.readFile('dist/404.html','utf8')).includes('noindex, follow'));
-for(const old of ['kits','roseval-plus'])await assert.rejects(fs.access('dist/'+old));
-for(const key of ['roseval-studio','roseval-designer','roseval-assistant','roseval-architect','lanevo'])assert(urls.includes('/outils/'+key));
+for(const old of ['kits','roseval-plus','outils/roseval-assistant','suite/assistant.svg','suite/assistant-ui.webp'])await assert.rejects(fs.access('dist/'+old));
+for(const key of ['roseval-studio','roseval-designer','roseval-architect','lanevo'])assert(urls.includes('/outils/'+key));
 console.log('PASS : '+urls.length+' URL canoniques, titres et descriptions uniques, données structurées, aperçus sociaux et sitemap.');
 
 // Project pages and revised articles must remain reachable with truthful dates and semantic content.

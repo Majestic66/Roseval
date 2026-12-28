@@ -139,7 +139,7 @@ const lace = `<svg class="lace" aria-hidden="true" viewBox="-200 -200 400 400" s
   ${Array.from({length:8},(_,i)=>`<use href="#filament" transform="rotate(${i*45})"/>`).join('')}
 </svg>`;
 const worlds = [
-  ['Suite','La suite','Roseval','Montez une vidéo, composez une affiche, aménagez une pièce ou parlez à votre assistant.','Choisir mon outil','#univers',flower],
+  ['Suite','La suite','Roseval','Montez une vidéo, composez une affiche ou aménagez une pièce en 3D.','Choisir mon outil','#univers',flower],
   ['Web','Sites et','boutiques','De la première photo au devis, explorez les sites du studio et les boutiques personnalisées.','Voir les sites','#sites',tools[0]],
   ['Applis','Applis et','logiciels','Suivez les pistes d’un bowling avec Lanevo, préparez un état des lieux ou trouvez de l’aide près de chez vous.','Voir les applis','#applications',grid],
   ['Jeux','Jeux','interactifs','À vous de jouer. Lancez votre label dans Beat Hunter ou tentez votre chance aux Jeux de Carlos.','Voir les jeux','#jeux',icon('<path d="M7 6h10q3 0 4 5l1 6q0 4-4 1l-2-2H8l-2 2q-4 3-4-1l1-6q1-5 4-5Zm-2 5h5m-2.5-2.5v5M15 12h.2M18 10h.2"/>')],
@@ -412,13 +412,13 @@ export function studioPage({url,title,description,body,schema=[],noindex=false})
     credits:body.includes('/assets/toulouse-garonne.webp') ? credits : '', robots:noindex?'noindex, follow':'index, follow, max-image-preview:large',
     title:esc(title), description:esc(description),canonical,body:editorial ? content.replaceAll('href="/web#contact"', 'href="/contact"').replaceAll('href="/web#about"', 'href="/#studio"').replaceAll('href="/web#portfolio"', 'href="/realisations"').replaceAll('href="/web"', 'href="/"') : content,
     layout:url==='/'?'front':editorial?'case editorial':url.startsWith('/realisations/')?'case':'inner',
-    extraHead:url==='/' ? entry+'<link rel="stylesheet" href="/suite/suite.css"><script type="module" src="/suite/suite.js?v=2"></script><link rel="stylesheet" href="/lanevo/section.css"><script type="module" src="/lanevo/gallery.js"></script><link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/type/cormorant-garamond.woff2">' : (url==='/blog'||url.startsWith('/blog/'))?'<link rel="stylesheet" href="/journal-roseval.css"><script type="module" src="/journal-roseval.js"></script>':url==='/contact'?'<script type="module" src="/assets/main.js?v=contacts-3"></script>':'',
+    extraHead:url==='/' ? entry+'<link rel="stylesheet" href="/suite/suite.css"><script type="module" src="/suite/suite.js?v=3"></script><link rel="stylesheet" href="/lanevo/section.css"><script type="module" src="/lanevo/gallery.js"></script><link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/type/cormorant-garamond.woff2">' : (url==='/blog'||url.startsWith('/blog/'))?'<link rel="stylesheet" href="/journal-roseval.css"><script type="module" src="/journal-roseval.js?v=2"></script>':url==='/contact'?'<script type="module" src="/assets/main.js?v=contacts-4"></script>':'',
     graph:JSON.stringify({'@context':'https://schema.org','@graph':graph}).replaceAll('<','\\u003c'),
     navigation:navigation(url)
   };
   if (['/','/contact','/logiciel-metier-sur-mesure'].includes(url)) fields.extraHead+='<link rel="stylesheet" href="/terrain.css"><script defer src="/terrain.js"></script>';
   if (url==='/' || url==='/realisations' || url==='/applications') {
-    fields.extraHead += '<link rel="stylesheet" href="/assets/portfolio.css?v=psi5"><script type="module" src="/assets/portfolio.js?v=univers1"></script>';
+    fields.extraHead += '<link rel="stylesheet" href="/assets/portfolio.css?v=psi5"><script type="module" src="/assets/portfolio.js?v=univers2"></script>';
   }
   if (url==='/concept' || url.startsWith('/realisations/')) {
     fields.extraHead += '<link rel="stylesheet" href="/assets/case-gallery.css?v=2"><script type="module" src="/assets/case-gallery.js?v=2"></script>';

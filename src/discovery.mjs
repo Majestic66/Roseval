@@ -31,17 +31,7 @@ const guides={
       'Tracez le plan, placez les ouvertures puis ajoutez les meubles du catalogue. Contrôlez le dégagement devant les tiroirs.',
       'Passez en 3D pour examiner les perspectives. Comparez les références et le coût des fournitures pour chaque implantation.'],
     note:'Les prix du catalogue sont des repères. Vérifiez les cotes sur place, les stocks et les tarifs de l’enseigne avant toute commande.',
-    next:'assistant',more:'Préparer le compte rendu avec Assistant'
-  },
-  assistant:{
-    title:'Roseval Assistant | Assistant vocal et lecture de PDF',
-    category:'ProductivityApplication',topic:'Préparer une réunion à partir d’un PDF',
-    intro:'Transformez un document de travail en une série de questions à poser au prochain rendez-vous. Vous pouvez écrire votre consigne ou la dicter.',
-    steps:['Ouvrez Assistant et laissez le modèle se charger. Pour une première utilisation, prévoyez une connexion stable.',
-      'Importez le document et demandez un résumé des points validés, des dates et des informations encore manquantes.',
-      'Dictez vos remarques et demandez une liste de questions, classées par priorité. Relisez-la avec le document ouvert.'],
-    note:'Le microphone est utile pour la dictée. Vous pouvez aussi tout saisir au clavier. Vérifiez toujours les noms, les montants et les dates dans le PDF d’origine.',
-    next:'architect',more:'Dessiner un plan dans Architect'
+    next:'designer',more:'Présenter le projet dans Designer'
   }
 };
 const products=suite.map(a=>({...a,...guides[a.key],label:'Roseval '+a.name,
@@ -62,12 +52,12 @@ const lanevo={
 const all=[...products,lanevo];
 
 export async function writeProducts(write){
-  const title='Outils Roseval | Vidéo, design graphique, plans 3D et PDF';
-  const description='Comparez les quatre applications de Roseval Design pour monter une vidéo, créer une affiche, aménager une pièce ou résumer un PDF. Découvrez aussi Lanevo.';
+  const title='Outils Roseval | Montage vidéo, design graphique et plans 3D';
+  const description='Comparez les trois applications de Roseval Design pour monter une vidéo, créer une affiche ou aménager une pièce en 3D. Découvrez aussi Lanevo.';
   await write('/outils',{title,description,schema:[{'@type':'ItemList','@id':origin+'/outils#list',name:title,
     itemListElement:all.map((a,i)=>({'@type':'ListItem',position:i+1,name:a.label,url:origin+a.path}))}],
     body:`<section class="wrap rd-guide"><p class="kicker">Roseval Design · Applications</p><h1>Quel outil choisir&nbsp;?</h1>
-    <p>Quatre outils à ouvrir dans votre navigateur, selon ce que vous voulez créer.</p>
+    <p>Trois outils à ouvrir dans votre navigateur, selon ce que vous voulez créer.</p>
     <div class="rd-links">${products.map(a=>`<a href="${a.path}"><img width="1360" height="846" alt="${esc(a.alt)}" src="${a.image}"><div><span class="kicker">${a.field}</span><h2>${a.label} ↗</h2><p>${a.description}</p></div></a>`).join('')}</div>
     <h2>Pour les professionnels du bowling</h2><p>${lanevo.description}</p><a class="button" href="${lanevo.path}">Découvrir Lanevo</a></section>`});
   for(const a of all){
@@ -124,7 +114,7 @@ const reading={
 };
 const related={
   '/outils/roseval-designer':'affiche','/outils/roseval-architect':'chantier',
-  '/outils/roseval-studio':'video','/outils/roseval-assistant':'donnees','/outils/lanevo':'planning',
+  '/outils/roseval-studio':'video','/outils/lanevo':'planning',
   '/logiciel-metier-sur-mesure':'planning','/creer-site-web':'site','/creation-site-web-toulouse':'site',
   '/identite-visuelle-toulouse':'affiche','/referencement-local-toulouse':'seo','/concept':'menus',
   '/realisations/ap-design':'chantier','/realisations/fl-renovation':'devis',
