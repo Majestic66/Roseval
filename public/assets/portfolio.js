@@ -5,12 +5,15 @@ function mount(root) {
   const stage = root.querySelector('.rv-stage');
   const modes = root.querySelector('.rv-modes');
   const controls = stage.querySelector('.rv-controls');
-  const slides = [...stage.querySelectorAll('.rv-slide')];
-  const screens = slides.map(s => s.querySelector('.rv-screen'));
-  const images = screens.map(s => s.querySelector("img"));
-  const ticks = [...controls.querySelectorAll('.rv-track button')];
+  let slides = [...stage.querySelectorAll('.rv-slide')];
+  let screens = slides.map(s => s.querySelector('.rv-screen'));
+  let images = screens.map(s => s.querySelector("img"));
+  let ticks = [...controls.querySelectorAll('.rv-track button')];
   const status = stage.querySelector('[aria-live]');
-  const total = slides.length;
+  let total = slides.length;
+  const filters = root.querySelector('.rv-choices');
+  const choices = filters ? [...filters.querySelectorAll('a[href^="#"]')] : [];
+  const all = slides.map((slide,i)=>({slide,screen:screens[i],image:images[i],tick:ticks[i]}));
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const wrap = n => (n % total + total) % total;
   const distance = n => wrap(n + total / 2) - total / 2;
@@ -65,15 +68,16 @@ function mount(root) {
       if (!entries.some(entry => entry.isIntersecting)) return;
       observer.disconnect();
       approach();
-    }, {rootMargin:'820px 0px'});
+    }, {rootMargin:'440px 0px'});
     observer.observe(stage);
   }
   // Start loading during an anchor jump, before smooth scrolling finishes.
   document.querySelectorAll('a[href="#realisations"]').forEach(link =>
     link.addEventListener('click', approach, {once:true}));
-  ticks.forEach((tick,i) => {
-    tick.addEventListener('focus', () => prepare(i));
-    tick.addEventListener('pointerenter', () => { if (!constrained) prepare(i); });
+  ticks.forEach(tick => {
+    const prepareTick=()=>prepare(ticks.indexOf(tick));
+    tick.addEventListener('focus', prepareTick);
+    tick.addEventListener('pointerenter', () => { if (!constrained) prepareTick(); });
   });
 
   // Project only the near side of the wheel. The back is hidden at the wrap point.
@@ -182,7 +186,7 @@ function mount(root) {
   });
   controls.firstElementChild.onclick = () => go(index-1);
   controls.lastElementChild.onclick = () => go(index+1);
-  ticks.forEach((tick,i) => tick.onclick = () => go(i));
+  ticks.forEach(tick => tick.onclick = () => go(ticks.indexOf(tick)));
   stage.addEventListener('keydown',e => {
     if (!active || e.altKey || e.ctrlKey || e.metaKey) return;
     const dest = {ArrowLeft:index-1,ArrowRight:index+1,Home:0,End:total-1}[e.key];
@@ -251,9 +255,49 @@ function mount(root) {
     const i=slides.indexOf(e.target.closest('.rv-slide'));
     if (i>=0 && i!==index) {e.preventDefault();go(i);}
   },true);
-  if ('ResizeObserver' in window) new ResizeObserver(resize).observe(screens[0]);
-  else window.addEventListener('resize',resize);
-  setMode(location.hash!=='#grille');
+  const sizeObserver = 'ResizeObserver' in window ? new ResizeObserver(resize) : null;
+  if (!sizeObserver) window.addEventListener('resize',resize);
+  function filterBy(link, wheel) {
+    if (!link || link.hasAttribute('aria-current')) return;
+    const key = link.hash.slice(1);
+    const matches = all.filter(({slide}) => key==='realisations' || slide.dataset.kind === key);
+    if (!matches.length) return;
+    choices.forEach(a => a.removeAttribute('aria-current'));
+    link.setAttribute('aria-current','true');
+    for (const entry of all) entry.slide.hidden = entry.tick.hidden = !matches.includes(entry);
+    slides=matches.map(row=>row.slide);
+    screens=matches.map(row=>row.screen);
+    images=matches.map(row=>row.image);
+    ticks=matches.map(row=>row.tick);
+    total=slides.length;
+    index=position=0;
+    controls.querySelector('.rv-total').textContent=String(total).padStart(2,'0');
+    root.classList.toggle('rv-pair',total===2);
+    sizeObserver?.disconnect();
+    sizeObserver?.observe(screens[0]);
+    setMode(wheel);
+    if (wheel) resize();
+    else status.textContent=total+' projets';
+  }
+  if (filters) {
+    const current = () => choices.find(a=>a.hash===location.hash);
+    filterBy(current() || choices[0], location.hash!=='#grille');
+    filters.hidden=false;
+    for (const link of choices) link.addEventListener('click', e=>{
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      if(location.hash!==link.hash) history.replaceState(history.state,'',link.hash);
+      filterBy(link,active);
+      approach();
+    });
+    window.addEventListener('hashchange', () => {
+      const match=current();
+      if(match){filterBy(match,active);approach();}
+    });
+  } else {
+    sizeObserver?.observe(screens[0]);
+    setMode(location.hash!=='#grille');
+  }
   modes.hidden=false;
   if (active && !reduced.matches && 'IntersectionObserver' in window) {
     const entrance = new IntersectionObserver(entries => {

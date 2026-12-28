@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 // Consent must gate both script loading and events, with no backlog or personal fields.
 const code=fs.readFileSync('public/measurement.js','utf8');
 function analytics(host='rosevaldesign.com'){
- const values=new Map(),scripts=[],document={title:'Test',cookie:'',head:{append:s=>scripts.push(s)},createElement:()=>({}),getElementById:()=>null};
+ const values=new Map(),scripts=[],document={readyState:'loading',addEventListener:()=>{},title:'Test',cookie:'',head:{append:s=>scripts.push(s)},createElement:()=>({}),getElementById:()=>null};
  const context={URL,URLSearchParams,document,localStorage:{getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)},location:{hostname:host,origin:'https://'+host,pathname:'/kits/atelier'},Date};context.window=context;vm.runInNewContext(code,context);return {context,values,scripts};
 }
 const a=analytics();a.context.RosevalAnalytics.track('kit_open',{pack:'menuisiers'});assert.equal(a.scripts.length,0);assert.equal(a.context.dataLayer,undefined);

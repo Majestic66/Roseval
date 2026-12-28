@@ -31,9 +31,9 @@
   @font-face{font-family:'Outfit';font-style:normal;font-weight:600;font-display:swap;src:url(/assets/outfit-600.woff2) format('woff2');}
   @font-face{font-family:'Outfit';font-style:normal;font-weight:700;font-display:swap;src:url(/assets/outfit-700.woff2) format('woff2');}
   </style>
-  <link rel="stylesheet" href="/assets/roseval-home.css?v=psi7">
+  <link rel="stylesheet" href="/assets/roseval-home.css?v=univers1">
   <script defer src="/measurement.js"></script>
-  <script type="module" src="/home-entry.js?v=psi7"></script>
+  <script type="module" src="/home-entry.js?v=univers1"></script>
   <script type="application/ld+json">{{graph}}</script>
   {{extraHead}}
 </head>
@@ -41,7 +41,7 @@
 <a class="skip" href="#main">Aller au contenu</a>
 <header class="mast" id="haut">
   <div class="wrap">
-    {{brand}}
+    {{homeBrand}}
     <button class="nav-trigger" type="button" aria-controls="primary" aria-label="Ouvrir le menu" aria-expanded="false" hidden><span></span><span></span></button>
     <nav id="primary" aria-label="Navigation principale">{{navigation}}</nav>
     <a class="contact-link" href="/contact" {{contactState}}>{{mail}}Contact</a>
@@ -50,9 +50,9 @@
 <main id="main">{{body}}</main>
 <footer>
   <div class="wrap">
-    <div class="foot-top">{{brand}}<a href="mailto:roseval.design@gmail.com">roseval.design@gmail.com</a></div>
+    <div class="foot-top">{{brand}}<a class="back-up" href="#haut" aria-label="Retour en haut de page">↑</a><a href="mailto:roseval.design@gmail.com">roseval.design@gmail.com</a></div>
     <nav aria-label="Informations">
-      <a href="/blog">Journal</a><a href="/mentions-legales">Mentions légales</a><a href="/politique-confidentialite">Confidentialité</a><a href="/politique-cookies">Cookies</a>
+      <a href="/#univers">Suite Roseval</a><a href="/realisations">Réalisations</a><a href="/applications">Applications</a><a href="/concept">Concepts</a><a href="/outils">Outils</a><a href="/blog">Journal</a><a href="/mentions-legales">Mentions légales</a><a href="/politique-confidentialite">Confidentialité</a><a href="/politique-cookies">Cookies</a>
       <button type="button" data-cookie-settings>Préférences statistiques</button>
     </nav>
     <div class="credits"><small>© 2026 Roseval Design</small>{{credits}}</div>

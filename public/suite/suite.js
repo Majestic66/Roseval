@@ -1,0 +1,102 @@
+const suite = document.querySelector('#univers');
+if (suite) mount(suite);
+
+function mount(root) {
+  const tabs = [...root.querySelectorAll('.suite-pick a')];
+  const panels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const dialog = root.querySelector('dialog');
+  const display = dialog.querySelector('img');
+  const find = () => tabs.findIndex(tab=>tab.hash===location.hash);
+  let current = -1;
+  let visible = false;
+
+  function choose(index, remember=false) {
+    if (index < 0 || !panels[index]) return;
+    if (remember) history.replaceState(history.state,'',tabs[index].hash);
+    if (index===current) return;
+    const delta = index-current;
+    tabs.forEach((tab,i)=>{
+      if(i===index) tab.setAttribute('aria-current','true');
+      else tab.removeAttribute('aria-current');
+      panels[i].hidden=i!==index;
+    });
+    if(current!==-1 && !reduced.matches && visible) {
+      panels[index].querySelector('.suite-info').animate?.([
+        {opacity:.25, transform:'translateY(12px)'}, {opacity:1,transform:'none'}
+      ],{duration:380,easing:'ease-out'});
+      panels[index].querySelector('.suite-visual').animate?.([
+        {opacity:.4,translate:(delta>0?24:-24)+'px 0'}, {opacity:1,translate:'0px 0'}
+      ],{duration:540,easing:'cubic-bezier(.16,.76,.22,1)'});
+    }
+    current=index;
+    if(visible) warm();
+  }
+  function warm(){
+    const image=panels[current].querySelector('.suite-visual img');
+    if(image) image.loading='eager';
+  }
+  choose(Math.max(0,find()));
+  root.classList.add('is-ready');
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(([entry])=>{
+      visible=entry.isIntersecting;
+      root.classList.toggle('in-view',visible);
+      if(visible) warm();
+    },{rootMargin:'160px'});
+    observer.observe(root.querySelector('.suite-panels'));
+  } else {visible=true;root.classList.add('in-view');warm();}
+  window.addEventListener('hashchange',()=>choose(find()));
+
+  tabs.forEach((tab,i)=>{
+    tab.addEventListener('click',e=>{
+      if(e.metaKey||e.shiftKey||e.ctrlKey||e.altKey)return;
+      e.preventDefault();
+      choose(i,true);
+    });
+    tab.addEventListener('keydown',e=>{
+      const n=tabs.length;
+      const dest={ArrowLeft:(i+n-1)%n, ArrowRight:(i+1)%n, Home:0, End:n-1}[e.key];
+      if(dest===undefined || e.metaKey || e.altKey || e.ctrlKey)return;
+      e.preventDefault();
+      tabs[dest].focus({preventScroll:true});
+      choose(dest,true);
+    });
+  });
+  const stage=root.querySelector('.suite-panels');
+  let drag;
+  stage.addEventListener('pointerdown',e=>{
+    drag=e.isPrimary && e.button===0 && !e.target.closest('a,button') ?
+      {id:e.pointerId,x:e.clientX,y:e.clientY}:null;
+  });
+  stage.addEventListener('pointercancel',()=>drag=null);
+  stage.addEventListener('pointerup',e=>{
+    if(drag?.id!==e.pointerId)return;
+    const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
+    drag=null;
+    if(Math.abs(dx)>44 && Math.abs(dx)>Math.abs(dy)*1.5)
+      choose((current+tabs.length-Math.sign(dx))%tabs.length,true);
+  });
+
+  // Screenshots stay local and are fetched only on demand.
+  if (!dialog.showModal) return;
+  for (const link of root.querySelectorAll('.suite-preview')) {
+    link.setAttribute('aria-haspopup','dialog');
+    link.addEventListener('click',e=>{
+      if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+      e.preventDefault();
+      const panel=link.closest('article');
+      dialog.querySelector('h3').textContent=panel.querySelector('h3').textContent;
+      display.src=link.href;
+      display.alt=link.dataset.alt;
+      dialog.querySelector('a').href=panel.querySelector('.button').href;
+      dialog.showModal();
+    });
+  }
+  dialog.querySelector('button').onclick=()=>dialog.close();
+  dialog.addEventListener('click',e=>{
+    if(e.target!==dialog)return;
+    const box=dialog.getBoundingClientRect();
+    if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)dialog.close();
+  });
+}

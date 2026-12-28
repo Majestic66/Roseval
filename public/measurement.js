@@ -47,7 +47,7 @@
    b.style.cssText='flex:1;cursor:pointer;background:#fff0fa;color:#291327;font:600 14px system-ui;border:0;border-radius:24px;padding:12px';
    b.onclick=()=>{if(!choose(b.dataset.answer))panel.remove()};
   }
-  translate(panel);document.body.append(panel);
+  translate(panel);(document.getElementById('audience-notice') || document.body).append(panel);
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',showChoice,{once:true});else showChoice();
  // Shared by the studio, journal, tools and the legacy web pages.

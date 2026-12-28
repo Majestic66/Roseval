@@ -5,9 +5,10 @@ const sitemap=await fs.readFile('dist/sitemap.xml','utf8');
 const urls=[...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>new URL(m[1]).pathname);
 assert.equal(new Set(urls).size,urls.length,'Sitemap sans doublons');
 const {caseStudies}=await import('../src/case-studies.mjs');
+for(const route of ['/logiciel-metier-sur-mesure','/devis-site-internet-artisan','/en/web-design-for-trades','/creer-site-web'])assert(urls.includes(route),route);
 assert(urls.includes('/concept'));
 assert(urls.includes('/applications'));
-assert.equal(urls.length,33+caseStudies.length+(await fs.readdir('src/journal')).filter(f=>f.endsWith('.json')).length);
+assert.equal(urls.length,37+caseStudies.length+(await fs.readdir('src/journal')).filter(f=>f.endsWith('.json')).length);
 const titles=new Set(),descriptions=new Set();
 for(const url of urls){
  const file=url==='/kits/atelier'?'dist/kits/atelier.html':path.join('dist',url,'index.html');

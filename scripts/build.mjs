@@ -1,3 +1,4 @@
+import {suite} from '../src/suite.mjs';
 import {isEditorialPage, studioPage, studioRoutes} from '../src/studio.mjs';
 import {buildCasePages} from '../src/case-studies.mjs';
 import {buildSearchPages,enhanceSearch} from '../src/search-pages.mjs';
@@ -16,7 +17,7 @@ for (const [url, options] of studioRoutes) await write(url,options);
 // Keep project thumbnails out of the render-blocking CSS. Inline the small
 // section rules on the landing page so their layout is ready on first paint.
 {
-  const files = ['/lanevo/section.css','/terrain.css','/assets/portfolio.css'];
+  const files = ['/lanevo/section.css','/terrain.css','/assets/portfolio.css','/suite/suite.css'];
   const styles = await Promise.all(files.map(file=>fs.readFile('dist'+file,'utf8')));
   const previews = [];
   styles[2] = styles[2].replace(/^\.rv-screen\[data-preview=.*$/gm, rule=>{
@@ -132,6 +133,8 @@ for (const offer of studioInfo?.hasOfferCatalog?.itemListElement || []) {
 }
 guide.push('');
 section('Réalisations et concepts',urls.filter(u => u === '/concept' || u === '/realisations' || u.startsWith('/realisations/')));
+const catalogue = suite.map(a=>'['+'Roseval '+a.name+']('+a.url+') — '+a.description);
+guide.push('## Suite Roseval','',...catalogue.map(entry=>'- '+entry),'');
 section('Outils créatifs',urls.filter(u => /^\/(kits|outils|roseval-plus)(\/|$)/.test(u)));
 section('Journal',['/blog',...[...posts.keys()].sort((a,b) => posts.get(b).date.localeCompare(posts.get(a).date))]);
 // Use the original Markdown for articles and only public editorial blocks for pages.
@@ -155,6 +158,7 @@ function addTopic(topic, title, route, body) {
   topics.get(topic).push('### '+title+'\n\n'+origin+route+'\n\n'+body.trim());
 }
 const studio = 'Studio et prestations';
+addTopic('Outils','Suite Roseval','/',catalogue.join('\n\n'));
 addTopic(studio,'Roseval Design','/',guide[2]+'\n\n'+guide.filter(l=>l.startsWith('Contact professionnel') || l.startsWith('- Pack ')).join('\n'));
 for (const route of urls) {
   const project = route.startsWith('/realisations/');

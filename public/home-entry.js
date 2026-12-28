@@ -23,8 +23,11 @@ const mast = document.querySelector('.mast');
 if (mast) {
   const toggle = mast.querySelector('.nav-trigger');
   const menu = mast.querySelector('nav');
+  const map = menu.querySelector('.universe-menu');
+  function closeMap() { if (map) map.open = false; }
   toggle.hidden = false;
   function setMenu(open) {
+    if (!open) closeMap();
     toggle.setAttribute('aria-expanded', String(open));
     toggle.setAttribute('aria-label', document.documentElement.lang==='en'?(open?'Close menu':'Open menu'):open ? 'Fermer le menu' : 'Ouvrir le menu');
   }
@@ -36,12 +39,20 @@ if (mast) {
     if (!menu.contains(e.target) && !toggle.contains(e.target)) setMenu(false);
   });
   document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && map?.open) {
+      closeMap();
+      map.querySelector('summary').focus();
+      return;
+    }
     if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
       setMenu(false);
       toggle.focus();
     }
   });
   window.addEventListener('pageshow', () => setMenu(false));
+  menu.addEventListener('focusin', e => { if (!map?.contains(e.target)) closeMap(); });
+  mast.addEventListener('click', e => { if (!map?.contains(e.target)) closeMap(); });
+  matchMedia('(max-width:760px)').addEventListener('change', () => setMenu(false));
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   if (!reduced.matches && 'IntersectionObserver' in window) {
@@ -189,6 +200,7 @@ function animateRose(scene,reduced) {
     chapters.hidden=!opened;
     wheel.inert=!opened;
     explore.setAttribute('aria-expanded',String(opened));
+    discover.setAttribute('aria-expanded',String(opened));
     bloom.setAttribute('aria-expanded',String(opened));
     bloom.setAttribute('aria-label',opened?'Refermer la rose':'Ouvrir la rose pour explorer les cinq univers. Faites glisser pour tourner.');
     explore.querySelector('.explore-name').textContent=opened?'Refermer':'Ouvrir la rose';
@@ -197,13 +209,21 @@ function animateRose(scene,reduced) {
       petals[index].focus({preventScroll:true});
       const box=art.getBoundingClientRect();
       if(box.top<0||box.bottom>innerHeight)art.scrollIntoView({block:'center',behavior:still?'instant':'smooth'});
-    }else bloom.focus({preventScroll:true});
+    }else discover.focus({preventScroll:true});
     request();
   }
   petals.forEach((p,i)=>p.addEventListener('click',()=>select(i)));
   prev.addEventListener('click',()=>select(index-1));
   next.addEventListener('click',()=>select(index+1));
   explore.addEventListener('click',toggleWorld);
+  const discover=scene.querySelector('.discover');
+  discover.setAttribute('aria-controls','corolla');
+  discover.setAttribute('aria-expanded','false');
+  discover.addEventListener('click',e=>{
+    if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+    e.preventDefault();
+    toggleWorld();
+  });
   scene.addEventListener('keydown',e=>{
     if(!opened)return;
     if(e.key==='Escape'){toggleWorld();return;}

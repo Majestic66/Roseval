@@ -1,3 +1,4 @@
+import {suite, suiteSection, navigation, shortcuts} from './suite.mjs';
 import {fieldGuide,software} from './terrain.mjs';
 import {isTrade,localize} from './trades.mjs';
 import {lanevo} from './lanevo.mjs';
@@ -14,7 +15,6 @@ const services = [
   ['Logiciel métier', 'Simplifier le quotidien', 'Quelles informations votre équipe recopie-t-elle plusieurs fois ? Décrivons une journée type pour voir comment relier planning, réservations et suivi des demandes.']
 ];
 const option = value => `<option value="${esc(value)}">${esc(value)}</option>`;
-const nav = [['/','Accueil'], ['/realisations','Réalisations'], ['/applications','Application'], ['/concept','Concept'], ['/services','Services'], ['/#logiciel','Logiciel'], ['/#studio','Le studio'], ['/blog','Journal']];
 const cases = caseStudies.map(c => ({...c, ...data.projects.find(p => p.title === c.project)}));
 const categories = {'ap-design':'Site vitrine','fl-renovation':'Site vitrine','dpc-immobilier':'Portail immobilier'};
 const byName = name => cases.find(p => p.slug === name);
@@ -22,7 +22,6 @@ const apDesign = byName('ap-design');
 const icon = (content, name = '') => `<svg class="icon ${name}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" aria-hidden="true">${content}</svg>`;
 const mail = icon('<rect x="2.8" y="5" width="18.4" height="14" rx="3"/><path d="m3.7 6.6 7 5.3q1.3 1 2.6 0l7-5.3"/>');
 const grid = icon('<rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/>');
-const mouse = icon('<rect x="4.8" y="1" width="14.4" height="22" rx="7.2"/><path d="M12 6v4"/>','mouse');
 const pause = icon('<path d="M8.5 5.3v13.4m7-13.4v13.4" stroke-width="3"/>','pause-icon');
 const play = icon('<path d="M7 5v14l12-7Z" fill="currentColor"/>','play-icon');
 const tools = [
@@ -39,13 +38,19 @@ const projects = [
   {title:'Lanevo',category:'Logiciel métier',image:'/lanevo/overview.webp',href:'/#logiciel',
    description:'Réservations, pistes et scores réunis à l’accueil du bowling.'}
 ].sort((a,b) => order.indexOf(a.slug || 'lanevo') - order.indexOf(b.slug || 'lanevo'));
+const gameSlugs = new Set(['beat-hunter','ljdc']);
+const appSlugs = new Set(['helpy-express','immo-inspect-express','cv-genius','prixfrance','trading-bot','turf-predictor-pro','lanevo']);
+const category = p => gameSlugs.has(p.slug)?'jeux':appSlugs.has(p.slug || 'lanevo')?'applications':'sites';
+const filters = [['realisations','Tout'],['sites','Sites'],['applications','Applis'],['jeux','Jeux']];
 const digits = n => String(n).padStart(2,'0');
 const arrow = icon('<path d="M3 12h18m-7-7 7 7-7 7"/>');
 const wheel = icon('<rect x="7" y="5" width="10" height="14" rx="1.5"/><path d="M4 7 1.5 8v8L4 17M20 7l2.5 1v8L20 17"/>');
 function gallery(front=false, items=projects, apps=false) {
   const title = front ? 'h2' : 'h1';
   const subtitle = front ? 'h3' : 'h2';
+  const visit = p => category(p)==='jeux'?'Jouer':category(p)==='applications'?'Ouvrir l’application':'Visiter le site';
   return `<section class="rv-work" id="${front?'realisations':'autres-projets'}" aria-labelledby="rv-heading">
+    ${front?filters.slice(1).map(([key])=>`<span class="suite-target" id="${key}"></span>`).join(''):''}
     <div class="wrap rv-top" id="grille">
       <${title} id="rv-heading">Mes <em>${apps?'applications':'réalisations'}.</em></${title}>
       <div class="rv-modes" role="group" aria-label="Affichage des projets" hidden>
@@ -53,14 +58,18 @@ function gallery(front=false, items=projects, apps=false) {
         <button type="button" aria-pressed="false" data-mode="grid">${grid}Grille</button>
       </div>
     </div>
-    ${front?'':`<nav class="wrap rv-filter" aria-label="Filtrer les réalisations">
+    ${front?`<nav class="wrap rv-filter rv-choices" aria-label="Filtrer les réalisations" hidden>
+      ${filters.map(([key,label])=>`<a href="#${key}">${label}</a>`).join('')}
+      <a href="/concept">Concepts <span aria-hidden="true">↗</span></a>
+    </nav>`:`<nav class="wrap rv-filter" aria-label="Filtrer les réalisations">
       <a href="/realisations" ${!apps?'aria-current="true"':''}>Toutes les réalisations</a>
-      <a href="/applications" ${apps?'aria-current="true"':''}>Application</a>
+      <a href="/applications" ${apps?'aria-current="true"':''}>Applications</a>
+      <a href="/#univers">Suite Roseval</a>
     </nav>`}
     <div class="rv-stage" role="group" aria-label="${apps?'Applications et logiciels':'Sites, applications et logiciels'}">
       <div class="rv-orbits" aria-hidden="true"><i></i><i></i></div>
 
-      ${items.map((p,i) => `<article class="rv-slide">
+      ${items.map((p,i) => `<article class="rv-slide" data-kind="${category(p)}">
         <a class="rv-screen" href="${esc(p.href)}" tabindex="-1" aria-hidden="true" draggable="false">
           <img ${p.slug?'style="view-transition-name:project-'+p.slug+'" ':''}src="${esc(p.image)}" width="1600" height="900" data-alternate="${p.slug?'/portfolio/'+p.slug+'-2.webp':'/lanevo/reservations.webp'}" alt="" draggable="false" ${front||i>0?'loading="lazy"':'fetchpriority="high"'} decoding="async">
         </a>
@@ -69,7 +78,7 @@ function gallery(front=false, items=projects, apps=false) {
           <${subtitle} class="rv-title">${esc(p.title).replace("ImmoInspectExpress","ImmoInspect<wbr>Express")}</${subtitle}>
           <p class="rv-note">${esc(p.description)}</p>
           <div class="rv-actions">
-            ${p.link?`<a class="rv-action" href="${esc(p.link)}" target="_blank" rel="noopener noreferrer" aria-label="${apps?'Ouvrir l’application':'Visiter le site de'} ${esc(p.title)} (nouvel onglet)">${apps?'Ouvrir l’application':'Visiter le site'} ${arrow}</a>`:''}
+            ${p.link?`<a class="rv-action" href="${esc(p.link)}" target="_blank" rel="noopener noreferrer" aria-label="${visit(p)} · ${esc(p.title)} (nouvel onglet)">${visit(p)} ${arrow}</a>`:''}
             <a class="${p.link?'rv-details':'rv-action'}" href="${esc(p.href)}" aria-label="${p.link?'Voir la fiche et les captures de '+esc(p.title):'Découvrir Lanevo'}">${p.link?'Voir le projet':'Découvrir Lanevo'} ${arrow}</a>
           </div>
         </div>
@@ -78,12 +87,12 @@ function gallery(front=false, items=projects, apps=false) {
         <button type="button" aria-label="Projet précédent">${arrow}</button>
         <span class="rv-number">01</span>
         <div class="rv-track">${items.map(p=>`<button type="button" title="${esc(p.title)}" aria-label="Afficher ${esc(p.title)}"></button>`).join('')}</div>
-        <span>${digits(items.length)}</span>
+        <span class="rv-total">${digits(items.length)}</span>
         <button type="button" aria-label="Projet suivant">${arrow}</button>
       </div>
       <span class="sr-only" aria-live="polite" aria-atomic="true"></span>
     </div>
-    ${front?'<div class="wrap rv-all"><a class="text-link" href="/realisations#grille">Voir les '+items.length+' projets en grille</a></div>':''}
+    ${front?'<div class="wrap rv-all"><a class="text-link" href="/realisations#grille">Tous les projets en grille</a></div>':''}
   </section>`;
 }
 const colorways = ['Rose et violet', 'Bleu et turquoise', 'Or et corail'];
@@ -130,11 +139,11 @@ const lace = `<svg class="lace" aria-hidden="true" viewBox="-200 -200 400 400" s
   ${Array.from({length:8},(_,i)=>`<use href="#filament" transform="rotate(${i*45})"/>`).join('')}
 </svg>`;
 const worlds = [
-  ['Web','Sites','vitrines','Montrez vos réalisations et donnez à vos visiteurs un chemin direct vers le devis.','Voir AP Design','/realisations/ap-design',tools[0]],
-  ['Boutique','Boutiques','en ligne','Du prénom gravé au panier, découvrez comment personnaliser un cadeau directement sur la fiche produit.','Voir Yvette','/realisations/yvette-est-unique',tools[1]],
-  ['Apps','Applications','web','Inspecter un bien, organiser une intervention ou créer son CV. Explorez les applications du studio.','Voir les applications','/applications',grid],
-  ['Logiciel','Logiciels','métier','Réservations, files d’attente et scores en direct. Entrez dans les coulisses d’un bowling avec Lanevo.','Découvrir Lanevo','/#logiciel',tools[3]],
-  ['Concepts','Expériences','immersives','Explorez une brasserie ou un bowling à travers deux concepts interactifs imaginés par le studio.','Voir les concepts','/concept',icon('<path d="M12 2 3 7v10l9 5 9-5V7L12 2ZM3 7l9 5 9-5m-9 5v10"/>')]
+  ['Suite','La suite','Roseval','Montez une vidéo, composez une affiche, aménagez une pièce ou parlez à votre assistant.','Choisir mon outil','#univers',flower],
+  ['Web','Sites et','boutiques','De la première photo au devis, explorez les sites du studio et les boutiques personnalisées.','Voir les sites','#sites',tools[0]],
+  ['Applis','Applis et','logiciels','Suivez les pistes d’un bowling avec Lanevo, préparez un état des lieux ou trouvez de l’aide près de chez vous.','Voir les applis','#applications',grid],
+  ['Jeux','Jeux','interactifs','À vous de jouer. Lancez votre label dans Beat Hunter ou tentez votre chance aux Jeux de Carlos.','Voir les jeux','#jeux',icon('<path d="M7 6h10q3 0 4 5l1 6q0 4-4 1l-2-2H8l-2 2q-4 3-4-1l1-6q1-5 4-5Zm-2 5h5m-2.5-2.5v5M15 12h.2M18 10h.2"/>')],
+  ['Concepts','Refontes','immersives','Faites glisser le curseur pour comparer deux sites à leurs versions réinventées pour une brasserie et un bowling.','Comparer les sites','/concept',icon('<path d="M12 2 3 7v10l9 5 9-5V7L12 2ZM3 7l9 5 9-5m-9 5v10"/>')]
 ];
 const corolla = `<div id="corolla" role="group" aria-label="Les cinq univers du studio" inert>
   ${worlds.map(([name,first,last,body,cta,url,symbol],i)=>`<div class="stalk" style="--base:${72*i}deg;--delay:${i*42}ms;--tint-shift:${[0,14,-30,-57,32][i]}deg">
@@ -215,21 +224,23 @@ const home = `<section class="scene" aria-labelledby="opening-title">
     <div class="pitch">
       <p class="kicker">Studio indépendant <span>·</span> Toulouse</p>
       <h1 id="opening-title"><span>Roseval</span> <em>Design<span>.</span></em></h1>
-      <p class="intro">Le studio numérique des professionnels de terrain. Sites web, boutiques en ligne et logiciels métier.</p>
-      <div class="actions"><a class="button" href="#realisations">${grid}Voir mes réalisations</a><a href="#metiers" class="text-link">Votre métier</a></div>
+      <p class="intro">Je crée des sites web, des logiciels métier et des outils pour le design, la vidéo et la 3D.</p>
+      <div class="actions"><a class="button discover" href="#univers">${flower}Explorer les univers</a><a href="#realisations" class="text-link">Mes réalisations</a></div>
     </div>
     ${chapters}
     ${sculpture}
-    <div class="deck"><a class="scroll-link" href="#metiers">${mouse}Défiler</a>${controls}</div>
+    <div class="deck">${shortcuts}${controls}</div>
   </div>
 </section>
 ${deferMedia}
-${fieldGuide(lace)}
+<div id="audience-notice" class="wrap"></div>
+${suiteSection}
 ${gallery(true)}
+${fieldGuide(lace)}
 ${lanevo}
 <section id="expertises" class="services-home">
   <div class="wrap split">
-    <div data-in><h2>Mes <em>services.</em></h2><a class="text-link" href="/services">Tous les services</a></div>
+    <div data-in><h2>Mes <em>services.</em></h2><div class="service-links"><a class="text-link" href="/services">Tous les services</a><a class="text-link" href="/web#pricing">Tarifs web</a></div></div>
     <div class="service-rows">${services.map(([name,heading,detail],i)=>`<details name="services" data-in ${i===0?'open':''}>
       <summary>${tools[i]}${name}<span aria-hidden="true"></span></summary>
       <div><p>${detail}</p><a class="text-link" href="${i===0?'/creer-site-web':i===3?'/logiciel-metier-sur-mesure':'/services#service-'+(i+1)}">${i===0?'Créer un site web':heading}</a></div>
@@ -247,6 +258,14 @@ ${lanevo}
     <a class="text-link" href="/contact">Me contacter</a>
   </div>
 </section>
+<section class="wrap journal-pick" aria-labelledby="latest-heading">
+  <div class="section-head"><h2 id="latest-heading">Le <em>journal.</em></h2><a href="/blog" class="text-link">Tous les articles</a></div>
+  <div>${data.posts.slice(0,3).map(post=>`<a data-in href="/blog/${esc(post.slug)}">
+    <div><img loading="lazy" decoding="async" src="${esc(post.image)}" width="640" height="360" alt=""></div>
+    <p>${esc(post.category)} <time datetime="${post.date}">${new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(post.date))}</time></p>
+    <h3>${esc(post.title)}</h3>
+  </a>`).join('')}</div>
+</section>
 <section class="wrap closer" data-in>
   ${flower}<h2>Un projet <em>en tête&nbsp;?</em></h2>
   <form class="finder" action="/contact"><div><label for="besoin">Quel est votre projet ?</label><select name="besoin" id="besoin">${services.map(([name])=>option(name)).join('')}<option>À définir ensemble</option></select></div><button class="button">Parlons-en</button></form>
@@ -255,8 +274,7 @@ function banner(kicker,title,intro) {
   return `<div class="banner"><div class="wrap"><p class="kicker">${kicker}</p><h1>${title}<em>.</em></h1><p>${intro}</p></div></div>`;
 }
 const portfolio = gallery();
-const appSlugs = new Set(['helpy-express','immo-inspect-express','cv-genius','prixfrance','beat-hunter','ljdc','trading-bot','turf-predictor-pro','lanevo']);
-const applications = projects.filter(p=>appSlugs.has(p.slug || 'lanevo'));
+const applications = projects.filter(p=>category(p)!=='sites');
 
 // Concepts indépendants, hors des réalisations clients.
 const concepts = [
@@ -361,7 +379,8 @@ const contact = `<div class="wrap contact-grid">
 </div>`;
 export const studioRoutes = new Map([
   ['/logiciel-metier-sur-mesure',software],
-  ['/', {title:'Roseval Design | Studio numérique des professionnels de terrain',description:'Sites internet et logiciels métier pour artisans, commerces, restaurants et équipes d’accueil. Studio indépendant à Toulouse, projets dans toute la France.',body:home}],
+  ['/', {title:'Roseval Design | Studio web, logiciels et création 3D à Toulouse',description:'Sites internet, e-commerce et logiciels métier sur mesure. Explorez les réalisations et les outils de création graphique, vidéo et 3D du studio Roseval à Toulouse.',body:home,
+    schema:[{'@type':'ItemList',name:'Suite Roseval',itemListElement:suite.map((a,i)=>({'@type':'ListItem',position:i+1,name:'Roseval '+a.name,url:a.url}))}]}],
   ['/services',{title:'Services web, SEO et logiciels métier | Roseval Design',description:'Choisissez votre accompagnement pour créer un site vitrine, une boutique en ligne, travailler votre visibilité ou étudier un logiciel métier.',body:servicePage}],
   ['/contact',{title:'Contact et demande de devis | Roseval Design',description:'Présentez votre projet à Antonny Freval Ros. Contact par formulaire, téléphone ou e-mail pour votre site web, boutique ou logiciel métier.',body:contact}],
   ['/concept',{
@@ -389,17 +408,17 @@ export function studioPage({url,title,description,body,schema=[],noindex=false})
   if(url==='/') graph.push({'@type':'WebPage',url:canonical,name:title,description});
   const content = body.replaceAll(' ↗</a>', '</a>').replaceAll('>← ', '>');
   const fields = {
-    brand, mail, contactState:url==='/contact' ? 'aria-current="page"' : '',
+    brand, homeBrand:url==='/'?brand.replace('class="brand"','class="brand" aria-current="page"'):brand, mail, contactState:url==='/contact' ? 'aria-current="page"' : '',
     credits:body.includes('/assets/toulouse-garonne.webp') ? credits : '', robots:noindex?'noindex, follow':'index, follow, max-image-preview:large',
     title:esc(title), description:esc(description),canonical,body:editorial ? content.replaceAll('href="/web#contact"', 'href="/contact"').replaceAll('href="/web#about"', 'href="/#studio"').replaceAll('href="/web#portfolio"', 'href="/realisations"').replaceAll('href="/web"', 'href="/"') : content,
     layout:url==='/'?'front':editorial?'case editorial':url.startsWith('/realisations/')?'case':'inner',
-    extraHead:url==='/' ? entry+'<link rel="stylesheet" href="/lanevo/section.css"><script type="module" src="/lanevo/gallery.js"></script><link rel="preload" as="font" type="font/woff2" crossorigin href="/roseval-plus/fonts/cormorant-garamond.woff2">' : (url==='/blog'||url.startsWith('/blog/'))?'<link rel="stylesheet" href="/journal-roseval.css"><script type="module" src="/journal-roseval.js"></script>':url==='/contact'?'<script type="module" src="/assets/main.js?v=contacts-2"></script>':'',
+    extraHead:url==='/' ? entry+'<link rel="stylesheet" href="/suite/suite.css"><script type="module" src="/suite/suite.js"></script><link rel="stylesheet" href="/lanevo/section.css"><script type="module" src="/lanevo/gallery.js"></script><link rel="preload" as="font" type="font/woff2" crossorigin href="/roseval-plus/fonts/cormorant-garamond.woff2">' : (url==='/blog'||url.startsWith('/blog/'))?'<link rel="stylesheet" href="/journal-roseval.css"><script type="module" src="/journal-roseval.js"></script>':url==='/contact'?'<script type="module" src="/assets/main.js?v=contacts-2"></script>':'',
     graph:JSON.stringify({'@context':'https://schema.org','@graph':graph}).replaceAll('<','\\u003c'),
-    navigation:nav.map(([href,label])=>`<a href="${href}"${(url===href || (href!=='/' && url.startsWith(href+'/')))?' aria-current="page"':''}>${label}</a>`).join('')
+    navigation:navigation(url)
   };
   if (['/','/contact','/logiciel-metier-sur-mesure'].includes(url)) fields.extraHead+='<link rel="stylesheet" href="/terrain.css"><script defer src="/terrain.js"></script>';
   if (url==='/' || url==='/realisations' || url==='/applications') {
-    fields.extraHead += '<link rel="stylesheet" href="/assets/portfolio.css?v=psi5"><script type="module" src="/assets/portfolio.js?v=psi6"></script>';
+    fields.extraHead += '<link rel="stylesheet" href="/assets/portfolio.css?v=psi5"><script type="module" src="/assets/portfolio.js?v=univers1"></script>';
   }
   if (url==='/concept' || url.startsWith('/realisations/')) {
     fields.extraHead += '<link rel="stylesheet" href="/assets/case-gallery.css?v=2"><script type="module" src="/assets/case-gallery.js?v=2"></script>';

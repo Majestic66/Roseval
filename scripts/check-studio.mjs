@@ -8,19 +8,19 @@ const [home, contact, portfolio, services, blog, concept] = await Promise.all(
 );
 
 for (const html of [home, contact, portfolio, services, blog, concept]) {
-  assert.match(html,/href="\/concept"[^>]*>Concept<\/a>/);
+  assert.match(html,/href="\/concept"[^>]*>Concepts<\/a>/);
   assert.match(html,/aria-controls="primary"/);
   assert.match(html,/<nav id="primary"/);
   assert.equal((html.match(/aria-current="page"/g) || []).length,1);
   assert.doesNotMatch(html,/\{\{\w+\}\}/);
 }
 const apps = await page('applications/');
-assert(apps.includes('href="/applications" aria-current="page">Application</a>'));
+assert(apps.includes('href="/applications" aria-current="page">Applications</a>'));
 assert.equal(apps.match(/<a class="rv-screen" href="([^"]+)"/)[1],'/realisations/helpy-express');
 assert(apps.includes('href="https://helpy-express.vercel.app/"'));
 assert(!apps.includes('/realisations/ap-design') && !apps.includes('bowlingdegramont.vercel.app'));
 assert(portfolio.includes('href="/applications"') && portfolio.includes('/realisations/helpy-express'));
-assert(concept.includes('href="/concept" aria-current="page">Concept</a>'));
+assert(concept.includes('href="/concept" aria-current="page">Concepts</a>'));
 assert(concept.includes('case-gallery.js') && concept.includes('comparison.js'));
 assert.equal((concept.match(/class="concept-media"/g)||[]).length,2);
 for (const [stem,original,after] of [
@@ -43,7 +43,11 @@ for (const [stem,original,after] of [
     for (const pic of pictures) assert.equal(pic.toString('ascii',8,12),'WEBP');
     assert(!pictures[0].equals(pictures[1]));
   }
-  for(const html of [home,portfolio,apps]) assert(!html.includes(after) && !html.includes('/concepts/'+stem+'-'));
+  for(const html of [home,portfolio,apps]) {
+    assert(!html.includes(after));
+    assert(!html.match(/<a class="rv-screen"[^>]*>\s*<img[^>]*src="\/concepts\//));
+  }
+  for(const html of [portfolio,apps]) assert(!html.includes('/concepts/'+stem+'-'));
 }
 assert(home.includes('href="#realisations"') && home.includes('id="realisations"'));
 assert(home.includes('id="studio"') && home.includes('href="/#studio"'));
@@ -79,12 +83,12 @@ for (const c of caseStudies) {
   }
 }
 const needs = html => Array.from(html.matchAll(/<option(?: [^>]*)?>([^<]+)<\/option>/g), m=>m[1]).sort();
-assert.deepEqual(needs(contact),needs(home));
+assert.deepEqual(needs(contact),[...needs(home),'Refonte'].sort());
 assert.equal(needs(home).length,5);
 for (const match of services.matchAll(/href="\/contact\?besoin=([^"]+)"/g)) {
   assert(needs(contact).includes(decodeURIComponent(match[1])));
 }
-assert.equal((home.match(/data-tone=/g)||[]).length,3);
+assert.equal((home.match(/<button[^>]* data-tone=/g)||[]).length,3);
 assert.match(home,/class="motion"[^>]+aria-label=/);
 assert.match(home,/src="\/assets\/rose-cristal.webp"/);
 assert.equal(renderer({getContext:()=>null}),null);
@@ -139,3 +143,30 @@ for (let i=0;i<8;i++) {
   assert.equal(sheet.toString('ascii',8,12),'WEBP');
 }
 console.log('PASS : ouverture, accès direct, retour, réduction des animations et 48 images de secours.');
+
+// Keep the shortcuts, the petal navigation and on-demand previews in sync.
+const {suite} = await import('../src/suite.mjs');
+const {data} = await import('../src/templates.mjs');
+assert.deepEqual(suite.map(a=>a.key).sort(),['architect','assistant','designer','studio']);
+const ids=[...home.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
+assert.equal(new Set(ids).size,ids.length);
+for(const link of home.matchAll(/<a\b[^>]* href="#([^"]+)"/g)) assert(ids.includes(link[1]),link[1]);
+assert.equal((home.match(/class="leaf"/g)||[]).length,5);
+const destinations=[...home.matchAll(/class="button enter" href="([^"]+)"/g)].map(m=>m[1]);
+assert.deepEqual(destinations,['#univers','#sites','#applications','#jeux','/concept']);
+const kinds = [...home.matchAll(/class="rv-slide" data-kind="([^"]+)"/g)].map(m=>m[1]);
+assert.deepEqual([...new Set(kinds)].sort(),['applications','jeux','sites']);
+assert.equal(kinds.length,projects.length+1);
+const summaries = await Promise.all(['llms.txt','llms-full.txt'].map(file=>readFile('dist/'+file,'utf8')));
+for(const app of suite) {
+  assert(home.includes('href="/#'+app.id+'"') && home.includes('href="#'+app.id+'"'));
+  assert(home.includes('aria-controls="panel-'+app.key+'"') && ids.includes('panel-'+app.key));
+  assert(home.includes('rel="noopener noreferrer" href="'+app.url+'"'));
+  const preview='/suite/'+app.key+'-ui.webp';
+  assert(home.includes('href="'+preview+'"') && !home.includes('src="'+preview+'"'));
+  assert.equal((await readFile('dist'+preview)).toString('ascii',8,12),'WEBP');
+  for(const copy of summaries) assert(copy.includes(app.url));
+}
+assert(!home.includes('<iframe'));
+for(const post of data.posts.slice(0,3)) assert(home.includes('href="/blog/'+post.slug+'"'));
+console.log('PASS : cinq univers, filtres, quatre outils, aperçus locaux et derniers articles.');

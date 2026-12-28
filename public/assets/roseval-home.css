@@ -737,12 +737,16 @@ footer nav a {text-decoration:none}
 #rv-choice button {font-family:inherit!important}
 #rv-choice button:hover {background:var(--pink)!important}
 [data-opening]:not([data-opening="landing"]) #rv-choice {visibility:hidden}
-@media(min-width:950px){
-  .front:has(#rv-choice) .explore {display:none}
-  .front #rv-choice {display:grid;grid-template-columns:1fr auto;column-gap:1.35rem;align-items:center;left:46%!important;transform:translateX(-50%);width:min(670px,58vw)!important;padding:13px 20px!important}
-  .front #rv-choice div {grid-row:1/3;grid-column:2}
-  .front #rv-choice p {margin:2px 0 0!important;line-height:1.32!important}
-  .front #rv-choice button {min-width:6.25rem}
+/* Keep the optional statistics choice in the reading flow, clear of the rose. */
+#audience-notice #rv-choice {
+  position:static!important;width:100%!important;max-height:none!important;
+  margin:0 auto 2.2rem;padding:1.35rem clamp(1.25rem,3vw,2.4rem)!important;font-size:.98rem!important;
+}
+@media(min-width:761px){
+  #audience-notice #rv-choice {display:grid;grid-template-columns:1fr auto;column-gap:2rem;align-items:center}
+  #audience-notice #rv-choice div {grid-row:1/3;grid-column:2}
+  #audience-notice #rv-choice p {margin:3px 0 0!important;line-height:1.39!important}
+  #audience-notice #rv-choice button {min-width:6.25rem}
 }
 @media(max-width:950px){
   .front .field-shot img {transform:none}
@@ -776,26 +780,6 @@ footer nav a {text-decoration:none}
 @media (min-width:761px) and (max-width:1180px){
   .pitch .intro {max-width:87%}
 }
-@media (min-width:761px) and (max-width:949px){
-  .front:has(#rv-choice) .stage {padding-bottom:11rem}
-  .front:has(#rv-choice) .scroll-link {visibility:hidden}
-}
-@media (max-width:760px){
-  .front:has(#rv-choice) .stage {justify-content:start;padding-top:calc(var(--bar) + .75rem);padding-bottom:10.8rem}
-  .front:has(#rv-choice) .art {width:min(90vw,clamp(15rem,100svh - 33.5rem,27rem))}
-  .front:has(#rv-choice) .deck {margin-top:.65rem}
-  .front:has(#rv-choice) .intro {margin-bottom:1rem}
-}
-
-@media(max-width:389px) {
-  .front:has(#rv-choice) .art {width:min(90vw,clamp(14.5rem,100svh - 35.5rem,25rem))}
-  .front:has(#rv-choice) .stage {padding-bottom:12.5rem}
-}
-@media(min-width:950px) and (max-width:1080px) {
-  .front #rv-choice {left:44%!important;width:55vw!important}
-}
-
-
 /* Invisible hit regions sit directly on the five outer sheets of the mesh. */
 .art {--turn:0deg;--swing:.65s ease;--hinge:.82s cubic-bezier(.16,.76,.22,1)}
 .bloom {cursor:pointer}
@@ -890,3 +874,60 @@ footer nav a {text-decoration:none}
 .staging .front .field-shot img,.front .waiting-for-shot img {display:none}
 .front .field-shot::before {content:"";display:none;aspect-ratio:16/10}
 .staging .front .field-shot::before,.front .waiting-for-shot::before {display:block}
+
+/* The studio menu is shared with project, journal and service pages. */
+.suite-mark {width:1.55rem;height:1.55rem;flex:none}
+.mast .universe-menu {border:0;position:relative}
+.mast .universe-menu summary {font-size:1rem;gap:.45rem;letter-spacing:0;padding:.85rem 0;color:#eee8f5}
+.mast .universe-menu summary .icon {width:1rem;height:1rem;transition:rotate .25s}
+.mast .universe-menu[open] summary .icon {rotate:180deg}
+.mast .universe-menu[open] summary,.mast .universe-menu:has([aria-current]) summary {color:var(--pink)}
+.universe-map {
+  position:absolute;top:calc(100% + .35rem);left:-6rem;display:grid;grid-template-columns:1.22fr 1fr;
+  background:radial-gradient(ellipse at 2% 5%,#321d34,transparent 58%),#16121f;
+  box-shadow:0 24px 70px #000b;border:1px solid #ffffff29;border-radius:1.4rem;
+  padding:1.5rem;gap:1.5rem;width:30rem;max-height:calc(100dvh - var(--bar));overflow:auto;
+}
+.universe-map>div+div {border-left:1px solid var(--line);padding-left:1.3rem}
+.universe-map p {color:var(--pink);text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;margin-bottom:.6rem}
+.mast #primary .universe-map a {display:flex;align-items:center;gap:.9rem;font-size:1rem;line-height:1.2;padding:.62rem .5rem;margin:0 -.5rem;border-radius:.65rem;border:none;transition:background .2s}
+.mast .universe-map a::after {display:none}
+.mast .universe-map a:is(:hover,[aria-current],:focus-visible) {background:#fff1;color:white}
+.universe-map small {display:block;color:var(--muted);font-size:.8rem;margin-top:.18rem}
+@media(min-width:761px) {
+  .mast .wrap {grid-template-columns:auto 1fr auto}
+  .mast nav {justify-content:center;gap:clamp(1.3rem,2.7vw,3rem)}
+  .mast nav>a,.mast .universe-menu summary {font-size:clamp(.87rem,1.35vw,1.06rem)}
+}
+@media(min-width:761px) and (max-width:950px) {
+  .mast nav {gap:1.7vw}
+  .universe-map {left:-4rem}
+}
+@media(max-width:760px) {
+  .mast .universe-menu {width:100%;border-bottom:1px solid var(--line)}
+  .mast .universe-menu summary {font-size:1.5rem;letter-spacing:-.03em;padding:.6rem 0;justify-content:space-between}
+  .mast .universe-menu summary .icon {width:1.4rem;height:1.4rem}
+  .universe-map {position:static;background:none;box-shadow:none;border:0;width:100%;padding:.9rem 0 1.1rem;gap:.85rem;max-height:none;overflow:visible}
+  .universe-map>div+div {padding-left:.95rem}
+  .mast #primary .universe-map a {font-size:1rem;gap:.52rem;min-height:44px}
+  .universe-map p {font-size:.65rem;letter-spacing:.1em}
+  .universe-map small {font-size:.73rem}
+  .mast #primary .universe-map .suite-mark {width:1.25rem}
+  .mast .nav-trigger:not([hidden])+nav {padding-inline:1.23rem;background:linear-gradient(142deg,#261729,#111019 75%)}
+  .mast:has(.nav-trigger[hidden]) .universe-menu {width:auto;border:none}
+  .mast:has(.nav-trigger[hidden]) .universe-menu summary {font-size:.91rem}
+  .mast:has(.nav-trigger[hidden]) .universe-menu[open] {width:100%}
+}
+@media(max-width:375px) {
+  .universe-map {grid-template-columns:1fr 1fr;gap:.4rem}
+  .universe-map small {display:none}
+  .mast #primary .universe-map a {font-size:.9rem}
+  .universe-map>div+div {padding-left:.6rem}
+}
+
+.foot-top .back-up {order:3;display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;font-size:1.35rem;text-decoration:none}
+@media(max-width:640px) {
+  .foot-top .back-up {order:0}
+  .foot-top>a:last-child {width:100%}
+}
+.inner .rv-filter {flex-wrap:wrap;gap:.45rem 1.4rem}
