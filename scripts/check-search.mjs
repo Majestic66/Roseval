@@ -8,11 +8,13 @@ const {caseStudies}=await import('../src/case-studies.mjs');
 for(const route of ['/logiciel-metier-sur-mesure','/devis-site-internet-artisan','/en/web-design-for-trades','/creer-site-web'])assert(urls.includes(route),route);
 assert(urls.includes('/concept'));
 assert(urls.includes('/applications'));
-assert.equal(urls.length,37+caseStudies.length+(await fs.readdir('src/journal')).filter(f=>f.endsWith('.json')).length);
+assert.equal(urls.length,35+caseStudies.length+(await fs.readdir('src/journal')).filter(f=>f.endsWith('.json')).length);
 const titles=new Set(),descriptions=new Set();
 for(const url of urls){
- const file=url==='/kits/atelier'?'dist/kits/atelier.html':path.join('dist',url,'index.html');
+ const file=path.join('dist',url,'index.html');
  const html=await fs.readFile(file,'utf8');
+ assert(!/Roseval\s*(Kits|\+)|\/(kits|roseval-plus)\b|\/outils\/(generateur-|kit-lancement)/i.test(html),url);
+ assert(html.includes('name="twitter:image:alt"'),url);
  const title=html.match(/<title>(.*?)<\/title>/s)?.[1];
  const description=html.match(/<meta name="description" content="([^"]*)"/)?.[1];
  assert(title&&!titles.has(title),'Titre unique : '+url);titles.add(title);
@@ -23,11 +25,12 @@ for(const url of urls){
  for(const key of ['og:title','og:description','og:url','og:image'])assert(html.includes('property="'+key+'"'),key+' '+url);
  const graphs=[...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap(m=>JSON.parse(m[1])['@graph']||[]);
  assert(graphs.some(n=>n['@type']==='WebPage'&&n.url==='https://rosevaldesign.com'+url),'WebPage '+url);
- if(url.startsWith('/outils/'))assert(graphs.some(n=>n['@type']==='WebApplication'),'Application '+url);
+ if(url.startsWith('/outils/'))assert(graphs.some(n=>['SoftwareApplication','WebApplication'].includes(n['@type'])),'Application '+url);
 }
 assert((await fs.readFile('dist/intro.html','utf8')).includes('noindex, follow'));
 assert((await fs.readFile('dist/404.html','utf8')).includes('noindex, follow'));
-assert((await fs.readFile('dist/roseval-plus/index.html','utf8')).includes('href="/outils/generateur-carrousel"'));
+for(const old of ['kits','roseval-plus'])await assert.rejects(fs.access('dist/'+old));
+for(const key of ['roseval-studio','roseval-designer','roseval-assistant','roseval-architect','lanevo'])assert(urls.includes('/outils/'+key));
 console.log('PASS : '+urls.length+' URL canoniques, titres et descriptions uniques, données structurées, aperçus sociaux et sitemap.');
 
 // Project pages and revised articles must remain reachable with truthful dates and semantic content.

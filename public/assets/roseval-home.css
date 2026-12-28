@@ -1,7 +1,7 @@
 /* Roseval — studio */
 @font-face {
   font-family: Cormorant;
-  src: url(/roseval-plus/fonts/cormorant-garamond.woff2) format('woff2');
+  src: url(/assets/type/cormorant-garamond.woff2) format('woff2');
   font-weight: 400;
   font-display: swap;
 }
@@ -931,3 +931,20 @@ footer nav a {text-decoration:none}
   .foot-top>a:last-child {width:100%}
 }
 .inner .rv-filter {flex-wrap:wrap;gap:.45rem 1.4rem}
+
+/* Guides et comparatif des applications */
+.rd-guide{padding-block:clamp(7rem,11vw,11rem) 6rem;overflow-wrap:anywhere}
+.rd-guide nav{font-size:.92rem;color:#c4b8ce;margin-bottom:3rem}
+.rd-guide nav a:hover,.rd-guide a:hover h2{color:#ff92bf}
+.rd-guide h1{font-size:clamp(2.5rem,5.2vw,5.2rem);letter-spacing:-.05em;line-height:1.04;margin:1rem 0 1.4rem}
+.rd-guide h2{font-size:clamp(1.7rem,3vw,3rem);letter-spacing:-.035em;margin:.7rem 0 1rem;line-height:1.12}
+.rd-guide p:not(.kicker),.rd-guide li{color:#d2cbd8;font-size:clamp(1.08rem,1.4vw,1.28rem);line-height:1.55;max-width:60ch;margin-bottom:1.35rem}
+.rd-guide img{display:block;width:100%;height:auto;border-radius:1rem;border:1px solid #fff2}
+.rd-first,.rd-links{display:grid;grid-template-columns:1fr 1.24fr;align-items:center;gap:4vw}
+.rd-first>*{min-width:0}.rd-first img{box-shadow:0 10px 85px #ac39762b}
+.rd-links{grid-template-columns:1fr 1fr;align-items:start;margin:3rem 0 5rem}
+.rd-links div{padding:1.4rem 0}.rd-links h2{transition:color .25s}
+.rd-guide section{padding-top:3rem;margin-top:5rem;border-top:1px solid #fff2;max-width:50rem}
+.rd-guide ol{padding-left:1.7rem;margin:2.1rem 0}.rd-guide li{padding-left:.6rem;list-style:decimal}
+.rd-guide li::marker{color:#ff92bf;font-weight:600}.rd-more{padding-bottom:4rem}
+@media(max-width:800px){.rd-first,.rd-links{grid-template-columns:minmax(0,1fr);gap:2.3rem}.rd-guide section{margin-top:3rem}.rd-guide nav{margin-bottom:2rem}}

@@ -2,17 +2,23 @@ import {suite} from '../src/suite.mjs';
 import {isEditorialPage, studioPage, studioRoutes} from '../src/studio.mjs';
 import {buildCasePages} from '../src/case-studies.mjs';
 import {buildSearchPages,enhanceSearch} from '../src/search-pages.mjs';
-import {buildKitsPacks} from './build-kits-packs.mjs';
+import {writeProducts,improveSearch} from '../src/discovery.mjs';
 import {protectPreview} from './indexing.mjs';
 import fs from 'node:fs/promises';import path from 'node:path';import {build,transform} from 'esbuild';import {portableFiles} from './portable-files.mjs';
 import {fullHome,page,data,journal,article,esc} from '../src/templates.mjs';
 await fs.rm('dist',{recursive:true,force:true});
-await fs.mkdir('dist/assets',{recursive:true});await fs.cp('public','dist',{recursive:true});await buildKitsPacks();await fs.copyFile('src/style.css','dist/assets/style.css');await fs.copyFile('src/universes.css','dist/assets/universes.css');
+await fs.mkdir('dist/assets',{recursive:true});await fs.cp('public','dist',{recursive:true,filter:src=>!['public/kits','public/roseval-plus'].includes(src)});
+await fs.mkdir('dist/assets/type',{recursive:true});
+for (const suffix of ['.woff2','-LICENSE.txt']) {
+  const name='cormorant-garamond'+suffix;
+  await fs.copyFile('public/roseval-plus/fonts/'+name,'dist/assets/type/'+name);
+}
+await fs.copyFile('src/style.css','dist/assets/style.css');await fs.copyFile('src/universes.css','dist/assets/universes.css');
 
 // Only the interactive rose is used on the homepage.
 await build({entryPoints:['public/home-entry.js'],bundle:true,external:['/assets/*'],format:'esm',outfile:'dist/home-entry.js',minify:true,target:'es2022'});
-await build({absWorkingDir:process.cwd(),tsconfigRaw:{compilerOptions:{}},entryPoints:[path.resolve('src/main.js'),path.resolve('src/plus-entry.js')],plugins:[portableFiles],bundle:true,splitting:true,format:'esm',outdir:'dist/assets',minify:true,target:'es2022',entryNames:'[name]',chunkNames:'chunk-[hash]'});
-const urls=['/kits','/kits/atelier','/roseval-plus'];async function write(url,options){const dir=path.join('dist',url);await fs.mkdir(dir,{recursive:true});await fs.writeFile(path.join(dir,'index.html'),(studioRoutes.has(url) || isEditorialPage(url) || url.startsWith('/realisations/') ? studioPage : page)({...options,url}));urls.push(url)}
+await build({absWorkingDir:process.cwd(),tsconfigRaw:{compilerOptions:{}},entryPoints:[path.resolve('src/main.js')],plugins:[portableFiles],bundle:true,splitting:true,format:'esm',outdir:'dist/assets',minify:true,target:'es2022',entryNames:'[name]',chunkNames:'chunk-[hash]'});
+const urls=[];async function write(url,options){const dir=path.join('dist',url);await fs.mkdir(dir,{recursive:true});await fs.writeFile(path.join(dir,'index.html'),(studioRoutes.has(url) || isEditorialPage(url) || url.startsWith('/realisations/') ? studioPage : page)({...options,url}));urls.push(url)}
 for (const [url, options] of studioRoutes) await write(url,options);
 // Keep project thumbnails out of the render-blocking CSS. Inline the small
 // section rules on the landing page so their layout is ready on first paint.
@@ -46,6 +52,7 @@ const titles={'mentions-legales':'Mentions légales','politique-confidentialite'
 for(const [slug,body]of Object.entries(data.legal)){await write('/'+slug,{body:'<article class="section wrap legal"><a class="back-link" href="/">← Retour au site</a>'+body+'</article>',title:titles[slug]+' | Roseval Design',description:titles[slug]+' de Roseval Design, studio de création web à Toulouse. Informations et contact : roseval.design@gmail.com.',schema:[breadcrumb(titles[slug],'/'+slug)]})}
 await fs.writeFile('dist/404.html',studioPage({body:'<section class="section wrap"><p class="eyebrow">404 / PAGE INTROUVABLE</p><h1 class="page-title">On a perdu<br>le fil.</h1><p>Cette page n’existe pas ou a été déplacée.</p><a class="button primary" href="/">Revenir au studio ↗</a></section>',title:'Page introuvable | Roseval Design',description:'Retrouvez le studio Roseval Design.',url:'/404',noindex:true}));
 await buildSearchPages(write);
+await writeProducts(write);
 await buildCasePages(write,data,esc);
 // The studio homepage already includes its own SEO metadata and layout.
 await enhanceSearch(urls.filter(url=>url!=='/'));
@@ -57,9 +64,10 @@ const entries = [];
 const pageNames = new Map(); let studioInfo;
 if (new Set(urls).size !== urls.length) throw Error('URL en double');
 for (const url of urls) {
-  const file = url === '/kits/atelier' ? 'dist/kits/atelier.html' : path.join('dist',url,'index.html');
+  const file = path.join('dist',url,'index.html');
   let html = await fs.readFile(file,'utf8');
   const canonical = origin+url;
+  html=improveSearch(url,html);
   if (!html.includes('rel="canonical" href="'+canonical+'"') || /name="robots" content="[^"]*noindex/i.test(html))
     throw Error('Page non canonique ou non indexable : '+url);
   const post = posts.get(url);
@@ -67,7 +75,9 @@ for (const url of urls) {
   const images = new Set();
   for (const [,src] of html.matchAll(/<img\b[^>]*?\ssrc="(\/[^"]+)"/gi)) {
     if (!(post && src === post.image || url.startsWith('/realisations/') && /^\/(portfolio|lanevo)\//.test(src) ||
-          url === '/concept' && src.startsWith('/concepts/'))) continue;
+          url === '/concept' && src.startsWith('/concepts/') ||
+          (url==='/outils'||url.startsWith('/outils/')) && /^\/(suite|lanevo)\//.test(src) ||
+          ['/', '/realisations','/applications'].includes(url) && /^\/(portfolio|lanevo)\//.test(src))) continue;
     const image = new URL(src,origin);
     if (image.origin !== origin) continue;
     await fs.access(path.join('dist',image.pathname));
@@ -112,7 +122,7 @@ await fs.writeFile('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n'
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'+
   entries.join('\n')+'\n</urlset>');
 await fs.writeFile('dist/robots.txt','User-agent: *\nAllow: /\n\nSitemap: https://rosevaldesign.com/sitemap.xml\n');
-// Use the same versioned icons across the studio, journal, Kits and Roseval+.
+// Use the same versioned icons across the studio, journal and product pages.
 // Rebuild the public Markdown directory from the same pages as the sitemap.
 const clean = value => String(value).replace(/\s+/g,' ').trim().replace(/[\\[\]]/g,'\\$&');
 const guide = ['# Roseval Design','',
@@ -135,7 +145,7 @@ guide.push('');
 section('Réalisations et concepts',urls.filter(u => u === '/concept' || u === '/realisations' || u.startsWith('/realisations/')));
 const catalogue = suite.map(a=>'['+'Roseval '+a.name+']('+a.url+') — '+a.description);
 guide.push('## Suite Roseval','',...catalogue.map(entry=>'- '+entry),'');
-section('Outils créatifs',urls.filter(u => /^\/(kits|outils|roseval-plus)(\/|$)/.test(u)));
+section('Outils et logiciels',urls.filter(u => u==='/outils'||u.startsWith('/outils/')));
 section('Journal',['/blog',...[...posts.keys()].sort((a,b) => posts.get(b).date.localeCompare(posts.get(a).date))]);
 // Use the original Markdown for articles and only public editorial blocks for pages.
 function readable(html) {
@@ -218,4 +228,4 @@ for (const name of await fs.readdir('dist', {recursive:true})) {
   await fs.writeFile(file, updated);
 }
 await protectPreview();
-console.log('Build réussi : '+urls.length+' pages statiques, sitemap, robots.txt, 404 et atelier Roseval Kits.');
+console.log('Build réussi : '+urls.length+' pages statiques, sitemap, robots.txt, 404 et fiches des logiciels.');

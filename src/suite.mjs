@@ -96,13 +96,11 @@ export const suiteSection = `<section class="suite wrap" id="univers" aria-label
           <a class="button" target="_blank" rel="noopener noreferrer" href="${a.url}">Ouvrir ${a.name} ${launch}<span class="sr-only"> (nouvel onglet)</span></a>
           <a class="suite-preview" href="/suite/${a.key}-ui.webp" data-alt="${a.alt}">${expand} Voir l’interface</a>
         </div>
+        <a class="app-sheet" href="/outils/roseval-${a.key}">Découvrir les fonctions de ${a.name}</a>
       </div>
     </article>`).join('')}
   </div>
-  <div class="suite-more">
-    <a href="/roseval-plus"><strong>Roseval +</strong><span>Identité, carrousels et maquettes</span>${launch}</a>
-    <a href="/kits"><strong>Roseval Kits</strong><span>Modèles pour artisans</span>${launch}</a>
-  </div>
+  <a class="text-link suite-guide" href="/outils">Comparer les quatre outils</a>
   <dialog class="suite-dialog" aria-labelledby="suite-caption">
     <div><h3 id="suite-caption"></h3><button type="button" autofocus aria-label="Fermer l’aperçu">${close}</button></div>
     <img width="1360" height="846" alt="">

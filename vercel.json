@@ -54,15 +54,6 @@
       ]
     },
     {
-      "source": "/roseval-plus/fonts/(.*)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=2592000"
-        }
-      ]
-    },
-    {
       "source": "/assets/(worlds[.]js|rose[.]js|roseval-home[.]css|portfolio[.]css|portfolio-previews[.]css|portfolio[.]js)",
       "has": [
         {
@@ -86,13 +77,48 @@
       "permanent": true
     },
     {
-      "source": "/kits/atelier.html",
-      "destination": "/kits/atelier",
+      "source": "/intro.html",
+      "destination": "/intro",
       "permanent": true
     },
     {
-      "source": "/intro.html",
-      "destination": "/intro",
+      "source": "/kits",
+      "destination": "/outils/roseval-designer",
+      "permanent": true
+    },
+    {
+      "source": "/kits/:path*",
+      "destination": "/outils/roseval-designer",
+      "permanent": true
+    },
+    {
+      "source": "/roseval-plus",
+      "destination": "/outils/roseval-designer",
+      "permanent": true
+    },
+    {
+      "source": "/roseval-plus/:path*",
+      "destination": "/outils/roseval-designer",
+      "permanent": true
+    },
+    {
+      "source": "/outils/generateur-identite-visuelle",
+      "destination": "/outils/roseval-designer",
+      "permanent": true
+    },
+    {
+      "source": "/outils/generateur-carrousel",
+      "destination": "/outils/roseval-designer",
+      "permanent": true
+    },
+    {
+      "source": "/outils/generateur-mockup",
+      "destination": "/outils/roseval-designer",
+      "permanent": true
+    },
+    {
+      "source": "/outils/kit-lancement-entreprise",
+      "destination": "/outils",
       "permanent": true
     }
   ],
@@ -104,10 +130,6 @@
     {
       "source": "/google4cacc43b8fdafeda",
       "destination": "/google4cacc43b8fdafeda.txt"
-    },
-    {
-      "source": "/kits/atelier",
-      "destination": "/kits/atelier.html"
     },
     {
       "source": "/intro",
