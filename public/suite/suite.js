@@ -48,7 +48,36 @@ function mount(root) {
     image.addEventListener('error',retry);
     if(image.complete) image.naturalWidth ? reveal() : retry();
   }
+  // Decode the two additional shots only when Studio comes into view.
+  // Keep the opening frame visible until the whole sequence can play.
+  const film = root.querySelector('.suite-film');
+  async function prepareFilm() {
+    const clips = film.querySelectorAll('i');
+    const shots = ['orbit','horizon'].map((name,i)=>{
+      const shot = new Image();
+      shot.alt = '';
+      shot.draggable = false;
+      shot.className = 'suite-shot';
+      shot.fetchPriority = 'low';
+      shot.src = '/suite/studio-'+name+'.webp';
+      clips[i+1].style.backgroundImage = 'url("'+shot.src+'")';
+      return shot;
+    });
+    try {
+      await Promise.all([pictures[current],...shots].map(image=>image.decode()));
+      film.before(...shots);
+      film.parentElement.classList.add('film-ready');
+    } catch {
+      // A missing shot should never leave an empty frame.
+      film.hidden = true;
+    }
+  }
+  let filmStarted = false;
   function warm(index=current) {
+    if (film && !filmStarted && visible && index===current && panels[index].contains(film)) {
+      filmStarted = true;
+      prepareFilm();
+    }
     const image=pictures[index];
     if(!image || image.complete && image.naturalWidth)return;
     image.fetchPriority='auto';

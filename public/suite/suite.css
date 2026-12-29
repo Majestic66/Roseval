@@ -83,17 +83,28 @@
 .suite-selection i:nth-child(-n+2) {top:-6px}
 .suite-selection i:nth-child(n+3) {bottom:-6px}
 .suite-selection svg {position:absolute;bottom:-12%;right:-5%;width:clamp(1.7rem,3.2vw,3rem);height:auto;fill:#1f1239;color:white;filter:drop-shadow(0 5px 8px #0006)}
+
+@media(min-width:761px) {
+  [data-app="studio"] .suite-visual::after {background:linear-gradient(90deg,var(--surface),#190d1fdb 32%,#190d1f95 48%,transparent 67%)}
+}
+.suite-shot {opacity:0}
+.suite-visual:not(.film-ready) .suite-film {visibility:hidden}
 .suite-film {
   position:absolute;right:5%;bottom:11%;width:35%;height:15%;border-radius:.7rem;
-  display:flex;align-items:flex-end;gap:1%;padding:1%;background:#140e23c9;
+  display:flex;align-items:flex-end;justify-content:space-around;background:#140e23dc;z-index:1;
   box-shadow:0 14px 34px #10071f70,inset 0 0 0 1px #ffffff38;
 }
-.suite-film div {position:absolute;inset:14% 4% auto;height:9%;background:repeating-linear-gradient(90deg,#fff7 0 1px,transparent 1px 2%)}
-.suite-film i {width:33%;height:75%;border-radius:.28rem;background:linear-gradient(#ff88ca20,#dd58ef20),url(/suite/studio.webp) 83% center/auto 140% repeat-x;border:1px solid #ffbad5ac}
-.suite-film i:nth-of-type(2) {width:45%;background-position:45% center;border-color:#c083ff}
-.suite-film i:last-of-type {width:22%;background-position:60% center}
-.suite-film b {position:absolute;top:0;height:100%;width:2px;background:#ffe4fc;left:45%;box-shadow:0 0 7px #eca1ff}
-.suite-film b::before {content:"";position:absolute;left:-4px;top:-2px;border-radius:3px;width:10px;height:13px;background:#ffe4fc;clip-path:polygon(0 0,100% 0,100% 65%,50% 100%,0 65%)}
+.suite-film div {position:absolute;inset:14% 3% auto;height:9%;background:repeating-linear-gradient(90deg,#fff7 0 1px,transparent 1px 2%)}
+.suite-film i {
+  position:relative;width:30.3%;height:54%;bottom:15%;border-radius:.28rem;
+  background:#251933 86% center/cover no-repeat;box-shadow:inset 0 0 0 1px #fff5;
+}
+.suite-film i:first-of-type {margin-left:2%;background-image:url(/suite/studio.webp)}
+.suite-film i:last-of-type {margin-right:2%}
+.suite-film i::after {content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px #ffd6f1,0 0 9px #ed8bffc9;opacity:0}
+.suite-film i:first-of-type::after {opacity:1}
+.suite-film b {position:absolute;top:0;left:2%;width:96%;height:100%;border-left:2px solid #ffe4fc;transform:translateX(5%)}
+.suite-film b::before {content:"";position:absolute;left:-6px;top:-2px;border-radius:3px;width:10px;height:13px;background:#ffe4fc;clip-path:polygon(0 0,100% 0,100% 65%,50% 100%,0 65%)}
 .suite-dialog {padding:0;border-radius:1.3rem;border:1px solid var(--line);width:min(94vw,76rem);max-width:none;max-height:94dvh;background:#17141e;color:white}
 .suite-dialog::backdrop {background:#050309dd;backdrop-filter:blur(8px)}
 html:has(.suite-dialog[open]) {overflow:hidden}
@@ -125,12 +136,21 @@ html:has(.suite-dialog[open]) {overflow:hidden}
 .suite.is-ready:not(.in-view) .suite-film,.suite.is-ready:not(.in-view) .suite-visual img {display:none}
 
 @media(prefers-reduced-motion:no-preference) {
-  .suite.in-view .suite-film b {animation:suite-seek 6s ease-in-out infinite alternate}
+  /* One shared clock for the playhead, the three clip borders and the cuts. */
+  .suite.in-view .film-ready {--clip:2.5s;--loop:calc(3 * var(--clip))}
+  .suite.in-view .film-ready .suite-film b {animation:suite-seek var(--loop) linear infinite}
+  .suite.in-view .film-ready .suite-shot,
+  .suite.in-view .film-ready .suite-film i::after {
+    animation:suite-cut var(--loop) steps(1,end) var(--offset,0s) infinite;
+  }
+  .suite-shot:nth-last-of-type(2),.suite-film i:nth-of-type(2) {--offset:calc(-2 * var(--clip))}
+  .suite-shot:last-of-type,.suite-film i:last-of-type {--offset:calc(-1 * var(--clip))}
   .suite.in-view .suite-selection {animation:suite-stretch 5.2s ease-in-out infinite alternate;transform-origin:top left}
   .suite.in-view [data-app="architect"] img {animation:suite-float 6s ease-in-out infinite alternate}
   .suite-dialog[open] {animation:rise .37s both}
-  .scene.still~.suite * {animation-play-state:paused!important}
-  @keyframes suite-seek {0%,8%{left:6%}90%,100%{left:94%}}
+  .scene.still~.suite *,.scene.still~.suite .suite-film i::after {animation-play-state:paused!important}
+  @keyframes suite-seek {from{transform:translateX(0)}to{transform:translateX(100%)}}
+  @keyframes suite-cut {0%{opacity:1}33.333333%,100%{opacity:0}}
   @keyframes suite-float {from{translate:0 -1.6%}to{translate:0 1.6%}}
   @keyframes suite-stretch {0%,10%{transform:scale(.9)}85%,100%{transform:scale(1.03)}}
 }
@@ -158,7 +178,7 @@ html:has(.suite-dialog[open]) {overflow:hidden}
   [data-app="architect"] .suite-visual>img {width:100%;height:100%;inset:1% 0 auto}
   [data-app="architect"] .suite-plan {mask-image:linear-gradient(0deg,transparent 1%,#000)}
   [data-app="architect"] {background:radial-gradient(ellipse at 42% 0%,#8d5741,transparent 57%),var(--surface)}
-  .suite-film {width:53%;right:7%;bottom:16%;height:21%;padding:2%}
+  .suite-film {width:53%;right:7%;bottom:16%;height:23%}
   .suite-selection {inset:15% 13% 22% 26%}
   .suite-info {width:100%;padding:0 clamp(1.1rem,5vw,2rem) 1.55rem;display:flex;flex:1;align-items:start;flex-direction:column;margin-top:-.1rem}
   .suite-info h3 {font-size:clamp(1.8rem,8.35vw,3.1rem);margin:.35em 0}
