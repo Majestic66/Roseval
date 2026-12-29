@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-29",
+  "slug": "calculer-total-panier-javascript-centimes",
+  "category": "Code",
+  "title": "Comment calculer le total d’un panier en JavaScript sans perdre un centime ?",
+  "excerpt": "Calculez un sous-total en centimes, appliquez une remise fixe et formatez le résultat en euros. Un exemple JavaScript testé pour votre boutique.",
+  "image": "/journal/calculer-total-panier-javascript-centimes.webp",
+  "alt": "Balance chromée avec des disques de verre rose sur un plateau et un petit panier violet sur l’autre",
+  "tags": [
+    "JavaScript",
+    "Panier e-commerce",
+    "Calcul en centimes",
+    "Intl.NumberFormat",
+    "Tests unitaires"
+  ],
+  "summary": "Stockez les prix en centimes entiers, calculez le sous-total à partir du catalogue côté serveur, puis formatez le montant pour l’affichage. Testez les petites valeurs, les quantités et les remises qui dépassent le sous-total.",
+  "content": "**Pour calculer le total d’un panier en JavaScript, stockez les prix en centimes entiers et gardez cette unité pendant les multiplications et les additions.** Utilisez ensuite Intl.NumberFormat pour l’affichage en euros. Le serveur recalcule le montant depuis les prix du catalogue au moment de créer la commande.\n\n## Pourquoi 0,10 € et 0,20 € peuvent donner un résultat inattendu\n\nEn JavaScript, 0.1 + 0.2 donne 0.30000000000000004. Le type Number utilise une représentation binaire qui ne peut pas représenter exactement certaines fractions décimales. Dans la plage des entiers sûrs, 10 + 20 donne exactement 30.\n\nPour tester le principe, imaginez une boutique de papeterie qui vend deux carnets à 14,90 € et un crayon à 3,75 €, avec une remise fixe de 5 €. Stockez 1 490, 375 et 500 centimes. Le sous-total vaut 3 355 centimes. Après remise, le montant de l’exemple est de **2 855 centimes, soit 28,55 €**. Le calcul se limite aux articles et à la remise. Les frais de livraison et les règles de taxe dépendent de la boutique.\n\n## Un calcul de panier à essayer dans Node.js\n\n```js\nfunction totalEnCentimes(lignes, remiseCt = 0) {\n  let sousTotalCt = 0;\n\n  for (const { prixCt, quantite } of lignes) {\n    if (!Number.isSafeInteger(prixCt) || prixCt < 0 ||\n        !Number.isSafeInteger(quantite) || quantite < 1) {\n      throw new RangeError(\"Prix ou quantité invalide\");\n    }\n\n    sousTotalCt += prixCt * quantite;\n    if (!Number.isSafeInteger(sousTotalCt)) {\n      throw new RangeError(\"Sous-total hors plage\");\n    }\n  }\n\n  if (!Number.isSafeInteger(remiseCt) ||\n      remiseCt < 0 || remiseCt > sousTotalCt) {\n    throw new RangeError(\"Remise invalide\");\n  }\n\n  return sousTotalCt - remiseCt;\n}\n\nconst totalCt = totalEnCentimes([\n  { prixCt: 1490, quantite: 2 },\n  { prixCt: 375, quantite: 1 },\n], 500);\n\nconst euros = new Intl.NumberFormat(\"fr-FR\", {\n  style: \"currency\",\n  currency: \"EUR\",\n});\n\nconsole.log(totalCt, euros.format(totalCt / 100));\n// 2855 28,55 €\n```\n\nLa division finale sert à afficher les montants de cet exemple. Conservez le nombre entier dans la commande. Si vous transmettez un montant à un prestataire de paiement, vérifiez l’unité prévue par son API. Stripe documente notamment des devises sans décimales et des cas particuliers. Le facteur 100 de ce guide concerne l’euro.\n\n## Le piège de l’arrondi ajouté au dernier moment\n\nFormater un total pour afficher deux chiffres après la virgule peut rendre le résultat visuellement correct. Cela ne règle pas les écarts entre les lignes et le total si une remise en pourcentage crée des fractions de centime. Deux articles à 0,05 € avec 10 % de remise illustrent le problème. En arrondissant chaque demi-centime de remise à un centime, vous retirez deux centimes. En calculant puis en arrondissant la remise globale selon la même règle, vous en retirez un seul. Documentez à quel niveau votre boutique arrondit et appliquez la même règle aux différents écrans. L’exemple de code utilise une remise fixe déjà exprimée en centimes.\n\n## Vérifiez les cas où le résultat peut diverger\n\n1. **Essayez les petits montants.** Deux lignes à 10 et 20 centimes doivent donner exactement 30.\n2. **Changez les quantités.** Avec trois carnets, un crayon et la même remise fixe, attendez 4 345 centimes.\n3. **Vérifiez les limites.** Un panier vide sans remise doit donner zéro. Une remise supérieure au sous-total doit déclencher une erreur.\n4. **Comparez les montants.** En préproduction, vérifiez que le récapitulatif du panier et la commande enregistrée donnent le même montant pour un scénario donné, en tenant compte des frais et taxes éventuels.\n\nPour un devis de boutique en ligne, demandez comment les promotions, les frais et les arrondis seront vérifiés avant la mise en service.",
+  "quiz": {
+    "question": "Pour deux carnets à 14,90 € et un crayon à 3,75 €, avec une remise fixe de 5 €, quelle valeur entière faut-il enregistrer en centimes ?",
+    "options": [
+      "3355",
+      "2855",
+      "2800"
+    ],
+    "answer": 1,
+    "explanation": "Deux carnets font 2980 centimes. Ajoutez 375 centimes et déduisez les 500 centimes de remise. Le résultat est 2855, soit 28,55 €."
+  },
+  "takeaways": [
+    "Conservez les prix et les sous-totaux en centimes entiers pour un panier en euros.",
+    "Faites calculer le montant à partir des prix du catalogue côté serveur.",
+    "Testez les remises et formalisez où l’arrondi s’applique."
+  ],
+  "relatedLinks": [
+    {
+      "url": "/creer-site-web",
+      "label": "Préparer la création d’une boutique en ligne"
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://tc39.es/ecma262/multipage/ecmascript-data-types-and-values.html#sec-ecmascript-language-types-number-type",
+      "label": "ECMAScript — Représentation du type Number"
+    },
+    {
+      "url": "https://tc39.es/ecma402/#numberformat-objects",
+      "label": "ECMAScript Internationalization API — Intl.NumberFormat"
+    },
+    {
+      "url": "https://docs.stripe.com/currencies",
+      "label": "Stripe — Unités de montant et exceptions par devise"
+    }
+  ]
+}
