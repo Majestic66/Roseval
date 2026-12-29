@@ -258,6 +258,36 @@ h3 {font-size:clamp(1.7rem,2.7vw,3rem)}
 @keyframes drift {50% {translate:0 -1.35%;rotate:3deg}}
 @keyframes wheel {0%,100% {transform:translateY(0)} 55% {transform:translateY(4px);opacity:.4}}
 @keyframes emerge {from {opacity:0}}
+@keyframes enter-page {from {opacity:.05;transform:translateY(.55rem)}}
+@keyframes petal-wipe {
+  0% {transform:translate(-50%,-50%) scale(.055) rotate(-23deg);opacity:0}
+  24% {opacity:.76}
+  66% {opacity:.35}
+  100% {transform:translate(-50%,-50%) scale(1.7) rotate(24deg);opacity:0}
+}
+.petal-wipe {pointer-events:none;position:fixed;z-index:90;width:118vmax;aspect-ratio:1;border-radius:68% 32% 62% 38%;background-image:linear-gradient(180deg,transparent 18%,#24144533,#241445cc),url(/assets/iris/20.webp);background-size:cover,220% auto;background-position:center,50% 2%;background-blend-mode:normal,luminosity;animation:petal-wipe .67s cubic-bezier(.27,.59,.22,1) both}
+.scene.exploring .leaf[aria-pressed=true] .leaf-label{box-shadow:0 0 2em var(--petal-halo);scale:1.09}
+.scene.exploring .enter{background:linear-gradient(110deg,#ffdfed,var(--petal-halo))}
+.scene.exploring .chapter h2 em{background:linear-gradient(115deg,#ffe6f4,var(--petal-halo));background-clip:text;-webkit-background-clip:text}
+.mast #primary>a[href="/showroom"]{color:var(--pink)}
+.focus-links{padding:0 0 var(--space)}
+.focus-links h2{font-size:clamp(2.5rem,4.6vw,4.3rem)}
+.focus-links nav,.suite-bottom,.rv-all{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.65rem}
+.focus-links nav{margin:1rem 0 2rem}
+.rv-all{justify-content:center}
+.field-detail{margin-left:1rem}
+.focus-shot{text-decoration:none;display:grid;gap:1rem}
+.focus-shot span{color:var(--pink)}
+.rd-guide section h2:not(:first-child){margin-top:1.6rem}
+.english .contact-grid{padding-top:0}
+.english .contact-grid .contact-copy h1{font-size:clamp(3rem,5.1vw,5.75rem)}
+@media(max-width:600px){.field-detail{margin-left:0;display:block;width:fit-content}}
+@supports (animation-timeline:view()) {
+ @media(prefers-reduced-motion:no-preference) and (min-width:850px) {
+  @keyframes passing{from{transform:translate3d(0,12px,0)}to{transform:translate3d(0,-12px,0)}}
+  .focus-shot,.field-view .field-shot,.place .lace{animation:passing linear both;animation-timeline:view()}
+ }
+}
 @keyframes glint {0%,15% {opacity:.3;transform:scale(.55)} 70%,100% {opacity:.96;transform:scale(1)}}
 :is(.still,.away) :is(.mouse path,.dust i,.path span,.bloom img) {animation-play-state:paused!important}
 
@@ -315,7 +345,7 @@ h3 {font-size:clamp(1.7rem,2.7vw,3rem)}
 @media(prefers-reduced-motion:no-preference){@view-transition {navigation:auto}}
 ::view-transition-group(*) {animation-duration:.46s;animation-timing-function:cubic-bezier(.21,.82,.22,1)}
 ::view-transition-old(root) {animation:out .23s both}
-::view-transition-new(root) {animation:emerge .42s .05s both}
+::view-transition-new(root) {animation:enter-page .42s .05s both}
 @keyframes out {to {opacity:0}}
 
 /* Expertise and studio */
@@ -626,7 +656,7 @@ footer nav a {text-decoration:none}
 [data-opening] .opening {
   display:block;position:fixed;inset:0;z-index:0;pointer-events:none;
   background:radial-gradient(ellipse at center,#241329 0%,#120d19 42%,var(--bg) 72%);
-  opacity:var(--veil,1);
+  will-change:opacity;
 }
 .opening-logo {
   position:absolute;top:50%;left:50%;width:min(54vw,34svh,17rem);
@@ -644,8 +674,8 @@ footer nav a {text-decoration:none}
 }
 .opening-skip .icon {width:1.04rem;height:1.04rem;color:var(--pink)}
 [data-opening] .bloom {
-  animation:none;transform:var(--flight);will-change:transform;
-  opacity:var(--glass,0);pointer-events:none;
+  animation:none;will-change:transform,opacity;
+  opacity:0;pointer-events:none;
 }
 [data-opening] .bloom :is(canvas,img) {transition:none;animation:none}
 [data-opening] .opening-logo>g>g:first-child {opacity:calc(1 - var(--glass,0))}
@@ -861,6 +891,13 @@ footer nav a {text-decoration:none}
 
 /* Clip decorative overflow without creating a nested scroll area. */
 .front main {overflow-x:clip}
+/* Keep lower page sections out of the opening paint. Restore their natural
+   boxes at landing, on a scroll or on a direct link to any section. */
+[data-opening]:not([data-opening="landing"]) .front main>.rv-work~section {
+  content-visibility:auto;contain-intrinsic-block-size:auto 46rem
+}
+@media(min-width:761px) and (max-width:940px){.mast #primary{gap:1rem}.mast #primary>a{font-size:.875rem}}
+
 
 /* Keep the reserved aspect ratios while the images wait below the fold. */
 .staging .front :is(.rv-screen,.lv-views) img,
@@ -933,7 +970,7 @@ footer nav a {text-decoration:none}
 .inner .rv-filter {flex-wrap:wrap;gap:.45rem 1.4rem}
 
 /* Guides et comparatif des applications */
-.rd-guide{padding-block:clamp(7rem,11vw,11rem) 6rem;overflow-wrap:anywhere}
+.rd-guide{padding-block:clamp(2rem,4vw,5rem) 6rem;overflow-wrap:anywhere}
 .rd-guide nav{font-size:.92rem;color:#c4b8ce;margin-bottom:3rem}
 .rd-guide nav a:hover,.rd-guide a:hover h2{color:#ff92bf}
 .rd-guide h1{font-size:clamp(2.5rem,5.2vw,5.2rem);letter-spacing:-.05em;line-height:1.04;margin:1rem 0 1.4rem}

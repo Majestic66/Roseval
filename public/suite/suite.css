@@ -198,3 +198,11 @@ html:has(.suite-dialog[open]) {overflow:hidden}
 .suite.is-ready.in-view .suite-visual .suite-tiny {display:block}
 .suite-visual .is-sharp + .suite-tiny {opacity:0}
 .suite-guide{margin-top:1.55rem}.app-sheet{display:inline-block;margin-top:1.1rem;color:#ffe9f6;font-size:.95rem;text-decoration-color:#fff6;text-underline-offset:.32rem}.app-sheet:hover{text-decoration-color:currentColor}
+
+.suite-demolinks{display:flex;gap:.5rem 1.15rem;flex-wrap:wrap}
+.suite-demolinks a:first-child{color:var(--pink)}
+.suite-panel[data-app=architect]{--pink:#ffcca3}
+.suite-panel[data-app=studio]{--pink:#d5b3ff}
+.suite-panel[data-app=designer]{--pink:#ffacde}
+.suite-panel .suite-links .button{background:var(--pink)}
+@media(max-width:600px){.suite-demolinks .app-sheet{font-size:.875rem;margin-top:.7rem}}

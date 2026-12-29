@@ -34,6 +34,12 @@ const guides={
     next:'designer',more:'Présenter le projet dans Designer'
   }
 };
+const tutorials={
+  architect:['Comparer deux façades','Dans le showroom, choisissez Argile puis enregistrez la vue. Passez à la finition Encre sans déplacer le curseur de lumière. Vous pouvez maintenant comparer les deux teintes dans les mêmes conditions avant de préparer votre plan.'],
+  designer:['Décliner une affiche','Saisissez le nom de votre événement et exportez une version centrée. Essayez la palette Azur avec le titre à gauche et téléchargez la seconde proposition pour comparer leur lisibilité.'],
+  studio:['Changer le rythme d’une boucle','Lancez les deux plans de Pulsar, inversez-les et passez à demi-vitesse. Déplacez le curseur près de la troisième seconde pour examiner le raccord. Les exports de vos propres montages se font dans Studio.'],
+  lanevo:['Installer le groupe Iris','Choisissez la piste 02, installez Iris puis simulez une manche. Pour le groupe suivant, choisissez une autre piste marquée libre. Revenez sur la piste 02 pour retrouver le score de la première équipe.']
+};
 const products=suite.map(a=>({...a,...guides[a.key],label:'Roseval '+a.name,
   path:'/outils/roseval-'+a.key,image:'/suite/'+a.key+'-ui.webp'}));
 const lanevo={
@@ -58,7 +64,7 @@ export async function writeProducts(write){
     itemListElement:all.map((a,i)=>({'@type':'ListItem',position:i+1,name:a.label,url:origin+a.path}))}],
     body:`<section class="wrap rd-guide"><p class="kicker">Roseval Design · Applications</p><h1>Quel outil choisir&nbsp;?</h1>
     <p>Trois outils à ouvrir dans votre navigateur, selon ce que vous voulez créer.</p>
-    <div class="rd-links">${products.map(a=>`<a href="${a.path}"><img width="1360" height="846" alt="${esc(a.alt)}" src="${a.image}"><div><span class="kicker">${a.field}</span><h2>${a.label} ↗</h2><p>${a.description}</p></div></a>`).join('')}</div>
+    <a class="text-link" href="/showroom">Essayer les outils dans le showroom →</a><div class="rd-links">${products.map(a=>`<a href="${a.path}"><img width="1360" height="846" alt="${esc(a.alt)}" src="${a.image}"><div><span class="kicker">${a.field}</span><h2>${a.label} ↗</h2><p>${a.description}</p></div></a>`).join('')}</div>
     <h2>Pour les professionnels du bowling</h2><p>${lanevo.description}</p><a class="button" href="${lanevo.path}">Découvrir Lanevo</a></section>`});
   for(const a of all){
     const pro=a===lanevo;
@@ -71,7 +77,7 @@ export async function writeProducts(write){
       <div class="rd-first"><div><p class="kicker">${a.field}</p><h1>${a.label}</h1><p>${a.description}</p>
       ${pro?'<a class="button" href="/#logiciel">Voir la démo</a> <a class="text-link" href="/contact?besoin=Logiciel%20m%C3%A9tier">Demander un rendez-vous</a>':`<a class="button" href="${a.url}">Ouvrir ${a.label} ↗</a>`}</div>
       <img fetchpriority="high" src="${a.image}" alt="${esc(a.alt)}"></div>
-      <section><h2>${a.topic}</h2><p>${a.intro}</p><ol>${a.steps.map(s=>'<li>'+s+'</li>').join('')}</ol>
+      <section><h2>${tutorials[a.key][0]}</h2><p>${tutorials[a.key][1]}</p><a class="button" href="/showroom#${a.key}">Essayer la démo interactive →</a><h2>${a.topic}</h2><p>${a.intro}</p><ol>${a.steps.map(s=>'<li>'+s+'</li>').join('')}</ol>
       <p>${a.note}</p><a class="text-link" href="${pro?'/logiciel-metier-sur-mesure':'/outils/roseval-'+a.next}">${a.more} →</a></section></article>`});
   }
 }
@@ -146,9 +152,27 @@ function linkArticle(html,url) {
 
 export function improveSearch(url,html){
   html=linkArticle(html,url);
+  if(url.startsWith('/blog/')){
+    const context=(url+' '+html.match(/<title>(.*?)<\/title>/)?.[1]).toLowerCase();
+    const [href,label]=[
+      [/restaurant|menu-/, '/site-internet-restaurant','Mettre en ligne la carte du restaurant'],
+      [/affiche|identite-visuelle|graphique|image-generee/,'/showroom#designer','Composer une affiche avec Designer'],
+      [/vid[eé]o/,'/showroom#studio','Essayer un montage dans Studio'],
+      [/sauvegarde|n8n|planning|typescript|gemini|logiciel|agent-ia|passkey/,'/logiciel-metier-sur-mesure','Étudier un logiciel métier'],
+      [/boutique|produits|ecommerce/,'/site-ecommerce-commercant','Préparer une boutique en ligne'],
+      [/référencement|seo|llms/,'/services#service-3','Travailler la visibilité de mon site'],
+      [/artisan|menuisier|chantier/,'/devis-site-internet-artisan','Préparer un site pour mon activité artisanale'],
+      [/.*/,'/configurateur','Estimer le budget de mon projet']
+    ].find(([test])=>test.test(context)).slice(1);
+    html=html.replace('</main>','<div class="wrap rd-more"><a class="text-link" href="'+href+'">'+label+' →</a></div></main>');
+  }
   const app=all.find(a=>a.path===url);
   const title=html.match(/<title>(.*?)<\/title>/s)[1];
   const desc=html.match(/<meta name="description" content="([^"]*)"/)[1];
+  if(url==='/showroom'){
+    html=html.replace(/((?:name="twitter:image"|property="og:image") content=")[^"]*/g,'$1'+origin+'/showroom/cuisine.webp')
+      .replace(/(property="og:image:alt" content=")[^"]*/,'$1Cuisine Rive, finition de l’îlot personnalisable');
+  }
   const alt=app?esc(app.alt):html.match(/property="og:image:alt" content="([^"]*)"/)?.[1]||'Roseval Design';
   if(app)html=html.replace(/((?:name="twitter:image"|property="og:image") content=")[^"]*/g,'$1'+origin+app.image)
     .replace(/(property="og:image:alt" content=")[^"]*/,'$1'+alt);
@@ -166,8 +190,8 @@ export function improveSearch(url,html){
   });
   const page=graph.find(n=>n['@type']==='WebPage');
   if(url!=='/'){
-    const en=url.startsWith('/en/');
-    const trail=[['/',en?'Home':'Accueil']];
+    const en=url==='/en'||url.startsWith('/en/');
+    const trail=[[en?'/en':'/',en?'Home':'Accueil']];
     for(const [path,name] of [['/outils','Outils'],['/realisations','Réalisations'],['/blog','Journal']]){
       if(url.startsWith(path+'/'))trail.push([path,name]);
     }

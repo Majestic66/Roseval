@@ -1,3 +1,4 @@
+import {sectorRoutes,englishRoutes} from '../src/business.mjs';
 import {suite} from '../src/suite.mjs';
 import {isEditorialPage, studioPage, studioRoutes} from '../src/studio.mjs';
 import {buildCasePages} from '../src/case-studies.mjs';
@@ -18,6 +19,13 @@ await fs.copyFile('src/style.css','dist/assets/style.css');await fs.copyFile('sr
 // Only the interactive rose is used on the homepage.
 await build({entryPoints:['public/home-entry.js'],bundle:true,external:['/assets/*'],format:'esm',outfile:'dist/home-entry.js',minify:true,target:'es2022'});
 await build({absWorkingDir:process.cwd(),tsconfigRaw:{compilerOptions:{}},entryPoints:[path.resolve('src/main.js')],plugins:[portableFiles],bundle:true,splitting:true,format:'esm',outdir:'dist/assets',minify:true,target:'es2022',entryNames:'[name]',chunkNames:'chunk-[hash]'});
+// Compress delivery code in dist only. Keep the sources and the GPU renderer intact.
+for (const file of ['assets/roseval-home.css','showroom/style.css','showroom/config.css','showroom/config.js','showroom/run.js','assets/portfolio.js','suite/suite.js']){
+  const loader=path.extname(file).slice(1);
+  const target='dist/'+file;
+  const {code}=await transform(await fs.readFile(target,'utf8'),{loader,minify:true,target:'es2022'});
+  await fs.writeFile(target,code);
+}
 const urls=[];async function write(url,options){const dir=path.join('dist',url);await fs.mkdir(dir,{recursive:true});await fs.writeFile(path.join(dir,'index.html'),(studioRoutes.has(url) || isEditorialPage(url) || url.startsWith('/realisations/') ? studioPage : page)({...options,url}));urls.push(url)}
 for (const [url, options] of studioRoutes) await write(url,options);
 // Keep project thumbnails out of the render-blocking CSS. Inline the small
@@ -74,7 +82,7 @@ for (const url of urls) {
   const modified = post ? post.dateModified || post.date : url === '/blog' ? latest : null;
   const images = new Set();
   for (const [,src] of html.matchAll(/<img\b[^>]*?\ssrc="(\/[^"]+)"/gi)) {
-    if (!(post && src === post.image || url.startsWith('/realisations/') && /^\/(portfolio|lanevo)\//.test(src) ||
+    if (!(post && src === post.image || url==='/showroom' && src.startsWith('/showroom/') || url.startsWith('/realisations/') && /^\/(portfolio|lanevo)\//.test(src) ||
           url === '/concept' && src.startsWith('/concepts/') ||
           (url==='/outils'||url.startsWith('/outils/')) && /^\/(suite|lanevo)\//.test(src) ||
           ['/', '/realisations','/applications'].includes(url) && /^\/(portfolio|lanevo)\//.test(src))) continue;
@@ -102,7 +110,7 @@ for (const url of urls) {
       if (node['@type'] !== 'WebPage') continue;
       node['@id'] = canonical+'#webpage';
       node.isPartOf = ref(origin+'/#website');
-      node.inLanguage = url.startsWith('/en/')?'en':'fr-FR';
+      node.inLanguage = url==='/en'||url.startsWith('/en/')?'en':'fr-FR';
       if (url === '/') node.mainEntity = ref(origin+'/#organization');
       if (post) node.mainEntity = ref(canonical);
       if (url.startsWith('/realisations/')) node.mainEntity = ref(canonical+'#project');
@@ -135,7 +143,9 @@ function section(title, routes) {
   });
   if (links.length) guide.push('## '+title,'',...links,'');
 }
-section('Studio et contact',['/','/contact','/web']);
+section('Studio et contact',['/','/contact','/web','/showroom','/configurateur']);
+section('Par métier',sectorRoutes.map(([url])=>url));
+section('English',englishRoutes.map(([url])=>url));
 if (studioInfo?.email) guide.push('Contact professionnel — '+studioInfo.email+' · '+(studioInfo.telephone || ''),'');
 section('Prestations',['/services','/creer-site-web','/logiciel-metier-sur-mesure','/devis-site-internet-artisan','/en/web-design-for-trades','/creation-site-web-toulouse','/referencement-local-toulouse','/identite-visuelle-toulouse','/applications']);
 for (const offer of studioInfo?.hasOfferCatalog?.itemListElement || []) {
@@ -173,7 +183,7 @@ addTopic(studio,'Roseval Design','/',guide[2]+'\n\n'+guide.filter(l=>l.startsWit
 for (const route of urls) {
   const project = route.startsWith('/realisations/');
   const tool = route.startsWith('/outils/');
-  if (!project && !tool && !['/services','/creer-site-web','/logiciel-metier-sur-mesure','/devis-site-internet-artisan','/en/web-design-for-trades','/web','/concept','/contact'].includes(route) && !route.endsWith('-toulouse')) continue;
+  if (!project && !tool && !['/showroom','/configurateur',...sectorRoutes.map(([u])=>u),...englishRoutes.map(([u])=>u),'/services','/creer-site-web','/logiciel-metier-sur-mesure','/devis-site-internet-artisan','/en/web-design-for-trades','/web','/concept','/contact'].includes(route) && !route.endsWith('-toulouse')) continue;
   const html = await fs.readFile(path.join('dist',route,'index.html'),'utf8');
   let main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] || '';
   if (project) main = main.split('class="article-cta"')[0].replace(/<div\s*$/,'');
@@ -227,5 +237,7 @@ for (const name of await fs.readdir('dist', {recursive:true})) {
     .replace('</head>', `  <link rel="describedby" type="text/plain" href="/llms.txt">\n  ${icons}\n</head>`));
   await fs.writeFile(file, updated);
 }
+// Check the indexable HTML first. Apply preview-only noindex after the tests.
+await import('./check.mjs');
 await protectPreview();
 console.log('Build réussi : '+urls.length+' pages statiques, sitemap, robots.txt, 404 et fiches des logiciels.');

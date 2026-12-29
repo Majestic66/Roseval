@@ -8,7 +8,7 @@ const {caseStudies}=await import('../src/case-studies.mjs');
 for(const route of ['/logiciel-metier-sur-mesure','/devis-site-internet-artisan','/en/web-design-for-trades','/creer-site-web'])assert(urls.includes(route),route);
 assert(urls.includes('/concept'));
 assert(urls.includes('/applications'));
-assert.equal(urls.length,34+caseStudies.length+(await fs.readdir('src/journal')).filter(f=>f.endsWith('.json')).length);
+assert.equal(urls.length,44+caseStudies.length+(await fs.readdir('src/journal')).filter(f=>f.endsWith('.json')).length);
 const titles=new Set(),descriptions=new Set(), journalLinks=new Set();
 for(const url of urls){
  const file=path.join('dist',url,'index.html');

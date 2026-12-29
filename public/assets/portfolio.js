@@ -20,6 +20,63 @@ function mount(root) {
   let index = 0, position = 0, frame = 0, width = 0, active = false;
   let drag = null, blockClick = false, dragFrame = 0;
 
+  // One short local clip at a time, never in the initial resource queue.
+  let playing=null, hoverTimer;
+  const fine=matchMedia('(hover:hover) and (pointer:fine)');
+  function stopFilm(){
+    clearTimeout(hoverTimer);
+    if(!playing)return;
+    const {media,button}=playing;
+    playing=null;
+    media.pause();
+    media.removeAttribute('src');
+    media.load();
+    media.remove();
+    button.textContent='▶ Aperçu';
+    button.setAttribute('aria-pressed','false');
+  }
+  for(const {screen,slide} of all){
+    const button=slide.querySelector('[data-movie]');
+    if(!button)continue;
+    const start=manual=>{
+      if(active && !slide.classList.contains('is-current'))return;
+      if(playing?.button===button){if(manual)stopFilm();return}
+      stopFilm();
+      const media=document.createElement('video');
+      media.muted=true;
+      media.playsInline=true;
+      media.setAttribute('aria-hidden','true');
+      media.src=button.dataset.movie;
+      screen.append(media);
+      playing={button,media,manual};
+      button.textContent='Ⅱ Arrêter';
+      button.setAttribute('aria-pressed','true');
+      media.onplaying=()=>media.classList.add('visible');
+      media.onended=()=>{if(playing?.media===media)stopFilm()};
+      media.play().catch(()=>{
+        if(playing?.media!==media)return;
+        stopFilm();
+        if(manual)button.textContent='Réessayer ▶';
+      });
+    };
+    button.hidden=false;
+    button.onclick=()=>start(true);
+    screen.addEventListener('pointerenter',()=>{
+      if(!fine.matches||constrained||reduced.matches||playing?.manual)return;
+      clearTimeout(hoverTimer);
+      hoverTimer=setTimeout(()=>start(false),360);
+    });
+    screen.addEventListener('pointerleave',()=>{
+      clearTimeout(hoverTimer);
+      if(playing?.button===button&&!playing.manual)stopFilm();
+    });
+  }
+  window.addEventListener('pagehide',stopFilm);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopFilm()});
+  if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{
+    if(!e.isIntersecting)stopFilm();
+  }).observe(stage);
+
   // Save only the selection for this history entry, never the visitor's data.
   const selectedFilter = () => choices.find(a=>a.hasAttribute('aria-current'));
   function remember() {
@@ -113,6 +170,7 @@ function mount(root) {
   }
 
   function go(next, instant = false) {
+    stopFilm();
     cancelAnimationFrame(frame);
     if (!instant) root.classList.remove('rv-arrive');
     const start = position;
@@ -127,7 +185,7 @@ function mount(root) {
     if (transfer) controls.lastElementChild.focus({preventScroll:true});
     slides.forEach((slide,i) => {
       slide.classList.toggle('is-current',i===index);
-      slide.querySelectorAll('.rv-actions a').forEach(a => a.tabIndex = i===index ? 0 : -1);
+      slide.querySelectorAll('.rv-actions :is(a,button)').forEach(a => a.tabIndex = i===index ? 0 : -1);
       if (i===index) {
         ticks[i].setAttribute('aria-current','true');
         slide.removeAttribute('aria-hidden');
@@ -162,6 +220,7 @@ function mount(root) {
     paint(position);
   }
   function setMode(wheel) {
+    stopFilm();
     cancelAnimationFrame(frame);
     cancelAnimationFrame(dragFrame);
     dragFrame = 0;
@@ -185,7 +244,7 @@ function mount(root) {
         screens[i].removeAttribute('style');
         images[i].hidden=false;
         slide.removeAttribute('aria-hidden');
-        slide.querySelectorAll('.rv-actions a').forEach(a=>a.removeAttribute('tabindex'));
+        slide.querySelectorAll('.rv-actions :is(a,button)').forEach(a=>a.removeAttribute('tabindex'));
         slide.classList.remove('is-current');
       });
     }

@@ -87,6 +87,22 @@ export const caseStudies = [
   }
 ];
 
+// Describe observable outcomes rather than unmeasured business impact.
+const outcomes={
+ 'ap-design':'Le visiteur peut passer d’une cuisine réalisée à la présentation des prestations et retrouver les coordonnées de l’atelier pour décrire sa propre pièce.',
+ 'fl-renovation':'Le particulier retrouve les métiers de l’entreprise et les avis clients avant de présenter un chantier.',
+ 'dpc-immobilier':'L’acheteur peut consulter les biens à vendre tandis qu’un propriétaire dispose d’un parcours consacré à l’estimation.',
+ 'helpy-express':'Une personne peut situer les demandes sur la carte, ouvrir un ticket de quartier et contacter son auteur.',
+ 'yvette-est-unique':'Le même prénom peut être visualisé sur différents supports, avec un aperçu qui distingue la gravure et la broderie.',
+ 'beat-hunter':'Depuis le tableau de bord, le joueur repère les artistes, suit ses missions et voit progresser son label.',
+ 'immo-inspect-express':'Les observations relevées pendant la visite se retrouvent dans un aperçu de rapport, pièce par pièce.',
+ 'ljdc':'Les univers pour enfants et adultes offrent deux chemins de sélection distincts avant de lancer un jeu.',
+ 'trading-bot':'Une stratégie peut être configurée et observée dans un portefeuille virtuel, sans engager de fonds réels.',
+ 'cv-genius':'Le candidat compare son CV à une annonce puis peut reprendre son document dans Word ou en produire un PDF.',
+ 'cabinet-dentaire':'Les patients retrouvent l’équipe, les horaires et les coordonnées depuis un seul site, y compris sur téléphone.',
+ 'prixfrance':'On peut comparer les évolutions de prix sur une même période, puis examiner les stations de sa commune.',
+ 'turf-predictor-pro':'On retrouve les réunions classées par journée et les données de courses passées depuis le même historique.'
+};
 const screenshots = {
   'helpy-express': ['Le ticket de quartier sur la carte interactive','Test de localisation à Toulouse et rayon d’un kilomètre','Recherche d’adresse avec la Géoplateforme de l’IGN','Proposer son aide et choisir ses compétences'],
   'yvette-est-unique': ['Gravure laser sur bois','Broderie sur lin','Impression textile DTF','Personnalisation du médaillon en 3D'],
@@ -165,6 +181,7 @@ export async function buildCasePages(write,data,esc){
         <h2>Le besoin</h2><p>${esc(c.need)}</p>
         <h2>Le travail réalisé</h2><p>${esc(c.work)}</p>
         ${c.sections.map(([h,text])=>`<h2>${esc(h)}</h2><p>${esc(text)}</p>`).join('')}
+        <h2>Le résultat</h2><p>${esc(outcomes[c.slug])}</p>
         ${t?`<h2>Le retour du client</h2><blockquote>${esc(t.content)}</blockquote><p>${esc(t.name)}</p>`:''}
         <p class="case-end"><a class="text-link" href="${esc(p.link)}" target="_blank" rel="noopener noreferrer">Visiter le site de ${esc(c.project)} ${out}</a></p>
         <h2>Pour préparer votre projet</h2><ul><li><a href="/creer-site-web">Création de sites web et tarifs</a></li><li><a href="/identite-visuelle-toulouse">Création de logo et d’identité visuelle</a></li><li><a href="/blog/prix-creation-site-vitrine">Comparer les budgets d’un site vitrine</a></li></ul>

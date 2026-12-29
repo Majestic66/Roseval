@@ -1,3 +1,6 @@
+import {showroom} from './showroom.mjs';
+import {configurator} from './configurator.mjs';
+import {sectorsMenu,sectorRoutes,englishRoutes,languagePage} from './business.mjs';
 import {suite, suiteSection, navigation, shortcuts} from './suite.mjs';
 import {fieldGuide,software} from './terrain.mjs';
 import {isTrade,localize} from './trades.mjs';
@@ -78,8 +81,9 @@ function gallery(front=false, items=projects, apps=false) {
           <${subtitle} class="rv-title">${esc(p.title).replace("ImmoInspectExpress","ImmoInspect<wbr>Express")}</${subtitle}>
           <p class="rv-note">${esc(p.description)}</p>
           <div class="rv-actions">
+            <button type="button" class="rv-film" data-movie="${p.slug?'/showroom/films/'+p.slug+'.mp4':'/showroom/films/lanevo.mp4'}" aria-pressed="false" hidden>▶ Aperçu</button>
             ${p.link?`<a class="rv-action" href="${esc(p.link)}" target="_blank" rel="noopener noreferrer" aria-label="${visit(p)} · ${esc(p.title)} (nouvel onglet)">${visit(p)} ${arrow}</a>`:''}
-            <a class="${p.link?'rv-details':'rv-action'}" href="${esc(p.href)}" aria-label="${p.link?'Voir la fiche et les captures de '+esc(p.title):'Découvrir Lanevo'}">${p.link?'Voir le projet':'Découvrir Lanevo'} ${arrow}</a>
+            <a class="${p.link?'rv-details':'rv-action'}" href="${esc(p.href)}" aria-label="${p.link?'Voir le projet et les captures de '+esc(p.title):'Découvrir Lanevo'}">${p.link?'Voir le projet':'Découvrir Lanevo'} ${arrow}</a>
           </div>
         </div>
       </article>`).join('')}
@@ -92,7 +96,7 @@ function gallery(front=false, items=projects, apps=false) {
       </div>
       <span class="sr-only" aria-live="polite" aria-atomic="true"></span>
     </div>
-    ${front?'<div class="wrap rv-all"><a class="text-link" href="/realisations#grille">Tous les projets en grille</a></div>':''}
+    ${front?'<div class="wrap rv-all"><a class="text-link" href="/showroom#web">Tester le showroom →</a> <a class="text-link" href="/realisations#grille">Tous les projets en grille</a></div>':''}
   </section>`;
 }
 const colorways = ['Rose et violet', 'Bleu et turquoise', 'Or et corail'];
@@ -225,7 +229,7 @@ const home = `<section class="scene" aria-labelledby="opening-title">
       <p class="kicker">Studio indépendant <span>·</span> Toulouse</p>
       <h1 id="opening-title"><span>Roseval</span> <em>Design<span>.</span></em></h1>
       <p class="intro">Je crée des sites web, des logiciels métier et des outils pour le design, la vidéo et la 3D.</p>
-      <div class="actions"><a class="button discover" href="#univers">${flower}Explorer les univers</a><a href="#realisations" class="text-link">Mes réalisations</a></div>
+      <div class="actions"><a class="button discover" href="#univers">${flower}Explorer les univers</a><a href="/showroom" class="text-link">Le showroom ↗</a></div>
     </div>
     ${chapters}
     ${sculpture}
@@ -240,7 +244,7 @@ ${fieldGuide(lace)}
 ${lanevo}
 <section id="expertises" class="services-home">
   <div class="wrap split">
-    <div data-in><h2>Mes <em>services.</em></h2><div class="service-links"><a class="text-link" href="/services">Tous les services</a><a class="text-link" href="/web#pricing">Tarifs web</a></div></div>
+    <div data-in><h2>Mes <em>services.</em></h2><div class="service-links"><a class="text-link" href="/configurateur">Estimer mon projet →</a><a class="text-link" href="/services">Tous les services</a><a class="text-link" href="/web#pricing">Tarifs web</a></div></div>
     <div class="service-rows">${services.map(([name,heading,detail],i)=>`<details name="services" data-in ${i===0?'open':''}>
       <summary>${tools[i]}${name}<span aria-hidden="true"></span></summary>
       <div><p>${detail}</p><a class="text-link" href="${i===0?'/creer-site-web':i===3?'/logiciel-metier-sur-mesure':'/services#service-'+(i+1)}">${i===0?'Créer un site web':heading}</a></div>
@@ -374,14 +378,17 @@ const servicePage = banner('Studio numérique · France entière','Services','Su
 const contact = `<div class="wrap contact-grid">
   <div class="contact-copy"><p class="kicker">Toulouse · France entière</p>
   <h1>Parlons de <em>votre projet.</em></h1><p>Décrivez votre activité et ce qui vous prend du temps. Je vous réponds directement pour préciser le périmètre et préparer votre devis gratuit.</p>
+  <p><a class="text-link" href="/configurateur">Estimer mon budget en quatre étapes →</a></p>
   <aside><img src="/founder.webp" width="70" height="70" alt=""><div><h2>Antonny Freval Ros</h2><a href="mailto:roseval.design@gmail.com">roseval.design@gmail.com</a><a href="tel:+33668399899">06 68 39 98 99</a></div></aside></div>
   ${contactForm(option('À définir ensemble')+services.map(([name])=>option(name)).join('')+option('Refonte'))}
 </div>`;
 export const studioRoutes = new Map([
+  ['/showroom',showroom],['/configurateur',configurator],
+  ...sectorRoutes,...englishRoutes,
   ['/logiciel-metier-sur-mesure',software],
   ['/', {title:'Roseval Design | Studio web, logiciels et création 3D à Toulouse',description:'Sites internet, e-commerce et logiciels métier sur mesure. Explorez les réalisations et les outils de création graphique, vidéo et 3D du studio Roseval à Toulouse.',body:home,
     schema:[{'@type':'ItemList',name:'Suite Roseval',itemListElement:suite.map((a,i)=>({'@type':'ListItem',position:i+1,name:'Roseval '+a.name,url:a.url}))}]}],
-  ['/services',{title:'Services web, SEO et logiciels métier | Roseval Design',description:'Choisissez votre accompagnement pour créer un site vitrine, une boutique en ligne, travailler votre visibilité ou étudier un logiciel métier.',body:servicePage}],
+  ['/services',{title:'Services web, SEO et logiciels métier | Roseval Design',description:'Choisissez votre accompagnement pour créer un site vitrine, une boutique en ligne, travailler votre visibilité ou étudier un logiciel métier.',body:servicePage+sectorsMenu}],
   ['/contact',{title:'Contact et demande de devis | Roseval Design',description:'Présentez votre projet à Antonny Freval Ros. Contact par formulaire, téléphone ou e-mail pour votre site web, boutique ou logiciel métier.',body:contact}],
   ['/concept',{
     title:'Amafolia & Bowling de Gramont · Concepts | Roseval Design',
@@ -418,7 +425,7 @@ export function studioPage({url,title,description,body,schema=[],noindex=false})
   };
   if (['/','/contact','/logiciel-metier-sur-mesure'].includes(url)) fields.extraHead+='<link rel="stylesheet" href="/terrain.css"><script defer src="/terrain.js"></script>';
   if (url==='/' || url==='/realisations' || url==='/applications') {
-    fields.extraHead += '<link rel="stylesheet" href="/assets/portfolio.css?v=psi5"><script type="module" src="/assets/portfolio.js?v=univers2"></script>';
+    fields.extraHead += '<link rel="stylesheet" href="/assets/portfolio.css?v=psi7"><script type="module" src="/assets/portfolio.js?v=univers3"></script>';
   }
   if (url==='/concept' || url.startsWith('/realisations/')) {
     fields.extraHead += '<link rel="stylesheet" href="/assets/case-gallery.css?v=2"><script type="module" src="/assets/case-gallery.js?v=2"></script>';
@@ -426,5 +433,10 @@ export function studioPage({url,title,description,body,schema=[],noindex=false})
   if (url==='/concept') {
     fields.extraHead += '<link rel="stylesheet" href="/assets/comparison.css?v=2"><script type="module" src="/assets/comparison.js?v=2"></script>';
   }
-  return localize(shell.replace(/{{(\w+)}}/g,(_,key)=>fields[key]),url);
+  if(url==='/showroom'||url==='/configurateur'){
+    fields.extraHead+='<link rel="stylesheet" href="/showroom/style.css?v=1">';
+    fields.extraHead+=url==='/showroom'?'<script type="module" src="/showroom/run.js?v=1"></script>':'<link rel="stylesheet" href="/showroom/config.css?v=1"><script type="module" src="/showroom/config.js?v=1"></script>';
+  }
+  if(url==='/configurateur'||url==='/en/contact') fields.extraHead+='<script type="module" src="/assets/main.js?v=contacts-4"></script>';
+  return languagePage(localize(shell.replace(/{{(\w+)}}/g,(_,key)=>fields[key]),url),url);
 }

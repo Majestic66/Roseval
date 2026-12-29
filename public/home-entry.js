@@ -177,7 +177,8 @@ function animateRose(scene,reduced) {
     angle-=steps*360/n;
     request();
     index=i;
-
+    scene.dataset.world=i;
+    scene.style.setProperty('--petal-halo',['#ed70cc','#ef9872','#56c9ff','#ab78fd','#eece8e'][i]);
     scene.style.setProperty('--world-hue',petals[i].parentNode.style.getPropertyValue('--tint-shift'));
     chapters.querySelector('b').textContent='0'+(i+1)+' / 05';
     petals.forEach((p,j)=>{
@@ -191,6 +192,21 @@ function animateRose(scene,reduced) {
       }
     }
   }
+  // The chosen petal expands into the destination while native links still
+  // handle navigation, browser history and keyboard activation.
+  chapters.addEventListener('click',e=>{
+    if(!e.target.closest('.enter')||still||e.metaKey||e.altKey||e.ctrlKey||e.shiftKey)return;
+    const box=petals[index].getBoundingClientRect();
+    const glow=document.createElement('i');
+    glow.className='petal-wipe';
+    glow.setAttribute('aria-hidden','true');
+    Object.assign(glow.style,{left:box.x+box.width/2+'px',top:box.y+box.height/2+'px',
+      backgroundColor:scene.style.getPropertyValue('--petal-halo')});
+    document.body.append(glow);
+    const cleanup=()=>glow.remove();
+    glow.addEventListener('animationend',cleanup,{once:true});
+    setTimeout(cleanup,920);
+  });
   let openedAt=0, fromAperture=0;
   function toggleWorld(){
     finish();
@@ -198,6 +214,10 @@ function animateRose(scene,reduced) {
     fromAperture=aperture;
     opened=!opened;
     if(opened && ready)cacheViews();
+    if(opened&&!still&&gpu&&!navigator.connection?.saveData){
+      const texture=new Image();
+      texture.decoding='async';texture.fetchPriority='low';texture.src='/assets/iris/20.webp';
+    }
 
     scene.classList.toggle('exploring',opened);
     chapters.hidden=!opened;
@@ -267,9 +287,9 @@ function animateRose(scene,reduced) {
   let active = !!root.dataset.opening, ready = false, started;
   // Only for browsers without WebGL2. These 48 frames are rendered from
   // the same mesh and camera, in six-frame strips at increasing resolutions.
-  let film, strips = [], lastCell = -1, bounds;
+  let film, strips = [], lastCell = -1, bounds, openingFallback=false;
   function loadFilm() {
-    if (navigator.connection?.saveData) return;
+    if (strips.length||navigator.connection?.saveData) return;
     strips = Array.from({length:8},(_,i) => {
       const strip = new Image();
       strip.decoding = 'async';
@@ -300,9 +320,28 @@ function animateRose(scene,reduced) {
     if (film) film.canvas.style.opacity = 1-blend;
     bloom.style.setProperty('--still',blend);
   }
+  let flights,flightBox;
+  function stopFlight(){
+    flights?.forEach(animation=>animation.cancel());
+    flights=null;
+  }
+  function flightPose(ms,[box,source,vw,vh]){
+    const rise = smooth((ms-560)/1290);
+    const settle = smooth((ms-1500)/1420);
+    // In the favicon, the ellipse group is centred at (50,36) in a 100-unit square.
+    // 1.39 is its scale and .9 the projection in rose.js.
+    const start = source.width * 1.39 * 40 / (.9*100);
+    const peak = Math.min(vw*.98,vh*.81,box.width*1.14);
+    const size = start + (peak-start)*rise + (box.width-peak)*settle;
+    const dx = (source.left + source.width/2 - box.left - box.width/2)*(1-settle);
+    const dy = (source.top + source.height*(.36+.14*rise) - box.top - box.height/2)*(1-settle)
+      - Math.sin(settle*Math.PI)*Math.min(box.width*.045,30);
+    return 'translate3d('+dx+'px,'+dy+'px,0) scale('+size/box.width+')';
+  }
   function finish() {
     if (!active) return;
     active = false;
+    stopFlight();
     listeners.abort();
     film?.canvas.remove();
     film = null;
@@ -312,10 +351,10 @@ function animateRose(scene,reduced) {
     bloom.classList.add('arrived');
     scene.querySelector('.orbit').classList.add('arrived-orbit');
     delete root.dataset.opening;
-    bloom.style.removeProperty('--flight');
-    intro.style.removeProperty('--veil');
+    bloom.style.removeProperty('transform');
+    intro.style.removeProperty('opacity');
     intro.style.removeProperty('--glass');
-    bloom.style.removeProperty('--glass');
+    bloom.style.removeProperty('opacity');
     logo.style.removeProperty('--letters');
     art.style.removeProperty('--reveal');
     last = 0;
@@ -336,7 +375,7 @@ function animateRose(scene,reduced) {
     if (!root.dataset.opening) { finish(); return false; }
     if (!ready) return true;
     // Read geometry together, before changing any opening styles.
-    if(!bounds)bounds=[art.getBoundingClientRect(),logo.getBoundingClientRect()];
+    if(!bounds)bounds=[art.getBoundingClientRect(),logo.getBoundingClientRect(),innerWidth,innerHeight];
     if (started === undefined) {
       started = now;
       root.dataset.opening = 'bloom';
@@ -345,33 +384,45 @@ function animateRose(scene,reduced) {
     if (ms >= 2920) { finish(); return false; }
     const ramp = (a,b) => Math.min(1,Math.max(0,(ms-a)/(b-a)));
     const smooth = (a,b) => {const t = ramp(a,b); return t*t*(3-2*t);};
-    const [box,source]=bounds;
+    const box=bounds[0];
     const phase = ramp(240,2390);
-    if (!gpu) showFilm(phase,ms);
+    const live=gpu&&!openingFallback;
+    if (!live) showFilm(phase,ms);
     const turn = smooth(240,2390);
-    const rise = smooth(560,1850);
-    const settle = smooth(1500,2920);
-    // In the favicon, the ellipse group is centred at (50,36) in a 100-unit square.
-    // 1.39 is its scale and .9 the projection in rose.js.
-    const start = source.width * 1.39 * 40 / (.9*100);
-    const peak = Math.min(innerWidth*.98,innerHeight*.81,box.width*1.14);
-    const size = start + (peak-start)*rise + (box.width-peak)*settle;
-    const dx = (source.left + source.width/2 - box.left - box.width/2)*(1-settle);
-    const dy = (source.top + source.height*(.36+.14*rise) - box.top - box.height/2)*(1-settle)
-      - Math.sin(settle*Math.PI)*Math.min(box.width*.045,30);
-    const flight = 'translate3d('+dx+'px,'+dy+'px,0) scale('+size/box.width+')';
-    bloom.style.setProperty('--flight',flight);
-    logo.style.setProperty('--letters',1-smooth(450,840));
-    const glass=gpu||film?1:smooth(640,1280);
+    // Leave the flight to the compositor. Resizing reprojects the same path
+    // at the original time instead of restarting the flower.
+    if(!flights || flightBox!==bounds) {
+      stopFlight();
+      flightBox=bounds;
+      if(live && bloom.animate && box.width>0){
+        try {
+          flights=[];
+          const cue=(target,keys,delay,duration,easing='cubic-bezier(.33333,0,.66667,1)')=>{
+            const animation=target.animate(keys,{delay,duration,fill:'both',easing});
+            flights.push(animation);
+            animation.currentTime=ms;
+          };
+          const keys=Array.from({length:74},(_,i)=>({transform:flightPose(i*40,bounds)}));
+          cue(bloom,keys,0,2920,'linear');
+          cue(logo.querySelector(':scope > g > g:last-child'),[{opacity:1,translate:'0px 0px'},{opacity:0,translate:'0px 5px'}],450,390);
+          cue(intro,[{opacity:1},{opacity:0}],1640,960);
+        } catch {stopFlight();flights=[];}
+      }else flights=[];
+    }
+    if(!flights.length){
+      bloom.style.transform=flightPose(ms,bounds);
+      if(ms>450)logo.style.setProperty('--letters',1-smooth(450,840));
+      if(ms>1640)intro.style.opacity=1-smooth(1640,2600);
+    }
+    const glass=live||film?1:smooth(640,1280);
     intro.style.setProperty('--glass',glass);
-    bloom.style.setProperty('--glass',glass);
-    intro.style.setProperty('--veil',1-smooth(1640,2600));
-    art.style.setProperty('--reveal',smooth(1990,2880));
+    bloom.style.opacity=glass;
+    if(ms>1990)art.style.setProperty('--reveal',smooth(1990,2880));
     if (ms>=2030 && root.dataset.opening !== 'landing') root.dataset.opening = 'landing';
-    if (gpu) {
+    if (live) {
       gpu.draw(-.31*turn-.49*Math.sin(turn*Math.PI), .26*turn-.28*Math.sin(turn*2*Math.PI),
         -.42*turn+Math.PI/2*(1-turn),0,0,phase,0,0,0,0,true);
-      bloom.classList.add('rendering');
+      if(!bloom.classList.contains('rendering'))bloom.classList.add('rendering');
     }
     request();
     return true;
@@ -422,7 +473,7 @@ function animateRose(scene,reduced) {
       if(plate)showView(0);
       gpu.draw(basePose[0]*(1-f),basePose[1]*(1-f),z+delta*f,
         .5*Math.sin(time*.65)*(1-f),tone,1,aperture,0,0,0,!still&&!opened&&!aperture);
-      bloom.classList.add('rendering');
+      if(!bloom.classList.contains('rendering'))bloom.classList.add('rendering');
     }else{
       bloom.style.setProperty('--angle',spin+'rad');
       showView(aperture);
@@ -536,6 +587,15 @@ function animateRose(scene,reduced) {
   function startRose(){
     if(initialized)return;
     initialized=true;
+    // Keep a slow graphics driver from skipping the entire opening. If the
+    // renderer arrives late, switch to it once, after the last film frame.
+    if(active)setTimeout(()=>{
+      if(!active||!root.dataset.opening||ready||gpu)return;
+      openingFallback=true;
+      loadFilm();
+      ready=true;
+      request();
+    },920);
     load();
   }
   if ('IntersectionObserver' in window) new IntersectionObserver(([entry]) => {
@@ -613,7 +673,9 @@ function animateRose(scene,reduced) {
     } catch { gpu=null; }
     if(gpu){
       const current=gpu;
-      idle(()=>{if(gpu===current)current.prepareSpread()});
+      // Do not compile the second shader at the same time as the opening.
+      const warmSpread=()=>idle(()=>{if(gpu===current)current.prepareSpread()});
+      if(active)setTimeout(warmSpread,2900);else warmSpread();
     }else{
       if(active && root.dataset.opening)loadFilm();
       if(opened)cacheViews();

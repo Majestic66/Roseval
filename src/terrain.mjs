@@ -1,4 +1,5 @@
 // Real examples and concepts stay explicitly labelled.
+import {business} from './business.mjs';
 const paths=[
  ['Artisans','Vos chantiers parlent pour vous.','Un client cherche un cuisiniste. Montrez-lui une cuisine déjà posée, les matériaux et votre zone d’intervention. Il peut déjà préciser les dimensions de sa pièce quand il vous écrit.','AP Design · Agencement','/portfolio/ap-design.webp','/realisations/ap-design','Chiffrer mon site','/devis-site-internet-artisan#quote','artisan'],
  ['Commerçants','Du produit à la commande.','Pour un cadeau personnalisé, le client veut voir le résultat avant de commander. Une vue 3D lui permet de vérifier le prénom et la finition. Le paiement en ligne peut être prévu dans votre devis.','Yvette est unique · Médaillon 3D','/portfolio/yvette-est-unique.webp','/realisations/yvette-est-unique','Chiffrer ma boutique','/contact?besoin=E-commerce','commerce'],
@@ -11,7 +12,7 @@ export function fieldGuide(ornament=''){return `<section class="wrap field" id="
  <div class="field-pick" role="group" aria-label="Choisir votre métier" hidden>${paths.map(([name],i)=>`<button type="button" aria-controls="cas-${i}" aria-pressed="${!i}">${name}</button>`).join('')}</div>
  ${paths.map(([name,title,copy,caseName,image,link,call,href,sector],i)=>`<article id="cas-${i}" class="field-view" data-field="${sector}">
  <div><p class="kicker">${name}</p><h3>${title}</h3><p>${copy}</p>
- <a class="button" data-intent href="${href}">${call}</a></div>
+ <a class="button" data-intent href="${href}">${call}</a><a class="field-detail text-link" href="${business.find(b=>b[0]===sector)[2]}">Voir les solutions →</a></div>
  <a class="field-shot" href="${link}"><img width="960" height="600" src="${image}" loading="lazy" decoding="async" alt=""><span>${caseName}<b aria-hidden="true">↗</b></span></a>
  </article>`).join('')}
  <div class="field-tail"><a class="text-link" href="/services">Toutes les prestations</a><a class="text-link" lang="en" href="/en/web-design-for-trades">Web design for tradespeople</a></div>

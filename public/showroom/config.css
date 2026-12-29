@@ -1,0 +1,36 @@
+.plan{padding:clamp(2rem,4vw,4rem) 0 6rem}
+.plan>p,.plan-left p,.plan-note,.plan-time,.plan-extra{color:var(--muted);line-height:1.55}
+.plan-grid{display:grid;grid-template-columns:1.5fr 1fr;align-items:start;gap:7%;margin:2.4rem 0 0}
+.plan-left{min-width:0;scroll-margin-top:1.2rem}
+.plan-left nav{display:flex;flex-wrap:wrap;gap:.45rem 1.4rem;border-bottom:1px solid var(--line);margin-bottom:2rem}
+.plan-left nav span{font-size:.77em;letter-spacing:.07em}
+.plan-left nav button{padding:.77rem 0}
+.plan-left nav [aria-current]{color:var(--pink);border-bottom:2px solid currentColor}
+.plan-left nav :disabled{cursor:default;color:var(--soft)}
+.plan-left h2{font-size:clamp(2rem,3.1vw,3.4rem);margin-bottom:1.5rem;outline:0}
+.plan-left .plan-sector{display:flex;align-items:center;gap:1em;justify-content:space-between}
+.plan select{padding:.74em .9em;border-radius:.65rem;background:#1a1520;border:1px solid #fff3;min-width:0;font-size:1rem}
+.plan label{cursor:pointer;line-height:1.4;display:block}
+.plan-pick,.plan-style{margin:1rem 0;display:grid;gap:.6rem}
+.plan-pick label,.plan-style label{border:1px solid var(--line);padding:.92rem 1.2rem;border-radius:.85rem;display:flex;align-items:center}
+.plan-pick label:has(:checked),.plan-style label:has(:checked){border-color:var(--pink);background:linear-gradient(110deg,#ff80c215,#bd92fc08)}
+.plan-pick label:hover,.plan-style label:hover{border-color:var(--violet)}
+.plan input[type=radio],.plan input[type=checkbox]{accent-color:var(--pink);width:1.1em;height:1.1em;margin:0 1rem 0 0;vertical-align:middle;flex-shrink:0}
+.plan b{font-weight:500;display:inline}
+.plan small{display:block;color:var(--muted);font-size:.91em}
+.plan-style{grid-template-columns:repeat(2,minmax(0,1fr))}
+.plan-style label{display:block;overflow:hidden;padding:.6rem .6rem 1rem}
+.plan-style img{border-radius:.5rem;margin-bottom:.75rem}
+.plan-style input[type=radio]{margin:0 .4rem}
+.plan aside{position:sticky;top:2.5rem;border-radius:1.7rem;border:1px solid var(--line);padding:clamp(1.45rem,3vw,3rem);background:radial-gradient(ellipse at 108% -11%,#8733796e,transparent 58%),linear-gradient(125deg,#211927,#100d18)}
+.plan-budget{font-size:clamp(2rem,2.9vw,3rem);margin:1.2rem 0 .78rem;line-height:1.08;letter-spacing:-.04em}
+.plan-extra:not(:empty){margin-top:1rem;color:var(--pink)}
+.plan-note{font-size:.92em;margin-top:1.15rem}
+.plan-sample{display:grid;gap:.6rem;margin-top:1.5rem;padding-top:1.35rem;border-top:1px solid var(--line)}
+.plan-sample a{color:var(--pink);width:fit-content}
+.plan-actions{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-top:1.6rem}
+.plan-actions .button{margin-left:auto}
+.plan #contact-form{padding:0;border:none;background:none;margin-top:1.6rem}
+.plan #contact-form textarea{min-height:17em}
+@media(max-width:900px){.plan-grid{gap:2rem;grid-template-columns:1.48fr 1fr}.plan-left nav{font-size:.9rem;gap:.8rem}}
+@media(max-width:760px){.plan-grid{display:flex;flex-direction:column;margin-top:1rem}.plan-left,.plan aside{width:100%;position:static}.plan-left nav{gap:.15rem;justify-content:space-between;font-size:clamp(.78rem,3.9vw,1rem);margin-bottom:1.25rem}.plan-left nav span{display:none}.plan-left .button{padding:.9rem 1.1rem}.plan-style b{font-size:.87rem}.plan-style input[type=radio]{margin-left:0}.plan-pick label{padding:.72rem .8rem}.plan-style{gap:.4rem}.plan-style label{padding:.38rem .38rem .8rem}.plan-left .plan-sector{flex-wrap:wrap;gap:.45rem}}

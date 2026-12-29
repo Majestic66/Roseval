@@ -42,12 +42,13 @@ export function navigation(url) {
       <div><p>La suite Roseval</p>
         ${suite.map(a=>`<a href="/#${a.id}">${mark(a,'map')}<span>${a.name}<small>${a.field}</small></span></a>`).join('')}
         <a href="/outils">Comparer les outils →</a>
+        <a href="/configurateur">Estimer un projet →</a>
       </div>
       <div><p>Découvrir</p>
-        ${[['/#sites','Sites et boutiques'],['/applications','Applications'],['/#jeux','Jeux'],['/concept','Concepts'],['/#logiciel','Lanevo'],['/#metiers','Votre métier']].map(link).join('')}
+        ${[['/#sites','Sites et boutiques'],['/applications','Applications'],['/#jeux','Jeux'],['/concept','Concepts'],['/#logiciel','Lanevo'],['/#metiers','Votre métier'],['/#studio','Le studio']].map(link).join('')}
       </div>
     </div>
-  </details>` + [['/realisations','Réalisations'],['/services','Services'],['/#studio','Le studio'],['/blog','Journal']].map(link).join('');
+  </details>` + [['/realisations','Réalisations'],['/services','Services'],['/showroom','Showroom'],['/blog','Journal']].map(link).join('');
 }
 export const shortcuts = `<div class="suite-shortcuts"><a href="#univers">La suite ${down}</a>
   ${suite.map(a=>`<a href="#${a.id}" aria-label="Découvrir Roseval ${a.name}">${mark(a,'deck')}<span>${a.name}</span></a>`).join('')}
@@ -85,14 +86,15 @@ export const suiteSection = `<section class="suite wrap" id="univers" aria-label
           <a class="button" target="_blank" rel="noopener noreferrer" href="${a.url}">Ouvrir ${a.name} ${launch}<span class="sr-only"> (nouvel onglet)</span></a>
           <a class="suite-preview" href="/suite/${a.key}-ui.webp" data-alt="${a.alt}">${expand} Voir l’interface</a>
         </div>
-        <a class="app-sheet" href="/outils/roseval-${a.key}">Découvrir les fonctions de ${a.name}</a>
+        <div class="suite-demolinks"><a class="app-sheet" href="/showroom#${a.key}">${{architect:'Personnaliser la cuisine',studio:'Monter un film',designer:'Composer une affiche'}[a.key]} →</a>
+        <a class="app-sheet" href="/outils/roseval-${a.key}">Le guide</a></div>
       </div>
     </article>`).join('')}
   </div>
-  <a class="text-link suite-guide" href="/outils">Comparer les trois outils</a>
+  <div class="suite-bottom"><a class="text-link suite-guide" href="/outils">Comparer les trois outils</a><a class="text-link suite-guide" href="/showroom#jeux">Jouer dans le showroom →</a></div>
   <dialog class="suite-dialog" aria-labelledby="suite-caption">
     <div><h3 id="suite-caption"></h3><button type="button" autofocus aria-label="Fermer l’aperçu">${close}</button></div>
     <img width="1360" height="846" alt="">
-    <a target="_blank" rel="noopener noreferrer">Ouvrir l’application ${launch}</a>
+    <a href="/outils" target="_blank" rel="noopener noreferrer">Ouvrir l’application ${launch}</a>
   </dialog>
 </section>`;

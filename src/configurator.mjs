@@ -1,0 +1,58 @@
+import {contactForm,esc} from './templates.mjs';
+export const categories=[
+ ['Site vitrine',399,1,3,'Présenter votre activité et recevoir des demandes.'],
+ ['E-commerce',900,3,6,'Vendre en ligne et gérer un catalogue.'],
+ ['Refonte de site',400,2,5,'Moderniser un site existant et ses parcours.'],
+ ['Application web',1999,5,10,'Concevoir un outil adapté à votre équipe.'],
+ ['Identité visuelle',199,1,2,'Définir un logo et un univers graphique.']
+];
+export const sectors=[
+ ['artisan','Artisanat','ap-design','AP Design'],
+ ['commerce','Commerce','yvette-est-unique','Yvette est unique'],
+ ['restaurant','Restauration','amafolia','Amafolia'],
+ ['immobilier','Immobilier','dpc-immobilier','DPC Immobilier'],
+ ['loisirs','Loisirs','lanevo','Lanevo'],
+ ['autre','Autre activité','fl-renovation','FL Rénovation']
+];
+const opts=[
+ ['seo','SEO et visibilité','+ 300 € HT',300],['brand','Identité visuelle','+ 199 € HT',199],
+ ['care','Maintenance','+ 50 € HT/mois',50],['booking','Réservation en ligne','Sur devis',0],
+ ['visual','Configurateur ou scène 3D','Sur devis',0],['sync','Connexion à un outil métier','Sur devis',0]
+];
+const styles=[['Épuré','ap-design'],['Immersif','beat-hunter'],['Coloré','helpy-express'],['Institutionnel','dpc-immobilier']];
+const steps=['Projet','Options','Style','Récapitulatif'];
+export const configurator={
+ title:'Estimation de site web et logiciel sur mesure | Roseval Design',
+ description:'Choisissez votre activité, vos fonctionnalités et votre style. Obtenez une première estimation HT, un délai indicatif et un récapitulatif à envoyer au studio.',
+ body:`<section class="wrap plan" data-plan>
+  <div class="sx-heading"><h1 class="sx-title">Votre <em>projet.</em></h1><a class="text-link" href="/contact">Contacter directement le studio →</a></div>
+  <p>Une première estimation sans inscription. Vous décidez ensuite de l’envoyer ou non.</p>
+  <noscript>Le configurateur nécessite JavaScript. <a href="/web#pricing">Consulter les tarifs.</a></noscript>
+  <div class="plan-grid" hidden><div class="plan-left">
+   <nav aria-label="Étapes du projet">${steps.map((s,i)=>'<button type="button" data-step="'+i+'"><span>0'+(i+1)+'</span> '+s+'</button>').join('')}</nav>
+   <div data-stage><h2 tabindex="-1">De quoi avez-vous besoin ?</h2>
+    <label class="plan-sector">Votre activité<select id="industry">${sectors.map(([key,label])=>'<option value="'+key+'">'+label+'</option>').join('')}</select></label>
+    <div class="plan-pick">${categories.map(([name,price,min,max,note],i)=>`<label><input type="radio" name="kind" value="${price}" data-min="${min}" data-max="${max}" ${!i?'checked':''}><span><b>${name}</b><small>${note}</small></span></label>`).join('')}</div>
+   </div>
+   <div data-stage hidden><h2 tabindex="-1">Quelles fonctionnalités ?</h2>
+    <p>Vous pouvez passer directement à l’étape suivante.</p>
+    <div class="plan-pick">${opts.map(([key,name,note,val])=>`<label><input type="checkbox" name="${key}" value="${val}"><span><b>${name}</b><small>${note}</small></span></label>`).join('')}</div>
+    <p class="plan-empty" hidden>L’identité visuelle est déjà incluse. Passez au choix de la direction graphique.</p>
+   </div>
+   <div data-stage hidden><h2 tabindex="-1">Quel style vous attire ?</h2>
+    <div class="plan-style">${styles.map(([name,slug])=>`<label><img loading="lazy" src="/portfolio/${slug}.webp" width="1600" height="900" alt=""><input type="radio" name="style"><b>${name}</b></label>`).join('')}</div>
+    <label><input type="radio" name="style" checked><b>À définir ensemble</b></label>
+   </div>
+   <div data-stage hidden><h2 tabindex="-1">Votre demande de devis</h2>
+    <p>Relisez et complétez le message avant de l’envoyer. Aucun engagement à ce stade.</p>
+    ${contactForm(categories.map(([name])=>'<option>'+esc(name)+'</option>').join(''))}
+   </div>
+   <div class="plan-actions"><button data-back class="text-link" type="button">← Retour</button><button type="button" class="button" data-next>Continuer →</button></div>
+  </div>
+  <aside><div role="status"><p class="kicker">Estimation</p><p class="plan-budget"></p><p class="plan-time"></p><p class="plan-extra"></p></div>
+   <p class="plan-note">Ordre de grandeur HT, non contractuel. Le périmètre, le calendrier et les options sur devis restent à confirmer après échange.</p>
+   <div class="plan-sample"><p>Projets à découvrir</p>${sectors.map(([key,name,slug,label])=>`<a data-sample="${key}" href="${slug==='amafolia'?'/concept#amafolia':slug==='lanevo'?'/outils/lanevo':'/realisations/'+slug}" target="_blank" rel="noopener" hidden>${label} ↗</a>`).join('')}
+   <a data-second target="_blank" rel="noopener" href="/realisations">Toutes les réalisations ↗</a></div>
+  </aside></div>
+ </section>`
+};
