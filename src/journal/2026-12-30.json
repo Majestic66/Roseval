@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-30",
+  "slug": "routeur-make-trier-demandes-groupe",
+  "category": "No-code",
+  "title": "Comment trier les demandes de groupe avec un routeur Make ?",
+  "excerpt": "Triez les demandes de groupe avec Google Forms et un routeur Make. Deux filtres, une voie de secours et quatre essais pour vérifier que chaque demande arrive au bon endroit.",
+  "image": "/journal/routeur-make-trier-demandes-groupe.webp",
+  "alt": "Boule de bowling en verre rose dans un des trois réceptacles chromés d’un trieur",
+  "tags": [
+    "routeur Make",
+    "automatisation no-code",
+    "Google Forms",
+    "Google Sheets",
+    "demandes de groupe"
+  ],
+  "summary": "Pour trier les demandes de groupe avec Make, enregistrez chaque réponse dans Google Sheets. Le routeur applique deux filtres exacts, puis une route de secours dirige les autres demandes vers l’accueil. L’équipe vérifie ensuite la disponibilité avant de confirmer un créneau.",
+  "content": "## Une fiche, une personne qui prend le relais\n\nSamedi, 17 h. Imaginez un bowling qui reçoit une demande d’anniversaire pour huit enfants, une sortie scolaire pour vingt élèves et une privatisation pour trente personnes. L’équipe anniversaire prépare un forfait, le référent groupes organise la sortie et l’accueil reprend la demande de privatisation. Le formulaire de demande peut faire ce premier tri avant même que l’équipe ouvre son planning.\n\nGardez **une ligne par demande** dans le tableau partagé. Ajoutez une colonne « À traiter par » et une colonne « Statut ». Chacun peut retrouver les demandes de son équipe, tandis que l’accueil voit l’ensemble.\n\n## Configurer un routeur Make avec deux filtres et une voie de secours\n\n1. **Collectez une catégorie à choix unique.** Dans Google Forms, proposez « Anniversaire », « Scolaire » et « Autre ». Demandez aussi une date souhaitée, un effectif et un contact. Associez le formulaire à une feuille Google Sheets depuis l’onglet « Réponses », puis ajoutez vos deux colonnes de suivi en F et G, après l’horodatage et les quatre réponses.\n\n2. **Lisez les nouvelles lignes.** Dans Make, ajoutez le module Google Sheets « Watch New Rows », choisissez l’onglet des réponses et indiquez que la première ligne contient les en-têtes. Placez ensuite un routeur derrière le module. Dans chaque branche, utilisez « Update a Row » avec le numéro de ligne fourni par le déclencheur. Choisissez la recherche « Enter manually » pour limiter la plage de colonnes à F:G. Renseignez le responsable et le statut « À rappeler ».\n\n3. **Donnez une destination à chaque cas.** Sur la première branche, filtrez la catégorie avec l’opérateur d’égalité et la valeur « Anniversaire », puis affectez la ligne à l’équipe anniversaire. Sur la deuxième, utilisez la valeur exacte « Scolaire » et affectez la ligne au référent groupes. Configurez la troisième comme route de secours (« fallback »), sans condition supplémentaire, et affectez-la à l’accueil.\n\n## Le piège des filtres qui se recouvrent\n\nMake examine les routes dans l’ordre et peut emprunter plusieurs branches si leurs conditions sont remplies. Avec « Effectif supérieur à 10 » et « Catégorie égale à Scolaire », les vingt élèves remplissent les deux conditions. Les deux branches peuvent alors modifier la même ligne. Utilisez la catégorie à choix unique pour décider qui répond et l’effectif pour préparer le rappel.\n\nGardez aussi la feuille des réponses d’un seul tenant. La documentation de Make précise qu’une ligne entièrement vide peut bloquer la lecture des suivantes avec « Watch New Rows ». Utilisez une vue filtrée pour séparer les équipes.\n\n## Quatre essais avant d’activer le scénario\n\nDans une copie du formulaire et de la feuille, envoyez trois demandes fictives, une par catégorie. Ajoutez ensuite directement dans la feuille de test une quatrième ligne horodatée avec les autres champs remplis et la catégorie vide, pour simuler un import incomplet. Réglez le point de départ sur la première ligne de données de cette feuille de test et la limite de lecture à quatre lignes minimum.\n\nLancez « Run once », puis ouvrez le détail de l’exécution. Attendez **quatre lignes sources et quatre mises à jour**. Deux lignes doivent arriver à l’accueil, une à l’équipe anniversaire et une au référent groupes. Vérifiez sur chaque ligne que les informations envoyées sont restées intactes et que le statut affiche « À rappeler ». L’équipe confirme un créneau après avoir vérifié le planning.",
+  "quiz": {
+    "question": "Le formulaire ajoute le choix « Entreprise » avant que les filtres Make soient mis à jour. Où arrive la première demande de cette catégorie ?",
+    "options": [
+      "Chez le référent groupes, dès que l’effectif dépasse dix personnes.",
+      "À l’accueil, via la route de secours.",
+      "Dans une nouvelle branche que Make crée à partir du choix « Entreprise »."
+    ],
+    "answer": 1,
+    "explanation": "Les deux filtres comparent la catégorie à « Anniversaire » et « Scolaire ». « Entreprise » ne correspond à aucun des deux, donc la route de secours met la demande dans la file de l’accueil."
+  },
+  "takeaways": [
+    "Une catégorie à choix unique permet de donner un seul responsable à chaque demande.",
+    "Une route de secours sans filtre fait remonter les catégories nouvelles ou manquantes.",
+    "Contrôlez les quatre résultats dans l’historique Make et dans la feuille avant d’activer le scénario."
+  ],
+  "relatedLinks": [
+    {
+      "url": "/blog/eviter-doubles-reservations-planning",
+      "label": "Vérifier la disponibilité d’un créneau avant de confirmer une réservation"
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://help.make.com/router",
+      "label": "Make Help Center — routeur, ordre des branches et route de secours"
+    },
+    {
+      "url": "https://help.make.com/filtering",
+      "label": "Make Help Center — conditions et opérateurs de filtrage"
+    },
+    {
+      "url": "https://apps.make.com/google-sheets-modules",
+      "label": "Make Apps Documentation — modules Google Sheets"
+    },
+    {
+      "url": "https://support.google.com/docs/answer/2917686?hl=fr",
+      "label": "Aide Google — enregistrer les réponses de Forms dans Sheets"
+    }
+  ]
+}
