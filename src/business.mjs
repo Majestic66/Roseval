@@ -78,6 +78,6 @@ export function languagePage(html,url){
   .replace('Ouvrir le menu','Open menu').replace('Retour en haut de page','Back to top')
   .replace(/<nav id="primary"[^]*?<\/nav>/,'<nav id="primary" aria-label="Main navigation"><a href="/en">Studio</a><a href="/en/services">Services</a><a href="/en/work">Work</a><a href="'+(fr||business[0][2])+'" lang="fr">Français</a></nav>')
   .replace(/class="contact-link" href="[^"]+"/,'class="contact-link" href="/en/contact"').replace('>Quote</a>','>Contact</a>')
-  .replace(/<nav aria-label="Informations">[^]*?<\/nav>/,'<nav aria-label="Information"><a href="/en/contact">Contact</a><a href="/en/web-design-for-trades">Trades</a><a href="/mentions-legales">Legal (FR)</a><a href="/politique-confidentialite">Privacy (FR)</a><button type="button" data-cookie-settings>Analytics preferences</button></nav>')
+  .replace(/<nav aria-label="Informations">[^]*?<\/nav>/,'<nav aria-label="Information"><a href="/en/contact">Contact</a><a href="/en/web-design-for-trades">Trades</a><a href="/mentions-legales">Legal (FR)</a><a href="/politique-confidentialite">Privacy (FR)</a><button type="button" data-cookie-settings>Cookie settings</button></nav>')
   .replace(/(<a class="brand"[^>]*href=")\/"/g,'$1/en"');
 }

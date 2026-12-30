@@ -1,8 +1,33 @@
-/* Only anonymous, allowlisted product events, after an explicit current consent. */
+/* Each provider requires its own current choice. No form fields in measurement calls. */
 (function(){
- const id='G-QDJWCJT2G6',key='roseval-consent';let loaded=false;
+ if(window.RosevalAnalytics)return;
+ const id='G-QDJWCJT2G6',key='roseval-consent';
+ const production=['rosevaldesign.com','www.rosevaldesign.com'].includes(location.hostname);
+ const publicPage=production && window.top===window.self;
+ const valid=value=>value==='granted'||value==='denied';
+ let loaded=false,storageBlocked=false;
  const allowed={sector_select:['sector'],sector_cta_click:['sector'],contact_click:['method'],quote_success:[],quote_start:[],kit_open:['pack'],kit_export:['pack','format']};
- function consent(){try{const value=JSON.parse(localStorage.getItem(key));return value&&Date.now()>=value.time&&Date.now()-value.time<180*864e5?value.value:null}catch{return null}}
+ function choices(){
+  if(storageBlocked)return {};
+  try{
+   const saved=JSON.parse(localStorage.getItem(key));
+   if(!valid(saved?.value)||!Number.isFinite(saved.time)||saved.time>Date.now()||Date.now()-saved.time>=180*864e5)return {};
+   // A previous choice concerned Google Analytics alone. It never grants ad measurement.
+   return {value:saved.value,ads:valid(saved.ads)?saved.ads:undefined};
+  }catch{return {}}
+ }
+ function consent(){return choices().value}
+ function clearCookies(matches){
+  let cookies;
+  try{cookies=document.cookie.split(';')}catch{return}
+  for(const cookie of cookies){
+   const name=cookie.split('=')[0].trim();
+   if(matches(name))for(const domain of ['',location.hostname,'.rosevaldesign.com']){
+    document.cookie=name+'=; Max-Age=0; path=/'+(domain?'; domain='+domain:'');
+   }
+  }
+ }
+
  function attribution(){
   const q=new URLSearchParams(location.search);
   const source=(q.get('utm_source')||'').toLowerCase();
@@ -22,34 +47,149 @@
   }catch{return undefined}
  }
  function cleanReferrer(){try{return new URL(document.referrer).origin+'/'}catch{return ''}}
- function enable(){if(consent()!=='granted'||!['rosevaldesign.com','www.rosevaldesign.com'].includes(location.hostname))return;window['ga-disable-'+id]=false;if(loaded)return;loaded=true;window.dataLayer=window.dataLayer||[];window.gtag=function(){window.dataLayer.push(arguments)};window.gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});window.gtag('js',new Date());const campaign=attribution(),ai=!campaign.campaign_source&&sourceIA();window.gtag('config',id,{...campaign,page_referrer:cleanReferrer(),...(ai?{campaign_source:ai,campaign_medium:'referral',campaign_name:'assistants'}:{}),page_location:location.origin+location.pathname,allow_google_signals:false,allow_ad_personalization_signals:false,cookie_expires:15552000,send_page_view:false});window.gtag('event','page_view',{page_location:location.origin+location.pathname,page_title:document.title});const script=document.createElement('script');script.async=true;script.src='https://www.googletagmanager.com/gtag/js?id='+id;document.head.append(script)}
- function choose(value){if(!['granted','denied'].includes(value))return;try{localStorage.setItem(key,JSON.stringify({value,time:Date.now()}))}catch{return false}document.getElementById('rv-choice')?.remove();if(value==='granted'){if(loaded)window.gtag?.('consent','update',{analytics_storage:'granted'});enable();}else{window['ga-disable-'+id]=true;window.gtag?.('consent','update',{analytics_storage:'denied'});for(const cookie of document.cookie.split(';')){const name=cookie.split('=')[0].trim();if(name.startsWith('_ga')||name==='_gid')for(const domain of ['',location.hostname,'.rosevaldesign.com'])document.cookie=name+'=; Max-Age=0; path=/'+(domain?'; domain='+domain:'')}}return true}
- function track(name,params={}){if(consent()!=='granted'||!Object.hasOwn(allowed,name))return;enable();if(!loaded)return;const safe={};for(const k of allowed[name])if(k==='sector'?['artisan','commerce','restaurant','immobilier','loisirs'].includes(params[k]):['cuisinistes','menuisiers','renovateurs','square','portrait','tall','story','wide','social','multiple','phone','email'].includes(params[k]))safe[k]=params[k];window.gtag('event',name,safe)}
- function translate(node){
-  if(document.documentElement.lang!=='en')return;
-  const dialog=node.tagName==='DIALOG';
-  node.setAttribute('aria-label','Optional analytics');
-  node.querySelector('strong,h2').textContent='Optional analytics';
-  node.querySelector('p').textContent='With your consent, Google Analytics measures visits, campaigns and quote requests. Your choice lasts six months. Change it in the footer.';
-  const link=document.createElement('a');link.href='/politique-cookies';link.textContent=' Cookie policy (FR)';link.style.color='inherit';
-  if(dialog)node.querySelector('a').textContent='Cookie policy (FR)';else node.querySelector('p').append(link);
-  node.querySelectorAll('button').forEach((b,i)=>b.textContent=['Decline','Accept','Close'][i]);
+ function enable(){if(consent()!=='granted'||!production)return;window['ga-disable-'+id]=false;if(loaded)return;loaded=true;window.dataLayer=window.dataLayer||[];window.gtag=function(){window.dataLayer.push(arguments)};window.gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});window.gtag('js',new Date());const campaign=attribution(),ai=!campaign.campaign_source&&sourceIA();window.gtag('config',id,{...campaign,page_referrer:cleanReferrer(),...(ai?{campaign_source:ai,campaign_medium:'referral',campaign_name:'assistants'}:{}),page_location:location.origin+location.pathname,allow_google_signals:false,allow_ad_personalization_signals:false,cookie_expires:15552000,send_page_view:false});window.gtag('event','page_view',{page_location:location.origin+location.pathname,page_title:document.title});const script=document.createElement('script');script.async=true;script.src='https://www.googletagmanager.com/gtag/js?id='+id;document.head.append(script)}
+
+ // ChatGPT Ads. The SDK and its attribution cookies are optional, even when GA is on.
+ let pixelStarted=false, pixelAllowed=false, pageMeasured=false, pending;
+ function setPixel(allowed){
+  if(!publicPage||pixelAllowed===allowed)return;
+  if(!allowed){
+   pixelAllowed=false;
+   // If the download is still in flight, discard queued events before it finishes.
+   if(pending && window.oaiq===pending){
+    if(pending.q.some(args=>args[1]==='page_viewed'))pageMeasured=false;
+    pending.q=pending.q.filter(args=>args[0]!=='measure');
+    if(pending.q[0]?.[0]==='consent')pending.q[0][1]=false;
+   }
+   window.oaiq?.('consent',false);
+   return;
+  }
+  if(!pixelStarted){
+   !function(w,d,s,u){
+    if(w.oaiq)return;
+    var q=function(){q.q.push(arguments)};q.q=[];w.oaiq=q;pending=q;
+    var j=d.createElement(s);j.async=1;j.src=u;
+    j.onload=()=>{pending=undefined};
+    var f=d.getElementsByTagName(s)[0];f.parentNode.insertBefore(j,f);
+   }(window,document,"script","https://bzrcdn.openai.com/sdk/oaiq.min.js");
+   window.oaiq("consent",true);
+   window.oaiq("init",{pixelId:"Czr4nbxWu8GA4fnu6FCJdm",debug:true});
+   pixelStarted=true;
+  }else window.oaiq('consent',true);
+  pixelAllowed=true;
+  if(!pageMeasured){
+   // Only the static canonical path, never the query string or a URL supplied by a visitor.
+   const canonical=document.querySelector('link[rel="canonical"]')?.href;
+   const data={type:'contents'};
+   if(canonical)data.contents=[{id:new URL(canonical).pathname,content_type:'page'}];
+   window.oaiq('measure','page_viewed',data,{opt_out:true});
+   pageMeasured=true;
+  }
  }
- function preferences(){let d=document.getElementById('kit-consent');if(!d){d=document.createElement('dialog');d.id='kit-consent';d.style.cssText='max-width:450px;width:calc(100% - 40px);padding:28px;border:1px solid #ddd;border-radius:16px;background:#fff;color:#24202f';d.innerHTML='<h2>Vos préférences statistiques</h2><p>Avec votre accord, Google Analytics mesure les visites, les campagnes, les demandes de devis et l’utilisation des outils pendant six mois. Vos photos, vos textes et vos coordonnées ne sont pas transmis.</p><p><a href="https://rosevaldesign.com/politique-cookies">En savoir plus</a></p><button data-choice="denied">Refuser</button> <button data-choice="granted">Accepter</button> <button data-close>Fermer</button>';translate(d);document.body.appendChild(d);d.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{if(choose(b.dataset.choice))d.close()});d.querySelector('[data-close]').onclick=()=>d.close()}d.showModal()}
+ function sync(){
+  if(!production)return;
+  const {value,ads}=choices();
+  if(value==='granted'){
+   if(loaded && window['ga-disable-'+id])window.gtag?.('consent','update',{analytics_storage:'granted'});
+   enable();
+  }else if(loaded||value==='denied'){
+   if(loaded && !window['ga-disable-'+id])window.gtag?.('consent','update',{analytics_storage:'denied'});
+   window['ga-disable-'+id]=true;
+   clearCookies(name=>name.startsWith('_ga')||name==='_gid');
+  }
+  try{setPixel(ads==='granted')}catch{}
+  if(publicPage && ads!=='granted')clearCookies(name=>name==='__oppref'||name==='__obref');
+ }
+ function choose(value,ads=choices().ads||'denied'){
+  if(!valid(value)||!valid(ads))return false;
+  try{localStorage.setItem(key,JSON.stringify({value,ads,time:Date.now()}))}
+  catch{
+   storageBlocked=true;
+   // Keep the site usable with tracking off when storage is disabled.
+   document.getElementById('rv-choice')?.remove();
+   sync();
+   return false;
+  }
+  storageBlocked=false;
+  sync();
+  document.getElementById('rv-choice')?.remove();
+  return true;
+ }
+ function track(name,params={}){
+  // main.js calls this only after a successful response for the contact form.
+  if(name==='quote_success' && pixelAllowed && choices().ads==='granted'){
+   try{window.oaiq('measure','lead_created',{type:'customer_action'},{opt_out:true})}catch{}
+  }
+  if(consent()!=='granted'||!Object.hasOwn(allowed,name))return;enable();if(!loaded)return;const safe={};for(const k of allowed[name])if(k==='sector'?['artisan','commerce','restaurant','immobilier','loisirs'].includes(params[k]):['cuisinistes','menuisiers','renovateurs','square','portrait','tall','story','wide','social','multiple','phone','email'].includes(params[k]))safe[k]=params[k];window.gtag('event',name,safe)}
+ const en=document.documentElement.lang==='en';
+ const t=(fr,english)=>en?english:fr;
+ const title=t('Vos choix de cookies','Cookie settings');
+ const summary=t(
+  'Avec votre accord, Google Analytics mesure l’audience et le pixel ChatGPT Ads d’OpenAI relie les pages vues et les demandes de devis envoyées à nos annonces.',
+  'With your permission, Google Analytics measures traffic and the OpenAI ChatGPT Ads pixel links page views and submitted quote requests to our ads.'
+ );
+ const duration=t('Choix valable 6 mois, modifiable en bas de page.','You can change your choice in the footer. It lasts six months.');
+ const policy='<a style="color:#ffbfe4;text-decoration:underline" href="/politique-cookies">'+t('Détails','Details (FR)')+'</a>';
+ const actions='<div style="display:flex;gap:8px"><button type="button" data-answer="denied">'+t('Tout refuser','Reject all')+'</button><button type="button" data-answer="granted">'+t('Tout accepter','Accept all')+'</button></div>';
+ function wire(node){
+  for(const button of node.querySelectorAll('[data-answer]')){
+   button.style.cssText='flex:1;cursor:pointer;background:#fff0fa;color:#291327;font:600 14px system-ui;border:0;border-radius:24px;padding:12px 8px;min-height:44px;margin:0';
+   button.onclick=()=>{
+    choose(button.dataset.answer,button.dataset.answer);
+    if(node.open)node.close();
+   };
+  }
+ }
+ function preferences(){
+  let d=document.getElementById('kit-consent');
+  if(d?.open)return;
+  if(!d){
+   d=document.createElement('dialog');
+   d.id='kit-consent';
+   d.setAttribute('aria-labelledby','rv-settings-title');
+   d.style.cssText='box-sizing:border-box;width:min(456px,calc(100% - 24px));max-height:90dvh;overflow:auto;margin:auto;padding:22px;border:1px solid #79536e;border-radius:20px;background:#191420;color:white;font:15px/1.45 Outfit,system-ui,sans-serif;text-align:left';
+   const option=(name,label,body)=>
+    '<label style="display:flex;align-items:flex-start;gap:12px;padding:14px 0;border-top:1px solid #ffffff29;font:inherit;color:inherit;cursor:pointer;margin:0">'+
+    '<input type="checkbox" name="'+name+'" style="appearance:auto;flex:none;width:20px;height:20px;margin:1px 0;padding:0;accent-color:#ffb1d6"><span><strong>'+label+'</strong><br>'+body+'</span></label>';
+   d.innerHTML='<h2 id="rv-settings-title" style="font:600 23px/1.2 Outfit,system-ui,sans-serif;margin:0 0 10px">'+title+'</h2>'+
+    '<p style="font:inherit;margin:0 0 14px">'+duration+' '+policy+'</p>'+
+    option('analytics',t('Statistiques · Google Analytics','Analytics · Google Analytics'),t('Mesurer les visites et l’utilisation du site.','Measure visits and how the site is used.'))+
+    option('ads',t('Publicité · ChatGPT Ads (OpenAI)','Advertising · ChatGPT Ads (OpenAI)'),t('Relier les pages vues et les demandes de devis envoyées à nos annonces sur ChatGPT.','Link page views and submitted quote requests to our ads on ChatGPT.'))+
+    actions+'<button type="button" data-save style="width:100%;margin:12px 0 0;background:#ffb1d6;color:#201628;border:0;border-radius:24px;padding:12px 4px;font:600 14px system-ui">'+t('Enregistrer mes choix','Save my choices')+'</button>'+
+    '<button type="button" data-close style="display:block;margin:8px auto 0;border:none;text-decoration:underline;padding:8px;color:inherit;background:transparent">'+t('Fermer sans modifier','Close without saving')+'</button>';
+   document.body.append(d);
+   wire(d);
+   d.querySelector('[data-save]').onclick=()=>{
+    const choice=name=>d.querySelector('[name="'+name+'"]').checked?'granted':'denied';
+    choose(choice('analytics'),choice('ads'));
+    d.close();
+   };
+   d.querySelector('[data-close]').onclick=()=>d.close();
+  }
+  const {value,ads}=choices();
+  d.querySelector('[name="analytics"]').checked=value==='granted';
+  d.querySelector('[name="ads"]').checked=ads==='granted';
+  d.showModal();
+ }
  function showChoice(){
-  if(['granted','denied'].includes(consent())||!['rosevaldesign.com','www.rosevaldesign.com'].includes(location.hostname)||document.getElementById('rv-choice')||window.top!==window.self)return;
+  if(!publicPage)return;
+  const {value,ads}=choices();
+  const existing=document.getElementById('rv-choice');
+  if(valid(ads)||value==='denied'){existing?.remove();return}
+  if(existing)return;
   const panel=document.createElement('aside');
   panel.id='rv-choice';
-  panel.setAttribute('aria-label','Mesure d’audience');
-  panel.style.cssText='position:fixed;inset:auto auto max(12px,env(safe-area-inset-bottom)) 12px;z-index:10001;box-sizing:border-box;width:min(380px,calc(100vw - 24px));max-height:50dvh;overflow:auto;background:#201628;color:white;border:1px solid #79536e;border-radius:20px;padding:17px;box-shadow:0 12px 48px #12041740;font:14px/1.45 system-ui;text-align:left';
-  panel.innerHTML='<strong>Statistiques facultatives</strong><p style="font:inherit;margin:6px 0 12px;color:inherit">Avec votre accord, Google Analytics mesure les visites, les campagnes et les demandes de devis. Choix valable 6 mois, modifiable en bas de page. <a style="color:#ffbfe4;text-decoration:underline" href="/politique-cookies">Détails</a></p><div style="display:flex;gap:10px"><button type="button" data-answer="denied">Refuser</button><button type="button" data-answer="granted">Accepter</button></div>';
-  for(const b of panel.querySelectorAll('button')){
-   b.style.cssText='flex:1;cursor:pointer;background:#fff0fa;color:#291327;font:600 14px system-ui;border:0;border-radius:24px;padding:12px';
-   b.onclick=()=>{if(!choose(b.dataset.answer))panel.remove()};
-  }
-  translate(panel);(document.getElementById('audience-notice') || document.body).append(panel);
+  panel.setAttribute('aria-label',title);
+  panel.style.cssText='position:fixed;inset:auto auto max(12px,env(safe-area-inset-bottom)) 12px;z-index:10001;box-sizing:border-box;width:min(390px,calc(100vw - 24px));max-height:60dvh;overflow:auto;background:#201628;color:white;border:1px solid #79536e;border-radius:20px;padding:17px;box-shadow:0 12px 48px #12041740;font:14px/1.45 system-ui;text-align:left';
+  panel.innerHTML='<strong>'+title+'</strong><p style="font:inherit;margin:6px 0 12px;color:inherit">'+summary+' '+duration+' '+policy+
+   ' <button type="button" data-cookie-settings style="font:inherit;background:none!important;border:0;padding:4px 0;color:#ffbfe4;cursor:pointer;text-decoration:underline">'+t('Personnaliser','Customize')+'</button></p>'+actions;
+  wire(panel);
+  (document.getElementById('audience-notice') || document.body).append(panel);
  }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',showChoice,{once:true});else showChoice();
+ function refresh(){sync();showChoice()}
+ window.addEventListener('storage',e=>{if(e.key===key||e.key===null)refresh()});
+ window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});
+ document.addEventListener('click',e=>{if(e.target.closest?.('[data-cookie-settings]'))preferences()});
  // Shared by the studio, journal, tools and the legacy web pages.
  document.addEventListener('click',event=>{
   const href=event.target.closest?.('a[href]')?.getAttribute('href')||'';
@@ -63,5 +203,8 @@
   started.add(form);track('quote_start');
  });
  document.addEventListener('reset',event=>started.delete(event.target));
- window.RosevalAnalytics={track,choose,preferences,enable};enable();
+ window.RosevalAnalytics={track,choose,preferences,enable};
+ sync();
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',showChoice,{once:true});
+ else showChoice();
 })();

@@ -12,9 +12,6 @@ function routeStudioBookmark() {
 }
 routeStudioBookmark();
 window.addEventListener('hashchange', routeStudioBookmark);
-document.querySelectorAll('[data-cookie-settings]').forEach(button => {
-  button.addEventListener('click', () => window.RosevalAnalytics?.preferences());
-});
 const serviceSelector = document.querySelector('#contact-form select');
 if (serviceSelector) {
   const requested = new URLSearchParams(location.search).get('besoin');

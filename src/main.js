@@ -57,7 +57,6 @@ let toastTimer;function toast(text){const el=document.querySelector('#toast');el
 const store={get(key){try{return localStorage.getItem(key)}catch{return null}},set(key,val){try{localStorage.setItem(key,val)}catch{}}};
 function openDialog(id){const d=document.querySelector(id);if(d&&!d.open)d.showModal()}
 document.querySelectorAll('[data-open-quote]').forEach(b=>b.addEventListener('click',()=>openDialog('#quote-dialog')));
-document.querySelectorAll('[data-cookie-settings]').forEach(b=>b.addEventListener('click',()=>openDialog('#cookie-dialog')));
 document.querySelectorAll('[data-close-dialog]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d){const b=d.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)d.close()}}));
 document.querySelector('#copy-email')?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText('roseval.design@gmail.com');toast('Adresse e-mail copiée')}catch{toast('roseval.design@gmail.com')}});
@@ -178,7 +177,6 @@ try{
   const field=document.querySelector('#contact-form textarea');
   if(message&&field&&!field.value){field.value=message;sessionStorage.removeItem('roseval-quote')}
 }catch{}
-document.querySelectorAll('[data-consent]').forEach(b=>b.addEventListener('click',()=>{if(window.RosevalAnalytics?.choose(b.dataset.consent)){document.querySelector('#cookie-dialog').close();toast('Préférences enregistrées')}}));
 document.querySelector('[data-share]')?.addEventListener('click',async()=>{try{if(navigator.share)await navigator.share({title:document.title,url:location.href});else{await navigator.clipboard.writeText(location.href);toast('Lien copié')}}catch{}});
 
 // Small pointer parallax; links remain ordinary links and work without JavaScript.
