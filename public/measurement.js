@@ -58,7 +58,9 @@
    // If the download is still in flight, discard queued events before it finishes.
    if(pending && window.oaiq===pending){
     if(pending.q.some(args=>args[1]==='page_viewed'))pageMeasured=false;
-    pending.q=pending.q.filter(args=>args[0]!=='measure');
+    // Collapse every queued choice to the latest refusal. A second grant
+    // followed by a withdrawal must not survive ahead of the SDK load.
+    pending.q=pending.q.filter((args,i)=>args[0]!=='measure'&&(i===0||args[0]!=='consent'));
     if(pending.q[0]?.[0]==='consent')pending.q[0][1]=false;
    }
    window.oaiq?.('consent',false);

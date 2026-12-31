@@ -72,4 +72,15 @@ assert.deepEqual(calls.filter(args=>args[0]==='measure').map(args=>args[1]),['pa
 assert(!JSON.stringify(calls).includes('private'));
 local.context.RosevalAnalytics.choose('granted','granted');
 assert.equal(local.scripts.length,0);
+// A slow SDK may still be loading when the user changes their mind twice.
+const delayed=analytics();
+const delayedApi=delayed.context.RosevalAnalytics;
+delayedApi.choose('denied','granted');
+delayedApi.track('quote_success');
+for(const choice of ['denied','granted','denied'])delayedApi.choose('denied',choice);
+const remaining=delayed.context.oaiq.q;
+assert.equal(remaining.filter(a=>a[0]==='init').length,1);
+assert.equal(remaining.filter(a=>a[0]==='measure').length,0);
+assert(!remaining.some(a=>a[0]==='consent'&&a[1]===true));
+assert.deepEqual(Array.from(remaining[0]),['consent',false]);
 console.log('PASS : Google Analytics et ChatGPT Ads indépendants, choix, retrait et événements limités.');

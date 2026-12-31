@@ -17,7 +17,28 @@ node tools/parcours/check.mjs
 
 La commande de génération produit Roseval-Conversions.html à la racine. L’ouvrir dans un navigateur local avec JavaScript activé. Garder les exports privés hors du dépôt et de public/. Le fichier HTML n’embarque que les libellés, les règles de calcul et l’interface. Tout est traité en mémoire.
 
-Le test Node exécute les scripts avec un DOM simulé, les vrais métiers et des réponses HTTP simulées. Les exemples chiffrés du test ne sont jamais intégrés au tableau. Le test complémentaire `node tools/parcours/test.mjs` nécessite Playwright et Chromium installés. Il intercepte toutes les requêtes avant navigation et utilise les modèles du site. La variable CHROMIUM permet de choisir le binaire. Les tests de parcours ne nécessitent aucun envoi à Formspree, Google ou OpenAI. Pour le contrôle général du dépôt complet, utiliser les commandes habituelles de compilation et de vérification du projet.
+Le test Node exécute les scripts avec un DOM simulé, le vrai catalogue et des réponses HTTP simulées. Les exemples chiffrés des tests restent séparés du tableau.
+
+### Tests en navigateur
+
+Les tests complémentaires utilisent Playwright, avec Chromium, Firefox ou WebKit installés localement. Les variables CHROMIUM, FIREFOX et WEBKIT permettent de préciser leurs exécutables. Exemples sous un shell compatible POSIX, après génération du tableau.
+
+```sh
+BROWSER=chromium node tools/parcours/test.mjs
+BROWSER=firefox node tools/parcours/test.mjs
+BROWSER=chromium MOBILE=1 node tools/parcours/test.mjs
+BROWSER=webkit MOBILE=1 node tools/parcours/test.mjs
+BROWSER=chromium node tools/parcours/test-retrait.mjs
+BROWSER=firefox node tools/parcours/test-retrait.mjs
+BROWSER=webkit MOBILE=1 node tools/parcours/test-retrait.mjs
+BROWSER=chromium node tools/parcours/test-dashboard.mjs
+```
+
+Le test du parcours utilise les modèles du site, le formulaire, les styles et les scripts de mesure. Il isole la maquette et le configurateur des médias et animations sans rapport avec le suivi. Un navigateur en 1 440 × 900 simule la souris, un profil en 390 × 844 simule les gestes tactiles. Les boutons de consentement sont actionnés dans le navigateur. Les essais de catalogue utilisent des clics programmatiques, un par entrée. Le test du tableau ouvre le HTML autonome et vérifie aussi le contenu du CSV exporté.
+
+Le nom de domaine habituel est simulé pour tester les protections du site. Toutes les requêtes des pages de test sont interceptées avant la navigation. Les scripts tiers sont neutralisés et les réponses du formulaire sont simulées. Les contrôles portent sur les appels produits par le site et les événements placés en attente. Ils ne mesurent ni la réception dans les comptes publicitaires et statistiques, ni le comportement d’un appareil physique.
+
+Le scénario de retrait retarde le chargement du pixel et alterne les accords depuis un autre onglet. Après un dernier refus, aucune mesure ni autorisation périmée ne doit rester en attente. Une réactivation volontaire ne doit pas rejouer le devis précédent. Le contrôle correspondant est aussi inclus dans `scripts/check-kits.mjs`.
 
 ## Données attendues
 
