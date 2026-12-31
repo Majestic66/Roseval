@@ -10,6 +10,14 @@ const preset=kinds.find(k=>label(k)===params.get('projet'));
 if(preset)preset.checked=true;
 const examples=[['fl-renovation','FL Rénovation'],['yvette-est-unique','Yvette est unique'],['ap-design','AP Design'],['immo-inspect-express','ImmoInspectExpress'],['dpc-immobilier','DPC Immobilier']];
 let step=0,previous='',intro='';
+const styleKeys=['pure','immersif','colore','institutionnel','indefini'];
+let explicitIndustry=industry.value===params.get('metier');
+function measure(step){
+ const job=!explicitIndustry?'non-precise':industry.value.startsWith('job-')?industry.value.slice(4):'secteur-'+industry.value;
+ const style=styleKeys[all('[name=style]').findIndex(n=>n.checked)];
+ try{window.RosevalAnalytics?.journey?.(form,'plan',step,job,style)}catch{}
+}
+$('[data-view-job]').addEventListener('click',()=>measure('preview'));
 function update(){
  const type=$('[name=kind]:checked'),kind=label(type),index=kinds.indexOf(type);
  for(const el of options){
@@ -49,6 +57,7 @@ refresh.type='button';refresh.className='text-link';refresh.textContent='Ajouter
 refresh.onclick=()=>{message.value=intro+message.value;previous=intro;refresh.hidden=true;message.focus()};
 message.closest('label').after(refresh);
 function show(index,move=true){
+ const back=index<step;
  step=index;
  stages.forEach((s,i)=>{s.hidden=i!==index;tabs[i].disabled=i>index;
  if(i===index)tabs[i].setAttribute('aria-current','step');else tabs[i].removeAttribute('aria-current')});
@@ -56,12 +65,20 @@ function show(index,move=true){
  $('[data-next]').hidden=index===3;
  $('[data-next]').textContent=index===2?'Relire mon message →':'Continuer →';
  update();
+ if(back)measure('back');
+ if(!back)measure(['open','options','styles','prepare'][index]);
  if(move){
   stages[index].querySelector('h2').focus({preventScroll:true});
   $('.plan-left').scrollIntoView({block:'start',behavior:'instant'});
  }
 }
-plan.addEventListener('change',e=>{if(!form.contains(e.target))update()});
+plan.addEventListener('change',e=>{
+ if(form.contains(e.target))return;
+ update();
+ if(e.target===industry){explicitIndustry=true;measure('job')}
+ else if(e.target.name==='style')measure('style');
+ else if(e.target.name==='kind')measure('project');
+});
 tabs.forEach((b,i)=>b.onclick=()=>show(i));
 $('[data-next]').onclick=()=>show(step===0&&kinds[4].checked?2:step+1);
 $('[data-back]').onclick=()=>show(step===2&&kinds[4].checked?0:step-1);

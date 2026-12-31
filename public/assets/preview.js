@@ -1,4 +1,4 @@
-// Only the explicit enquiry form sends anything. Demo choices live in memory.
+// Free text, photos and simulation answers never enter the measurement API.
 const box=document.querySelector('#apercu');
 const $=s=>box.querySelector(s);
 const editor=$('.ap-compose'),form=$('#contact-form'),message=form.elements.message;
@@ -26,6 +26,10 @@ const flows={
 };
 let catalog,normalize,job,style,tone,choice,generated='',loadJobs;
 const drafts=new Map();
+let measuredJob='non-precise';
+function measure(step){
+ try{window.RosevalAnalytics?.journey?.(form,'preview',step,measuredJob,style)}catch{}
+}
 const el=(tag,cls='',text='')=>{
  const n=document.createElement(tag);n.className=cls;n.textContent=text;return n;
 };
@@ -61,7 +65,8 @@ function filter(){
  $('.ap-jobs').scrollTop=0;
  $('[data-custom]').textContent=search.value.trim()?'Utiliser « '+search.value.trim()+' » →':'Autre activité →';
 }
-function choose(d){
+function choose(d,origin='job'){
+ measuredJob=origin==='default'?'non-precise':d.key;
  job=d;
  choice={item:d.items[0]};
  style=d.look;
@@ -76,7 +81,7 @@ function choose(d){
  showCover();
  identity();paint();home();
  pane('create');
- if(box.open)focus(sector);
+ if(box.open){focus(sector);if(origin==='job')measure('job')}
 }
 function updateTitle(){
  $('.ap-title').textContent=$('#ap-line').value.trim()||job.title;
@@ -173,6 +178,7 @@ function field(key,label,initial){
  return input;
 }
 function simulate(){
+ measure('demo');
  const f=job.flow;
  panel(flows[f][2]);
  options('item',job.items);
@@ -206,6 +212,7 @@ function simulate(){
 }
 function recap(){
  for(const input of demo.querySelectorAll('input'))if(!input.reportValidity())return;
+ measure('recap');
  const c=choice;
  panel(job.flow==='shop'?'Votre panier':'Votre récapitulatif');
  const details=[c.item,c.date&&c.date.split('-').reverse().join('/'),c.time,c.timing,
@@ -255,17 +262,17 @@ function prepare(){
  form.elements.projectType.value='Aperçu web · '+job.label;
  const status=$('.form-status');
  status.className='form-status';status.textContent='';
- pane('compose');
+ pane('compose');measure('prepare');
 }
 function setup(data){
  ({catalog,normalize}=data);
  group.add(new Option('Tous les secteurs',''));
  for(const name of new Set(catalog.map(d=>d.group)))group.add(new Option(name,name));
  for(const [key,name] of Object.entries(styles)){
-  $('.ap-styles').append(button(name,()=>{style=key;paint()}));
+  $('.ap-styles').append(button(name,()=>{if(style!==key){style=key;paint();measure('style')}}));
  }
  for(const [name,color] of Object.entries(inks)){
-  const swatch=button('',()=>{tone=name;paint()});
+  const swatch=button('',()=>{if(tone!==name){tone=name;paint();measure('color')}});
   swatch.title=name;swatch.setAttribute('aria-label',name);
   swatch.style.setProperty('--swatch',color);
   $('.ap-palette').append(swatch);
@@ -274,12 +281,16 @@ function setup(data){
 const direct=()=>location.hash.match(/^#apercu(?:\/([a-z0-9-]+))?$/);
 const pauseRose=detail=>document.dispatchEvent(new CustomEvent('roseval-preview',{detail}));
 async function openPreview(key){
- if(!box.open){box.showModal();pauseRose(true)}
+ const opening=!box.open;
+ if(opening){box.showModal();pauseRose(true)}
  try{
   loadJobs??=import('./metiers.js?v=1').then(setup);
   await loadJobs;
   if(!box.open)return;
-  if(!job||key)choose(catalog.find(d=>d.key===key)||catalog[0]);
+  const directJob=catalog.find(d=>d.key===key);
+  if(!job||key)choose(directJob||catalog[0],directJob?'direct':'default');
+  if(opening)measure('open');
+  if(directJob)measure('job');
   $('.ap-wait').hidden=true;
  }catch{
   loadJobs=null;
@@ -297,7 +308,7 @@ if(typeof box.showModal==='function'&&form.dataset.ready){
  }
  brand.oninput=city.oninput=identity;
  $('#ap-line').oninput=updateTitle;
- sector.onclick=()=>{search.value='';group.value='';filter();pane('picker')};
+ sector.onclick=()=>{search.value='';group.value='';filter();pane('picker');measure('picker')};
  search.oninput=group.onchange=filter;
  search.onkeydown=e=>{
   if(e.key==='Enter'&&!e.isComposing){
@@ -316,6 +327,7 @@ if(typeof box.showModal==='function'&&form.dataset.ready){
  $('[data-prepare]').onclick=prepare;
  $('[data-edit]').onclick=()=>{
   if(form.querySelector('[type=submit]').disabled)return;
+  measure('edit');
   if(message.value!==generated)drafts.set(job.label,message.value);
   else drafts.delete(job.label);
   pane('create');focus(sector);
@@ -329,13 +341,14 @@ if(typeof box.showModal==='function'&&form.dataset.ready){
   focus($('.ap-compose h2'));box.scrollTop=0;
  });
  box.addEventListener('close',()=>{
+  if(job)measure('close');
   pauseRose(false);
   if(direct())history.replaceState(history.state,'',location.pathname+location.search);
   if(editor.classList.contains('sent')){
    editor.classList.remove('sent');
    $('.ap-compose h2 span').hidden=false;
    $('.ap-compose h2 span:last-child').hidden=true;
-   choose(catalog[0]);
+   choose(catalog[0],'default');
   }
  });
  if(direct())openPreview(direct()[1]||new URLSearchParams(location.search).get('metier'));

@@ -96,6 +96,8 @@ for (const id of ['contact-form','newsletter-form']) {
       data.projectType='Demande d’inscription newsletter';
       data.message='Demande d’inscription volontaire à la newsletter. Consentement explicite fourni via la case cochée.';
     }
+    let ticket;
+    if(id==='contact-form')try{ticket=window.RosevalAnalytics?.beginQuote?.(form)}catch{}
     submit.disabled=true;
     status.className='form-status';
     status.textContent=en?'Sending…':'Envoi en cours…';
@@ -111,7 +113,7 @@ for (const id of ['contact-form','newsletter-form']) {
         if(result?.ok===false||result?.errors?.length)throw Error('Submission rejected');
       }else if(response.status!==204)throw Error('Unexpected response');
       if(id==='contact-form') {
-        try{window.RosevalAnalytics?.track('quote_success')}catch{}
+        try{window.RosevalAnalytics?.track('quote_success',ticket)}catch{}
       }
       const updated=Object.fromEntries(new FormData(form));
       if(JSON.stringify(values)===JSON.stringify(updated)){
@@ -121,6 +123,7 @@ for (const id of ['contact-form','newsletter-form']) {
       status.classList.add('success');
       status.textContent=en?'Thank you. Your request was sent successfully.':id==='newsletter-form'?'Votre demande d’inscription a été transmise à Antonny.':form.closest('#apercu')?'Votre demande a bien été envoyée. Je vous réponds sous 24 h.':'Merci ! Votre demande a bien été envoyée. Je vous réponds sous 24 h.';
     }catch{
+      if(ticket)try{window.RosevalAnalytics?.quoteError?.(ticket)}catch{}
       status.classList.add('error');
       status.textContent=en?'We could not confirm delivery. Your message is still here. Please email roseval.design@gmail.com.':'L’envoi n’a pas pu être confirmé. Vos informations restent dans le formulaire. Contactez-moi à roseval.design@gmail.com ou au +33 6 68 39 98 99.';
     }finally{

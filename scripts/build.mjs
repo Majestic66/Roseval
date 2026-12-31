@@ -1,3 +1,4 @@
+import {measurementSource} from './measurement.mjs';
 import {sectorRoutes,englishRoutes} from '../src/business.mjs';
 import {suite} from '../src/suite.mjs';
 import {isEditorialPage, studioPage, studioRoutes} from '../src/studio.mjs';
@@ -9,6 +10,7 @@ import fs from 'node:fs/promises';import path from 'node:path';import {build,tra
 import {fullHome,page,data,journal,article,esc} from '../src/templates.mjs';
 await fs.rm('dist',{recursive:true,force:true});
 await fs.mkdir('dist/assets',{recursive:true});await fs.cp('public','dist',{recursive:true,filter:src=>!['public/kits','public/roseval-plus','public/suite/assistant.svg','public/suite/assistant-ui.webp'].includes(src)});
+await fs.writeFile('dist/measurement.js',await measurementSource());
 await fs.mkdir('dist/assets/type',{recursive:true});
 for (const suffix of ['.woff2','-LICENSE.txt']) {
   const name='cormorant-garamond'+suffix;

@@ -89,6 +89,7 @@
  function sync(){
   if(!production)return;
   const {value,ads}=choices();
+  if(value!=='granted')clearJourney();
   if(value==='granted'){
    if(loaded && window['ga-disable-'+id])window.gtag?.('consent','update',{analytics_storage:'granted'});
    enable();
@@ -115,18 +116,92 @@
   document.getElementById('rv-choice')?.remove();
   return true;
  }
+ // Each distinct configuration is counted once per page until a confirmed quote.
+ // Only public catalog keys are injected at build time. Fail closed on raw sources.
+ const jobs=new Set(/* catalog.keys */[]);
+ const paths={
+  preview:['open','picker','job','style','color','demo','recap','prepare','edit','close'],
+  plan:['open','job','project','options','styles','style','prepare','back','preview']
+ };
+ const sectors=['artisan','commerce','restaurant','immobilier','loisirs','autre'];
+ const styles={preview:['maison','pure','cinema','pulse'],plan:['pure','immersif','colore','institutionnel','indefini']};
+ let seen=new Map(),pendingForms=new WeakMap();
+ function clearJourney(){
+  seen=new Map();
+  pendingForms=new WeakMap();
+ }
+ function context(path,job,style){
+  if(!publicPage||consent()!=='granted'){clearJourney();return}
+  if(typeof path!=='string'||!Object.hasOwn(paths,path)||!styles[path].includes(style))return;
+  const sector=path==='plan'&&sectors.some(s=>job==='secteur-'+s);
+  if(!jobs.has(job)&&job!=='non-precise'&&!sector)return;
+  return {rv_path:path,rv_job:job,rv_style:style};
+ }
+ function emit(step,data){
+  if(!publicPage||consent()!=='granted')return;
+  enable();
+  if(loaded)window.gtag('event','rv_'+step,{...data});
+ }
+ function mark(step,data){
+  const key=JSON.stringify(data);
+  if(!seen.has(key))seen.set(key,new Set());
+  const steps=seen.get(key);
+  for(const name of ['engage',step]){
+   if(steps.has(name))continue;
+   steps.add(name);
+   emit(name,data);
+  }
+ }
+ function journey(form,path,step,job,style){
+  try{
+   const data=context(path,job,style);
+   if(!data||!paths[path].includes(step))return;
+   if(step==='prepare')pendingForms.set(form,data);
+   if(step==='edit'||step==='back'||step==='job'||step==='style')pendingForms.delete(form);
+   if(['open','close','picker'].includes(step))emit(step,data);
+   else mark(step,data);
+  }catch{} // A measurement failure must never interrupt the preview.
+ }
+ // Snapshot before fetch. Neither a changed draft nor a later consent can
+ // reattribute the response. The token stays in memory and is never exported.
+ const tickets=new WeakMap();
+ function beginQuote(form){
+  const data=pendingForms.get(form);
+  if(!data||!context(data.rv_path,data.rv_job,data.rv_style))return;
+  const token={};
+  tickets.set(token,{data,epoch:seen});
+  emit('submit',data);
+  return token;
+ }
+ function finishQuote(token){
+  const ticket=tickets.get(token);
+  tickets.delete(token);
+  if(ticket?.epoch===seen&&consent()==='granted')return ticket.data;
+ }
+ function quoteError(token){
+  const data=finishQuote(token);
+  if(data)emit('error',data);
+ }
  function track(name,params={}){
   // main.js calls this only after a successful response for the contact form.
   if(name==='quote_success' && pixelAllowed && choices().ads==='granted'){
    try{window.oaiq('measure','lead_created',{type:'customer_action'},{opt_out:true})}catch{}
   }
-  if(consent()!=='granted'||!Object.hasOwn(allowed,name))return;enable();if(!loaded)return;const safe={};for(const k of allowed[name])if(k==='sector'?['artisan','commerce','restaurant','immobilier','loisirs'].includes(params[k]):['cuisinistes','menuisiers','renovateurs','square','portrait','tall','story','wide','social','multiple','phone','email'].includes(params[k]))safe[k]=params[k];window.gtag('event',name,safe)}
+  if(consent()!=='granted'||!Object.hasOwn(allowed,name))return;
+  enable();
+  if(!loaded)return;
+  const attribution=name==='quote_success'?finishQuote(params):undefined;
+  if(attribution)clearJourney();
+  const safe=attribution?{...attribution}:{};
+  for(const k of allowed[name])if(k==='sector'?['artisan','commerce','restaurant','immobilier','loisirs'].includes(params[k]):['cuisinistes','menuisiers','renovateurs','square','portrait','tall','story','wide','social','multiple','phone','email'].includes(params[k]))safe[k]=params[k];
+  window.gtag('event',name,safe);
+ }
  const en=document.documentElement.lang==='en';
  const t=(fr,english)=>en?english:fr;
  const title=t('Vos choix de cookies','Cookie settings');
  const summary=t(
-  'Avec votre accord, Google Analytics mesure l’audience et le pixel ChatGPT Ads d’OpenAI relie les pages vues et les demandes de devis envoyées à nos annonces.',
-  'With your permission, Google Analytics measures traffic and the OpenAI ChatGPT Ads pixel links page views and submitted quote requests to our ads.'
+  'Avec votre accord, Google Analytics mesure les visites et les étapes du configurateur (métier et style). Le pixel ChatGPT Ads d’OpenAI relie les pages vues et les demandes de devis envoyées à nos annonces.',
+  'With your permission, Google Analytics measures visits and configurator steps (business and style). The OpenAI ChatGPT Ads pixel links page views and submitted quote requests to our ads.'
  );
  const duration=t('Choix valable 6 mois, modifiable en bas de page.','You can change your choice in the footer. It lasts six months.');
  const policy='<a style="color:#ffbfe4;text-decoration:underline" href="/politique-cookies">'+t('Détails','Details (FR)')+'</a>';
@@ -153,7 +228,7 @@
     '<input type="checkbox" name="'+name+'" style="appearance:auto;flex:none;width:20px;height:20px;margin:1px 0;padding:0;accent-color:#ffb1d6"><span><strong>'+label+'</strong><br>'+body+'</span></label>';
    d.innerHTML='<h2 id="rv-settings-title" style="font:600 23px/1.2 Outfit,system-ui,sans-serif;margin:0 0 10px">'+title+'</h2>'+
     '<p style="font:inherit;margin:0 0 14px">'+duration+' '+policy+'</p>'+
-    option('analytics',t('Statistiques · Google Analytics','Analytics · Google Analytics'),t('Mesurer les visites et l’utilisation du site.','Measure visits and how the site is used.'))+
+    option('analytics',t('Statistiques · Google Analytics','Analytics · Google Analytics'),t('Mesurer les visites et les étapes des maquettes et du configurateur, avec le métier et le style affichés, sans les textes saisis.','Measure visits, preview and configurator steps, including business and style, without free text.'))+
     option('ads',t('Publicité · ChatGPT Ads (OpenAI)','Advertising · ChatGPT Ads (OpenAI)'),t('Relier les pages vues et les demandes de devis envoyées à nos annonces sur ChatGPT.','Link page views and submitted quote requests to our ads on ChatGPT.'))+
     actions+'<button type="button" data-save style="width:100%;margin:12px 0 0;background:#ffb1d6;color:#201628;border:0;border-radius:24px;padding:12px 4px;font:600 14px system-ui">'+t('Enregistrer mes choix','Save my choices')+'</button>'+
     '<button type="button" data-close style="display:block;margin:8px auto 0;border:none;text-decoration:underline;padding:8px;color:inherit;background:transparent">'+t('Fermer sans modifier','Close without saving')+'</button>';
@@ -199,11 +274,14 @@
  const started=new WeakSet();
  document.addEventListener('input',event=>{
   const form=event.target.closest?.('#contact-form');
-  if(!form||event.target.name==='_gotcha'||started.has(form)||consent()!=='granted')return;
+  if(!form||event.target.name==='_gotcha'||consent()!=='granted')return;
+  const data=pendingForms.get(form);
+  if(data)try{mark('form',data)}catch{}
+  if(started.has(form))return;
   started.add(form);track('quote_start');
  });
  document.addEventListener('reset',event=>started.delete(event.target));
- window.RosevalAnalytics={track,choose,preferences,enable};
+ window.RosevalAnalytics={track,choose,preferences,enable,journey,beginQuote,quoteError};
  sync();
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',showChoice,{once:true});
  else showChoice();

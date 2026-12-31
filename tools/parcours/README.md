@@ -1,0 +1,59 @@
+# Roseval · Suivi des maquettes et du configurateur
+
+Base de travail du 31 décembre 2026, commit 4926f02af15e583837a19255d07f43fd4d7fb5c3. Le catalogue introduit par a8d4de2e contient 300 métiers, 25 familles, 15 simulations et une entrée générique. L’accueil propose quatre styles. Le configurateur propose son propre choix de styles. Seul « Épuré » est commun aux deux listes.
+
+Auparavant, la première saisie et la confirmation de devis étaient mesurées globalement. Elles ne suffisent pas à retrouver les étapes ni le métier. Aucun historique segmenté n'est intégré à cet outil.
+
+## Vérification locale
+
+Depuis la racine du dépôt, avec Node 22 ou plus récent, sans identifiant ni accès à GA4.
+
+```sh
+node scripts/check-kits.mjs
+node scripts/check-quote.mjs
+node tools/parcours/build.mjs
+node tools/parcours/check.mjs
+```
+
+La commande de génération produit Roseval-Conversions.html à la racine. L’ouvrir dans un navigateur local avec JavaScript activé. Garder les exports privés hors du dépôt et de public/. Le fichier HTML n’embarque que les libellés, les règles de calcul et l’interface. Tout est traité en mémoire.
+
+Le test Node exécute les scripts avec un DOM simulé, les vrais métiers et des réponses HTTP simulées. Les exemples chiffrés du test ne sont jamais intégrés au tableau. Le test complémentaire `node tools/parcours/test.mjs` nécessite Playwright et Chromium installés. Il intercepte toutes les requêtes avant navigation et utilise les modèles du site. La variable CHROMIUM permet de choisir le binaire. Les tests de parcours ne nécessitent aucun envoi à Formspree, Google ou OpenAI. Pour le contrôle général du dépôt complet, utiliser les commandes habituelles de compilation et de vérification du projet.
+
+## Données attendues
+
+Aucune modification de compte n’est incluse. Avant une éventuelle mise en service, prévoir trois dimensions GA4 de portée événement avec le même nom et le même paramètre.
+
+| Paramètre | Valeurs |
+| --- | --- |
+| rv_path | preview pour la maquette ou plan pour le configurateur |
+| rv_job | Clé du catalogue, autre-activite pour un texte libre, non-precise pour le choix initial, secteur-* pour un secteur générique |
+| rv_style | maison, pure, cinema, pulse, immersif, colore, institutionnel ou indefini |
+
+La compilation injecte les clés publiques depuis metiers.js dans dist/measurement.js. Le fichier source servi sans compilation ne reconnaît pas les clés des métiers. Les événements supplémentaires nécessitent une page de production de premier niveau et un accord statistique en cours. Aucun stockage du parcours ni identifiant supplémentaire. Le refus et le retrait ne déclenchent aucun rattrapage.
+
+| Événement | Action |
+| --- | --- |
+| rv_open, rv_picker, rv_close | Ouverture, consultation du sélecteur, fermeture. Une fermeture peut suivre une réussite. |
+| rv_engage | Première interaction ou arrivée directe sur un métier identifié, par combinaison dans la page |
+| rv_job, rv_style, rv_color | Métier ciblé, style ou couleur modifiés |
+| rv_demo, rv_recap | Simulation commencée et récapitulatif valide, sans envoi |
+| rv_project, rv_options, rv_styles, rv_preview, rv_back | Projet modifié, options affichées, étape style, lien vers la maquette et retour dans le configurateur |
+| rv_prepare, rv_edit, rv_form | Message préparé, retour à la maquette et première saisie dans le formulaire |
+| rv_submit, rv_error | Tentative après validation et absence de confirmation, y compris si le réseau échoue |
+| quote_success | Événement existant enrichi après réponse acceptée. Ne pas additionner avec lead_created. |
+
+Le contexte est figé au départ de la requête. Toute autre demande de contact conserve son suivi général. Les paramètres du parcours ne transitent pas par le pixel. Son consentement indépendant, ses événements page_viewed et lead_created et les paramètres existants sont conservés. Le formulaire ne reçoit aucun champ supplémentaire.
+
+## Lecture du tableau
+
+Importer un seul CSV ou TSV agrégé sur une période, sans sous-totaux ni lignes répétées. Dans une exploration à plat, inclure le nom de l’événement, les trois dimensions ci-dessus, le pays et la région si disponibles, et le nombre d’événements. Conserver les événements rv_* et quote_success. Vérifier les limites d’export, la période et les éventuels seuils de confidentialité. En-tête conseillé en cas de renommage des colonnes.
+
+```csv
+eventName,rv_path,rv_job,rv_style,country,region,eventCount
+```
+
+Le nom de l’événement, rv_path et le nombre d’événements sont indispensables. Les colonnes de métier, style et géographie peuvent manquer. Pour le Québec il faut à la fois le Canada et une région Québec ou QC. La géographie de l’export n’indique ni la langue, ni la résidence, ni le ciblage de l’annonce. Aucun rapprochement avec la ville ou le texte saisi.
+
+Le taux correspond aux devis confirmés attribués divisés par les configurations engagées dans la sélection. Les étapes sont dédoublonnées par combinaison parcours, métier et style jusqu’à confirmation ou rechargement, sauf ouvertures, sélecteur, fermetures, tentatives et erreurs. Un même visiteur peut essayer plusieurs configurations. La simulation et certaines étapes sont facultatives. Les deux pages sont indépendantes.
+
+Une valeur absente reste indisponible. Un zéro explicite est conservé. Sans dénominateur positif, sans numérateur ou si les confirmations dépassent les configurations, le taux est masqué. Une période qui coupe une visite ou un export incomplet peut fausser les comparaisons. Ne pas interpréter le taux comme une probabilité individuelle ni comme une conversion publicitaire.

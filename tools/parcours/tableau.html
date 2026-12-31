@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Roseval Design · Parcours et conversions</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 86% 0%,#3e213c,transparent 47%),#110e18;color:#faf7fd;font:15px/1.5 system-ui,sans-serif;min-height:100vh}
+main{width:min(1200px,93%);margin:auto;padding:28px 0 56px}
+header,.bar,.load,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #fff2;padding-bottom:19px;color:#c6bbcf;font-size:13px}
+b.logo{font:italic 600 30px Georgia;color:white;letter-spacing:-2px}em,.pink,summary,code{color:#ffb1d6}
+h1{font:400 clamp(38px,5vw,68px)/1.07 Georgia;letter-spacing:-.04em;margin:40px 0 6px}
+p{color:#cdc3d4;margin:8px 0 16px}button,select,.primary{font:inherit;background:#211b2c;color:inherit;padding:11px 15px;border:1px solid #55445d;border-radius:12px;cursor:pointer;max-width:100%}
+button:disabled,select:disabled{opacity:.55;cursor:default}
+.primary,button[aria-pressed=true]{background:#ffc0da;border-color:#ffc0da;color:#291326;font-weight:650}
+:focus-visible,.primary:focus-within{outline:2px solid #fff;outline-offset:3px}
+#file{width:1px;height:1px;position:absolute;opacity:0}
+.load{justify-content:flex-start;padding:12px 0 16px}#status{color:#decde3;font-size:14px;overflow-wrap:anywhere}
+.cards,.filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px auto}
+article,.panel,details{border:1px solid #ffffff1f;border-radius:18px;background:#201a29db}
+article{padding:18px;color:#d4cbdd}strong{display:block;color:white;font:500 36px/1.3 system-ui;letter-spacing:-.04em;margin-top:8px}
+article:last-child strong{color:#ffb2da}.panel,details{padding:20px}nav{justify-content:flex-start;gap:6px}nav button{padding:8px 13px;border-radius:24px}
+.filters label{color:#c9bacf;font-size:13px}select{display:block;width:100%;margin-top:5px;font-size:15px;color:white}
+.scroll{overflow:auto;max-height:62vh;border-radius:10px}table{width:100%;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+th,td{text-align:right;white-space:nowrap;padding:14px 12px;border-bottom:1px solid #ffffff17}
+th{font-size:13px;font-weight:500;position:sticky;top:0;background:#34293e;color:#e5dbe9}
+td:first-child,th:first-child{text-align:left;white-space:normal;min-width:145px}td:last-child{color:#ffc1e1;font-weight:650}
+td.blank{text-align:center;padding:44px 8px;font-weight:400;color:#d6c6df}
+details{margin-top:16px;background:#191420}summary{cursor:pointer}code{overflow-wrap:anywhere}
+.small{font-size:13px;margin:15px 0 0;color:#bfb0c9}h2{font-size:17px;margin:20px 0 8px}
+#steps{display:flex;gap:8px;flex-wrap:wrap}#steps span{background:#33293c;border-radius:10px;padding:8px 12px}
+@media(max-width:720px){.cards,.filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}article,.panel,details{padding:12px}article{font-size:13px}strong{font-size:28px}nav button{font-size:14px}select{padding:9px 5px}main{padding-top:16px}h1{margin-top:26px}header{font-size:12px}th,td{font-size:13px;padding:12px 9px}}
+</style>
+<main>
+<header><b class="logo">roseval<span class="pink">.</span></b><span>Analyse privée &nbsp; / &nbsp; Hors ligne</span></header>
+<h1>Du premier essai <em>au devis.</em></h1>
+<p>Compare les maquettes et le configurateur sur la période de ton export Google Analytics.</p>
+<div class="load"><label class="primary">Importer un CSV<input id="file" type="file" accept=".csv,.tsv,text/csv"></label><button id="clear" disabled>Effacer</button><span id="status" role="status">Aucune donnée importée</span></div>
+<div class="cards">
+<article>Configurations<strong id="engage">—</strong></article>
+<article>Messages préparés<strong id="prepare">—</strong></article>
+<article>Devis envoyés<strong id="success">—</strong></article>
+<article>Taux de conversion<strong id="rate">—</strong></article>
+</div>
+<section class="panel">
+<div class="bar"><nav aria-label="Regrouper par">
+<button data-key="job" aria-pressed="true">Métier</button><button data-key="style">Style</button><button data-key="market">Marché</button><button data-key="cross">Vue croisée</button></nav>
+<button id="save" disabled>Exporter la vue ↓</button></div>
+<div class="filters">
+<label>Parcours<select id="path"></select></label><label>Métier<select id="job"></select></label><label>Style<select id="style"></select></label><label>Marché<select id="market"></select></label>
+</div>
+<div class="scroll"><table><thead id="head"></thead><tbody id="body"></tbody></table></div>
+<p class="small">Devis confirmés ÷ configurations engagées. Un tiret indique une valeur absente ou un taux non calculable. Les simulations sont facultatives. Fais défiler le tableau pour voir toutes les colonnes.</p>
+<div id="detail" hidden><h2>Étapes observées</h2><div id="steps"></div></div>
+</section>
+<details><summary>Préparer le fichier Google Analytics et lire les résultats</summary>
+<p>Après activation du suivi sur le site, utiliser les dimensions personnalisées de portée événement <code>rv_path</code>, <code>rv_job</code> et <code>rv_style</code>. Exporter une table plate, sans totaux ni sous-totaux, avec le nom et le nombre d’événements. Inclure tous les événements <code>rv_*</code> et <code>quote_success</code>. Les devis sans parcours identifié sont exclus.</p>
+<p>En-tête CSV conseillé<br><code>eventName,rv_path,rv_job,rv_style,country,region,eventCount</code></p>
+<p>Pays et région sont facultatifs. Le Québec nécessite le Canada et une région explicitement québécoise. Le pays seul ne renseigne ni la langue ni le marché visé par une annonce. Une localisation absente reste inconnue.</p>
+<p>Une configuration correspond à un couple métier et style utilisé dans un parcours sur une page, jusqu’au prochain devis confirmé. Changer de style peut donc créer une seconde configuration. Les ouvertures seules ne comptent pas. Une nouvelle tentative après un échec peut ajouter un envoi. Les taux décrivent des événements agrégés sur la période, sans identification des visiteurs. Vérifier les petits volumes et les exports tronqués avant toute décision.</p>
+<p>Le fichier reste en mémoire sur cet appareil. Effacer ou fermer la page supprime les données importées.</p></details>
+</main>
+<script>
+'use strict';
+const jobs=/* DATA */;
+/* ENGINE */
+const $=id=>document.getElementById(id);
+const filters=['path','job','style','market'],tabs=document.querySelectorAll('[data-key]');
+const count=n=>n==null?'—':n.toLocaleString('fr-FR');
+const pct=n=>n==null?'—':n.toLocaleString('fr-FR',{style:'percent',maximumFractionDigits:2});
+const cols=['rv_engage','rv_demo','rv_recap','rv_prepare','rv_form','rv_submit','rv_error','quote_success'];
+let rows=[],group='job',view=[],version=0;
+function line(parent,values,tag){
+ const tr=parent.insertRow();
+ for(const value of values){
+  const cell=document.createElement(tag);cell.textContent=value;tr.append(cell);
+ }
+ return tr;
+}
+function draw(){
+ const selected=rows.filter(row=>filters.every(k=>!$(k).value||$(k).value===row[k]));
+ const total=summarize(selected,'all')[0]||{};
+ $('engage').textContent=count(total.rv_engage);$('prepare').textContent=count(total.rv_prepare);
+ $('success').textContent=count(total.quote_success);$('rate').textContent=pct(total.rate);
+ $('head').replaceChildren();$('body').replaceChildren();
+ for(const b of tabs)b.setAttribute('aria-pressed',String(b.dataset.key===group));
+ const label={job:'Métier',style:'Style',market:'Marché',cross:'Métier · style · marché · parcours'}[group];
+ view=[[label,...cols.map(c=>steps[c]),'Conversion']];
+ line($('head'),view[0],'th');
+ const groups=summarize(selected,group).sort((a,b)=>(b.rv_engage||0)-(a.rv_engage||0)||a.name.localeCompare(b.name,'fr'));
+ for(const d of groups){
+  line($('body'),[d.name,...cols.map(c=>count(d[c])),pct(d.rate)],'td');
+  view.push([d.name,...cols.map(c=>d[c]??''),d.rate==null?'':pct(d.rate)]);
+ }
+ if(!groups.length){
+  const cell=line($('body'),[rows.length?'Aucun résultat pour ces filtres.':'Importe un export GA4 pour afficher les conversions.'],'td').cells[0];
+  cell.colSpan=view[0].length;cell.className='blank';
+ }
+ $('clear').disabled=!rows.length;$('save').disabled=!groups.length;
+ $('detail').hidden=!groups.length;$('steps').replaceChildren();
+ for(const [k,v] of Object.entries(steps))if(total[k]!=null){
+  const span=document.createElement('span');span.textContent=v+' · '+count(total[k]);$('steps').append(span);
+ }
+}
+function load(data,msg){
+ rows=data;
+ for(const k of filters){
+  const options=[...new Set(rows.map(r=>r[k]))].sort((a,b)=>a.localeCompare(b,'fr'));
+  $(k).replaceChildren(new Option('Tous',''),...options.map(n=>new Option(n,n)));
+  $(k).disabled=!options.length;
+ }
+ $('status').textContent=msg;draw();
+}
+for(const b of tabs)b.onclick=()=>{group=b.dataset.key;draw()};
+for(const k of filters)$(k).onchange=draw;
+$('file').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ const current=++version;
+ e.target.value='';
+ try{
+  if(file.size>12000000)throw Error('Fichier trop volumineux. Limite de 12 Mo.');
+  const result=parseCSV(await file.text(),jobs);
+  if(current===version)load(result.rows,file.name+' · '+result.rows.length+' lignes retenues · '+result.ignored+' ignorées');
+ }catch(err){if(current===version)load([],err.message)}
+};
+$('clear').onclick=()=>{version++;load([],'Aucune donnée importée')};
+$('save').onclick=()=>{
+ const body=view.map(r=>r.map(c=>'"'+String(c).replaceAll('"','""')+'"').join(';')).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF',body],{type:'text/csv;charset=utf-8'}));
+ a.download='Roseval-'+group+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+load([],'Aucune donnée importée');
+</script>
+</html>

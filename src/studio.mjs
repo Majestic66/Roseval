@@ -429,7 +429,7 @@ export function studioPage({url,title,description,body,schema=[],noindex=false})
     credits:body.includes('/assets/toulouse-garonne.webp') ? credits : '', robots:noindex?'noindex, follow':'index, follow, max-image-preview:large',
     title:esc(title), description:esc(description),canonical,body:editorial ? content.replaceAll('href="/web#contact"', 'href="/contact"').replaceAll('href="/web#about"', 'href="/#studio"').replaceAll('href="/web#portfolio"', 'href="/realisations"').replaceAll('href="/web"', 'href="/"') : content,
     layout:url==='/'?'front':editorial?'case editorial':url.startsWith('/realisations/')?'case':'inner',
-    extraHead:url==='/' ? entry+'<link rel="stylesheet" href="/assets/preview.css?v=2"><script type="module" src="/assets/main.js?v=brief-6"></script><script type="module" src="/assets/preview.js?v=2"></script><link rel="stylesheet" href="/suite/suite.css"><script type="module" src="/suite/suite.js?v=3"></script><link rel="stylesheet" href="/lanevo/section.css"><script type="module" src="/lanevo/gallery.js"></script><link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/type/cormorant-garamond.woff2">' : (url==='/blog'||url.startsWith('/blog/'))?'<link rel="stylesheet" href="/journal-roseval.css"><script type="module" src="/journal-roseval.js?v=2"></script>':url==='/contact'?'<script type="module" src="/assets/main.js?v=brief-6"></script>':'',
+    extraHead:url==='/' ? entry+'<link rel="stylesheet" href="/assets/preview.css?v=2"><script type="module" src="/assets/main.js?v=brief-7"></script><script type="module" src="/assets/preview.js?v=3"></script><link rel="stylesheet" href="/suite/suite.css"><script type="module" src="/suite/suite.js?v=3"></script><link rel="stylesheet" href="/lanevo/section.css"><script type="module" src="/lanevo/gallery.js"></script><link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/type/cormorant-garamond.woff2">' : (url==='/blog'||url.startsWith('/blog/'))?'<link rel="stylesheet" href="/journal-roseval.css"><script type="module" src="/journal-roseval.js?v=2"></script>':url==='/contact'?'<script type="module" src="/assets/main.js?v=brief-7"></script>':'',
     graph:JSON.stringify({'@context':'https://schema.org','@graph':graph}).replaceAll('<','\\u003c'),
     navigation:navigation(url)
   };
@@ -445,8 +445,8 @@ export function studioPage({url,title,description,body,schema=[],noindex=false})
   }
   if(url==='/showroom'||url==='/configurateur'){
     fields.extraHead+='<link rel="stylesheet" href="/showroom/style.css?v=1">';
-    fields.extraHead+=url==='/showroom'?'<script type="module" src="/showroom/run.js?v=1"></script>':'<link rel="stylesheet" href="/showroom/config.css?v=brief2"><script type="module" src="/showroom/config.js?v=brief3"></script>';
+    fields.extraHead+=url==='/showroom'?'<script type="module" src="/showroom/run.js?v=1"></script>':'<link rel="stylesheet" href="/showroom/config.css?v=brief2"><script type="module" src="/showroom/config.js?v=brief4"></script>';
   }
-  if(url==='/configurateur'||url==='/en/contact') fields.extraHead+='<script type="module" src="/assets/main.js?v=brief-6"></script>';
+  if(url==='/configurateur'||url==='/en/contact') fields.extraHead+='<script type="module" src="/assets/main.js?v=brief-7"></script>';
   return languagePage(localize(shell.replace(/{{(\w+)}}/g,(_,key)=>fields[key]),url),url);
 }
