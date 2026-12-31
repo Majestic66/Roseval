@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-31",
+  "slug": "texte-alternatif-image-ia",
+  "category": "IA",
+  "title": "Comment rédiger le texte alternatif d’une image avec l’IA ?",
+  "excerpt": "Rédigez des textes alternatifs utiles avec l’IA. Un exemple de fauteuil restauré et trois vérifications pour garder le bon détail, au bon endroit.",
+  "image": "/journal/texte-alternatif-image-ia.webp",
+  "alt": "Fauteuil en verre rose dont les bandes chromées de l’assise s’alignent avec celles du dossier",
+  "tags": [
+    "texte alternatif image",
+    "attribut alt",
+    "accessibilité web",
+    "IA générative",
+    "SEO des images"
+  ],
+  "summary": "Utilisez l’IA pour proposer une première formulation du texte alternatif. Donnez-lui le rôle de l’image dans la page et relisez le résultat avec la photo sous les yeux. Une photo informative appelle une description utile, une image décorative peut garder un attribut alt vide et une image qui sert seule de lien doit annoncer sa destination.",
+  "content": "## Pourquoi le même fauteuil peut avoir trois textes alternatifs\n\nImaginez une tapissière qui publie un fauteuil rayé restauré. Elle veut montrer que les rayures du dossier se prolongent sur l’assise. Un brouillon du type « Fauteuil vintage en lin haut de gamme » laisse de côté le travail visible et suppose une matière. Sur la page de réalisation, écrivez par exemple **« Les rayures bleues du dossier se prolongent dans l’alignement de celles de l’assise. »**\n\nSur une page où cette photo sert uniquement de décor, utilisez un attribut **alt vide**. Si la même vignette est le seul contenu d’un lien vers cette réalisation, donnez plutôt la destination, par exemple **« Voir la restauration du fauteuil rayé »**. Si le lien contient déjà ce libellé en texte, évitez de le faire lire deux fois.\n\n## Le prompt à donner à l’IA avec chaque photo\n\n1. **Expliquez le rôle de l’image.** Ici, la photo documente une finition sur une page de réalisation. Indiquez aussi ce que la légende ou le texte voisin explique déjà.\n\n2. **Demandez une proposition courte.** Essayez : « Propose une phrase pour le texte alternatif de cette photo. Elle illustre l’alignement des rayures dans une fiche de restauration. Décris le détail visible qui aide à comprendre ce travail. Signale à part tout détail incertain. » Travaillez sur une photo que vous pouvez partager avec l’outil.\n\n3. **Vérifiez chaque détail sur la photo.** Retrouvez les mots qui ajoutent un fait. Si le brouillon affirme « lin », « années 1950 » ou « cousu main », gardez ces informations uniquement si elles sont confirmées et utiles ici. Publiez le texte validé dans le champ « Texte alternatif » de l’éditeur.\n\n## Le piège du remplissage automatique de la médiathèque\n\nAttribuer un texte unique à chaque fichier peut dépanner pour une galerie simple. Dès qu’une image est réutilisée, vérifiez l’alternative dans chaque bloc. Le fichier connaît le fauteuil. C’est la page qui indique si la personne doit comprendre une finition, ignorer un décor ou suivre un lien. Pour le référencement des images, Google recommande aussi de rédiger un texte utile en contexte et d’éviter l’accumulation de mots-clés.\n\n## Trois vérifications sur la page publiée\n\n1. **Pour la photo informative**, lisez le titre, la légende et l’alternative sans regarder la photo. Un collègue doit pouvoir répondre à cette question : « Quel détail du travail est montré ? »\n\n2. **Pour le décor**, inspectez l’image dans le navigateur. Vérifiez que l’éditeur a rendu un attribut alt présent et vide, par exemple alt=\"\". Un champ vide dans l’éditeur peut produire un rendu différent selon le gabarit.\n\n3. **Pour le lien**, passez dessus au clavier avec un lecteur d’écran, par exemple VoiceOver ou NVDA. La destination doit être compréhensible dès l’annonce du lien. Si la photo sert seule de lien, « fauteuil » donne moins d’information que « Voir la restauration du fauteuil rayé ».",
+  "quiz": {
+    "question": "Une vignette sans texte est le seul contenu d’un lien vers le reportage sur la restauration d’un fauteuil. Quel texte alternatif choisir ?",
+    "options": [
+      "Fauteuil rayé bleu dans un atelier",
+      "Voir la restauration du fauteuil rayé",
+      "Un attribut alt vide, puisque le titre général de la galerie est affiché"
+    ],
+    "answer": 1,
+    "explanation": "Cette image donne son nom au lien. L’alternative doit annoncer sa destination. Une description du fauteuil serait utile si la photo servait à montrer une finition dans le reportage."
+  },
+  "takeaways": [
+    "Définissez le rôle de l’image et transmettez le texte voisin avant de demander un brouillon à l’IA.",
+    "Gardez le détail utile et confirmé. Traitez les images décoratives et les liens selon leur rôle.",
+    "Contrôlez sur la page publiée l’alternative de l’image et le nom des liens."
+  ],
+  "relatedLinks": [
+    {
+      "url": "/blog/photos-site-artisan",
+      "label": "Préparer les photos de votre site artisan"
+    },
+    {
+      "url": "/creer-site-web",
+      "label": "Créer un site web pour présenter vos réalisations"
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://www.w3.org/WAI/tutorials/images/decision-tree/",
+      "label": "W3C WAI — Arbre de décision pour les textes alternatifs"
+    },
+    {
+      "url": "https://developers.openai.com/api/docs/guides/images-vision#limitations",
+      "label": "OpenAI — Limites des modèles de vision"
+    },
+    {
+      "url": "https://developers.google.com/search/docs/appearance/google-images?hl=fr",
+      "label": "Google Search Central — Bonnes pratiques de SEO pour les images"
+    }
+  ]
+}
