@@ -266,7 +266,7 @@ ${lanevo}
     <p class="kicker">Le studio</p>
     <h2 data-in>Votre projet,<br><em>où que vous soyez.</em></h2>
     <div class="author" data-in><img loading="lazy" src="/founder.webp" width="76" height="76" alt="Antonny Freval Ros">
-      <p>Je suis Antonny Freval Ros. À l’accueil d’un bowling, j’ai appris à jongler entre les appels, les réservations et les clients au comptoir. C’est de là qu’est né Lanevo. Aujourd’hui, je pars aussi de vos journées de travail pour concevoir votre site ou votre logiciel. Depuis Toulouse, je travaille à distance avec vous, en France, en Belgique, en Suisse, au Québec, au Maroc et ailleurs.</p>
+      <p>Je suis Antonny Freval Ros, fondateur de Roseval Design. Qu’aimeriez-vous simplifier pour vos clients ou votre équipe ? Votre réponse me sert de point de départ pour concevoir votre site ou votre logiciel. Je vous accompagne à distance, en France, en Belgique, en Suisse, au Québec, au Maroc et ailleurs.</p>
     </div>
     <a class="text-link" href="/contact">Me contacter</a>
   </div>
