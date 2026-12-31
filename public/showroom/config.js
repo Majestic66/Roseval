@@ -4,7 +4,6 @@ const stages=all('[data-stage]'),tabs=all('[data-step]'),industry=$('#industry')
 const form=$('#contact-form'),message=form.elements.message;
 const options=all('input[type=checkbox]'),kinds=all('[name=kind]');
 const label=el=>el.closest('label').querySelector('b').textContent;
-const money=n=>n.toLocaleString('fr-FR')+' € HT';
 const params=new URLSearchParams(location.search);
 if([...industry.options].some(o=>o.value===params.get('metier')))industry.value=params.get('metier');
 const preset=kinds.find(k=>label(k)===params.get('projet'));
@@ -13,29 +12,24 @@ const examples=[['fl-renovation','FL Rénovation'],['yvette-est-unique','Yvette 
 let step=0,previous='',intro='';
 function update(){
  const type=$('[name=kind]:checked'),kind=label(type),index=kinds.indexOf(type);
- const base=+type.value;
  for(const el of options){
   el.disabled=index===4;
   el.closest('label').hidden=el.disabled;
  }
  $('.plan-empty').hidden=index!==4;
  const chosen=options.filter(c=>c.checked&&!c.disabled);
- const fixed=chosen.filter(c=>c.name!=='care').reduce((n,c)=>n+Number(c.value),base);
- const recurring=chosen.find(c=>c.name==='care');
- const extra=chosen.filter(c=>!Number(c.value));
- const amount='Dès '+money(fixed)+(recurring?' + '+money(+recurring.value)+'/mois':'');
  const time=type.dataset.min+' à '+type.dataset.max+' semaines pour la base, après réception des contenus.';
- $('.plan-budget').textContent=amount;
+ const list=chosen.map(label).join(', ');
+ $('.plan-kind').textContent=kind;
  $('.plan-time').textContent=time;
- $('.plan-extra').textContent=extra.length?'À chiffrer en plus · '+extra.map(label).join(', '):'';
+ $('.plan-extra').textContent=[industry.selectedOptions[0].textContent,list,label($('[name=style]:checked'))].filter(Boolean).join(' · ');
  all('[data-sample]').forEach(a=>a.hidden=a.dataset.sample!==industry.value);
  const sample=$('[data-sample]:not([hidden])');
  const [path,name]=examples[index];
  const second=$('[data-second]');
  second.href='/realisations/'+path;second.textContent=name+' ↗';
  if(second.href===sample.href){second.href='/realisations';second.textContent='Toutes les réalisations ↗'}
- const list=chosen.map(c=>label(c)+(!Number(c.value)?' (sur devis)':'')).join(', ')||'aucune';
- intro=['Bonjour Antonny,','Je souhaite un devis pour mon projet « '+kind+' ».','Activité — '+industry.selectedOptions[0].textContent,'Options — '+list,'Style — '+label($('[name=style]:checked')),amount+' (estimation à confirmer).','Délai indicatif de '+time,'','Mes précisions — '].join('\n');
+ intro=['Bonjour Antonny,','Je souhaite un devis pour mon projet « '+kind+' ».','Activité — '+industry.selectedOptions[0].textContent,'Options — '+(list||'à discuter'),'Style — '+label($('[name=style]:checked')),'','Mes précisions — '].join('\n');
  if(step===3){
   form.elements.projectType.value=kind;
   const draft=previous&&message.value.startsWith(previous)?message.value.slice(previous.length):message.value;
@@ -57,7 +51,7 @@ function show(index,move=true){
  if(i===index)tabs[i].setAttribute('aria-current','step');else tabs[i].removeAttribute('aria-current')});
  $('[data-back]').hidden=!index;
  $('[data-next]').hidden=index===3;
- $('[data-next]').textContent=index===2?'Préparer le devis →':'Continuer →';
+ $('[data-next]').textContent=index===2?'Relire mon message →':'Continuer →';
  update();
  if(move){
   stages[index].querySelector('h2').focus({preventScroll:true});

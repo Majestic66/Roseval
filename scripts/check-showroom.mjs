@@ -44,9 +44,9 @@ for(const c of caseStudies){
   assert(/<h2>Le résultat<\/h2><p>(?!undefined).{30,}<\/p>/.test(detail),c.slug);
   assert(home.includes('data-movie="/showroom/films/'+c.slug+'.mp4"'));
 }
-for(const [name,price] of categories){
-  assert(web.includes('<option value="'+price+'">'+name+'</option>'),name);
-  assert(plan.includes('name="kind" value="'+price+'"'));
+for(const [name] of categories){
+  assert(web.includes('<option value="'+name+'">'+name+'</option>'),name);
+  assert(plan.includes('name="kind" value="'+name+'"'));
 }
 for(const [fr,en] of Object.entries(languages)){
   for(const url of [fr,en]){
@@ -57,4 +57,21 @@ for(const [fr,en] of Object.entries(languages)){
   }
 }
 for(const [,,url] of business)assert((await html('services')).includes('href="'+url+'"'));
-console.log('PASS : médias, démos, tarifs, versions linguistiques et budgets de chargement.');
+console.log('PASS : médias, démos, formulaire, versions linguistiques et budgets de chargement.');
+
+// Commercial pages, offer metadata, and the editable enquiry should stay price-free.
+assert(home.includes('data-preview') && home.includes('id="apercu"'));
+assert(home.includes('class="text-link discover"') && home.includes('id="corolla"'));
+assert.equal((home.match(/id="contact-form"/g)||[]).length,1);
+assert(home.includes('name="message"') && home.includes('name="email"'));
+parse((await read('assets/preview.js')).toString(),{ecmaVersion:'latest',sourceType:'module'});
+for(const file of ['index.html','web/index.html','services/index.html','contact/index.html',
+ 'configurateur/index.html','en/services/index.html','creer-site-web/index.html',
+ 'identite-visuelle-toulouse/index.html','creation-site-web-toulouse/index.html',
+ 'devis-site-internet-artisan/index.html','en/web-design-for-trades/index.html',
+ 'blog/prix-creation-site-vitrine/index.html','blog/creation-site-internet-pas-cher-toulouse/index.html',
+ 'blog/refonte-site-internet-artisan-occitanie/index.html','llms.txt','showroom/config.js','assets/main.js','assets/preview.js']){
+ const body=(await read(file)).toString();
+ assert(!/€|&euro;|\bpriceCurrency\b|\bpriceRange\b|\d+\s*(?:HT|euros?)\b/i.test(body),file);
+}
+console.log('PASS : aperçu, message et pages commerciales sans prix.');

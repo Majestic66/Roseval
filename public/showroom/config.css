@@ -23,7 +23,7 @@
 .plan-style img{border-radius:.5rem;margin-bottom:.75rem}
 .plan-style input[type=radio]{margin:0 .4rem}
 .plan aside{position:sticky;top:2.5rem;border-radius:1.7rem;border:1px solid var(--line);padding:clamp(1.45rem,3vw,3rem);background:radial-gradient(ellipse at 108% -11%,#8733796e,transparent 58%),linear-gradient(125deg,#211927,#100d18)}
-.plan-budget{font-size:clamp(2rem,2.9vw,3rem);margin:1.2rem 0 .78rem;line-height:1.08;letter-spacing:-.04em}
+.plan-kind{font-size:clamp(2rem,2.9vw,3rem);margin:1.2rem 0 .78rem;line-height:1.08;letter-spacing:-.04em}
 .plan-extra:not(:empty){margin-top:1rem;color:var(--pink)}
 .plan-note{font-size:.92em;margin-top:1.15rem}
 .plan-sample{display:grid;gap:.6rem;margin-top:1.5rem;padding-top:1.35rem;border-top:1px solid var(--line)}

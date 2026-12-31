@@ -5,11 +5,11 @@ const base='https://rosevaldesign.com';
 export function trades(en,css){
  const t=(fr,english)=>en?english:fr;
  const url=en?tradeEN:tradeFR;
- const title=t('Devis création de site internet artisan dès 399 € HT | Roseval','Web design for tradespeople & contractors | Roseval Design');
+ const title=t('Devis création de site internet artisan | Roseval','Web design for tradespeople & contractors | Roseval Design');
  const description=t('Artisans du bâtiment, comparez création et refonte. Découvrez un site de cuisiniste, choisissez vos priorités et demandez un devis gratuit partout en France.','Get a website quote for your trade business. See a real kitchen design project, compare a new site with a redesign and request a remote quote from France.');
  const options=en?['New website','Website redesign','Online store']:['Création de site artisan','Refonte de site artisan','Boutique en ligne'];
  let form=contactForm(options.map(o=>'<option>'+o+'</option>').join(''));
- if(en)form=form.replace('Nom / Entreprise','Name or business').replace('Votre nom','Your name').replace('vous@entreprise.fr','you@example.com').replace('Votre besoin','Your project').replace('Détails du projet','Project details').replace(/Je suis artisan[^"]+/,'Your trade, country, service area and preferred timeline').replace('Pas besoin d’un cahier des charges complet pour commencer.','A short description is enough. Prices are in euros and exclude tax.').replace('Vos informations servent à répondre à votre demande.','We use your details to respond to your enquiry.').replace('Politique de confidentialité','Privacy policy (French)').replace('Demander mon devis gratuit','Request my free quote');
+ if(en)form=form.replace('Nom / Entreprise','Name or business').replace('Votre nom','Your name').replace('vous@entreprise.fr','you@example.com').replace('Votre besoin','Your project').replace('Détails du projet','Project details').replace(/Je suis artisan[^"]+/,'Your trade, country, service area and preferred timeline').replace('Pas besoin d’un cahier des charges complet pour commencer.','A short description is enough.').replace('Vos informations servent à répondre à votre demande.','We use your details to respond to your enquiry.').replace('Politique de confidentialité','Privacy policy (French)').replace('Demander mon devis gratuit','Request my free quote');
  const body=`${css}
  <style>
  .trade{overflow-wrap:anywhere}.trade .topline,.trade .project{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
@@ -22,7 +22,7 @@ export function trades(en,css){
  <article class="search-content trade">
  <div class="topline"><span>ROSEVAL DESIGN · ${t('ARTISANS & BÂTIMENT','TRADES & CONSTRUCTION')}</span><a href="${en?tradeFR:tradeEN}" hreflang="${en?'fr':'en'}">${en?'Français':'English'}</a></div>
  <h1>${t('Quel devis pour créer un site internet d’artisan ?','Web design for tradespeople and contractors')}</h1>
- <p class="search-lead">${t('Site vitrine sur mesure dès 399 € HT. Vous posez des cuisines, rénovez des maisons ou dépannez des chaudières ? Le bon site permet à votre client de vérifier votre zone d’intervention et de vous expliquer son besoin dès le premier contact.','Custom business websites from €399 before tax. Help homeowners see the work you do, check whether you cover their area and request an estimate with the right details.')}</p>
+ <p class="search-lead">${t('Vous posez des cuisines, rénovez des maisons ou dépannez des chaudières ? Le bon site permet à votre client de vérifier votre zone d’intervention et de vous expliquer son besoin dès le premier contact.','Help homeowners see the work you do, check whether you cover their area and request an estimate with the right details.')}</p>
  <a href="#quote" class="button primary">${t('Demander mon devis gratuit','Get a free website quote')}</a>
  <div class="project"><a href="/realisations/ap-design"><img src="/portfolio/ap-design.webp" alt="${t('Site vitrine AP Design, cuisines et agencement','AP Design kitchen and interior design website')}"></a>
  <div><h2>${t('Du chantier au premier contact','From a kitchen project to an enquiry')}</h2>
@@ -38,8 +38,8 @@ export function trades(en,css){
  ['Menuisier et cuisiniste','Associez une photo de pose aux dimensions et aux matériaux. Pour chiffrer un placard, demandez la largeur disponible et la finition souhaitée.'],
  ['Maçon et entreprise de rénovation','Montrez le chantier avant et après en précisant les travaux réalisés. Pour le premier échange, demandez la surface, la commune et la période souhaitée.']
  ]).map(([h,p])=>'<section class="search-card"><h3>'+h+'</h3><p>'+p+'</p></section>').join('')}</div>
- <h2>${t('Création, abonnement ou refonte : quel budget ?','New website, monthly plan or redesign?')}</h2>
- <p>${t('La formule simple de 3 à 5 pages démarre à 39 € HT par mois, avec 12 mois d’engagement minimum, soit 468 € HT sur un an au tarif de départ. Le sur-mesure dès 399 € HT fait l’objet d’un devis distinct. Pour vendre des produits avec paiement en ligne, la boutique démarre à 900 € HT.','A simple three to five page website starts at €39 per month with a 12-month minimum (€468 for the first year at the starting rate). Custom builds start at €399 and online stores at €900. These are separate options. All prices exclude tax.')}</p>
+ <h2>${t('Création, abonnement ou refonte ?','New website, monthly plan or redesign?')}</h2>
+ <p>${t('Pour présenter vos chantiers, une formule mensuelle de 3 à 5 pages avec 12 mois d’engagement minimum peut suffire. Pour intégrer une demande de devis avec photos ou un choix de matériaux, décrivez-moi ce que vous demandez aujourd’hui au téléphone.','A monthly plan with three to five pages and a minimum 12-month commitment can showcase your work. For a tailored enquiry form, tell me what you usually ask a customer on the phone.')}</p>
  <p>${t('Pour une refonte, indiquez l’adresse de votre site et ce qui vous fait perdre du temps. Le devis peut distinguer la reprise des photos et textes, les redirections des anciennes pages, le formulaire, le domaine, l’hébergement et la maintenance.','For a redesign, include your current website and the biggest issue you want to fix. Ask for separate costs for content migration, URL redirects, enquiry forms, domain registration, hosting and maintenance.')}</p>
  <p>${t('Basé près de Toulouse, je travaille à distance partout en France et étudie les projets à l’étranger. Précisez votre pays et votre fuseau horaire.','I’m Antonny Freval Ros, an independent web developer based near Toulouse, France. For international projects, send your country, time zone and preferred launch date. We can review the scope and mockups remotely by email.')}</p>
  <h2 id="quote">${t('Préparez votre demande de devis','Tell me about your project')}</h2>
@@ -50,7 +50,7 @@ export function trades(en,css){
 export function localize(html,url){
  if(!isTrade(url))return html;
  const tags=['fr','en','x-default'].map(lang=>'<link rel="alternate" hreflang="'+lang+'" href="'+base+(lang==='en'?tradeEN:tradeFR)+'">').join('');
- html=html.replace('</head>',tags+'<script type="module" src="/assets/main.js?v=contacts-4"></script><script defer src="/trade-guide.js"></script></head>');
+ html=html.replace('</head>',tags+'<script type="module" src="/assets/main.js?v=brief-5"></script><script defer src="/trade-guide.js"></script></head>');
  if(url===tradeFR)return html;
  return html.replace('lang="fr"','lang="en"').replace('fr_FR','en_GB').replace('Aller au contenu','Skip to content').replaceAll('Roseval Design, accueil','Roseval Design home').replace('Ouvrir le menu','Open menu').replace('Navigation principale','Main navigation').replace(/<nav id="primary"[^]*?<\/nav>/,'<nav id="primary" aria-label="Main navigation"><a href="#quote">Get a quote</a><a href="/realisations/ap-design">Portfolio (FR)</a><a href="'+tradeFR+'">Français</a></nav>').replace('href="/contact"','href="#quote"').replace('>Contact</a>','>Quote</a>').replace('Retour en haut de page','Back to top').replace('>Réalisations</a>','>Portfolio (FR)</a>').replace('>Outils</a>','>Tools (FR)</a>').replace('>Journal</a>','>Blog (FR)</a>').replace('Mentions légales','Legal (FR)').replace('Confidentialité','Privacy (FR)').replace('Cookies</a>','Cookies (FR)</a>').replace('Gérer les cookies','Cookie settings');
 }

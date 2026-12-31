@@ -52,7 +52,7 @@ export const showroom={
  title:'Showroom interactif | Cuisine, vidéo et design | Roseval Design',
  description:'Personnalisez une cuisine, montez une vidéo et créez une affiche. Découvrez aussi Lanevo, une refonte avant et après et un jeu de précision.',
  body:`<section class="wrap sx" data-showroom>
-  <div class="sx-heading"><h1>Le <em>showroom.</em></h1><a class="text-link" href="/configurateur">Estimer mon projet →</a></div>
+  <div class="sx-heading"><h1>Le <em>showroom.</em></h1><a class="text-link" href="/configurateur">Préparer mon projet →</a></div>
   <nav class="sx-nav" aria-label="Choisir une expérience">${keys.map((k,i)=>`<a href="#${k}" id="${k}" ${!i?'aria-current="true"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${icons[i]}"/></svg>${names[i]}</a>`).join('')}</nav>
   <noscript>Activez JavaScript pour manipuler les démos ou <a href="/outils">découvrez les outils</a>.</noscript>
   ${panels}

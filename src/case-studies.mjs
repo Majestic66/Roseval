@@ -184,7 +184,7 @@ export async function buildCasePages(write,data,esc){
         <h2>Le résultat</h2><p>${esc(outcomes[c.slug])}</p>
         ${t?`<h2>Le retour du client</h2><blockquote>${esc(t.content)}</blockquote><p>${esc(t.name)}</p>`:''}
         <p class="case-end"><a class="text-link" href="${esc(p.link)}" target="_blank" rel="noopener noreferrer">Visiter le site de ${esc(c.project)} ${out}</a></p>
-        <h2>Pour préparer votre projet</h2><ul><li><a href="/creer-site-web">Création de sites web et tarifs</a></li><li><a href="/identite-visuelle-toulouse">Création de logo et d’identité visuelle</a></li><li><a href="/blog/prix-creation-site-vitrine">Comparer les budgets d’un site vitrine</a></li></ul>
+        <h2>Pour préparer votre projet</h2><ul><li><a href="/creer-site-web">Création de sites web et devis</a></li><li><a href="/identite-visuelle-toulouse">Création de logo et d’identité visuelle</a></li><li><a href="/blog/prix-creation-site-vitrine">Comparer les budgets d’un site vitrine</a></li></ul>
       </div>${cta}
       <h2>Autres projets</h2><nav class="search-links" aria-label="Autres réalisations">${caseStudies.filter(x=>x!==c).map(x=>`<a href="/realisations/${x.slug}">${esc(x.project)}</a>`).join('')}</nav>
     </article>`;

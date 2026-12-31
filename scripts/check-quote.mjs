@@ -2,11 +2,11 @@ import {readFile} from 'node:fs/promises';
 import {runInNewContext} from 'node:vm';
 import assert from 'node:assert/strict';
 
-// An identity project must never pay the identity option twice, even if it
-// remained checked after a switch from a website estimate.
+// An identity project must never list the identity option twice, even if it
+// remained checked after a switch from a website enquiry.
 const label={};
-const brand={checked:true,value:'199',closest:()=>label};
-const kind={value:'399',selectedOptions:[{textContent:'Site vitrine'}]};
+const brand={checked:true,value:'on',closest:()=>label};
+const kind={value:'Site vitrine',selectedOptions:[{textContent:'Site vitrine'}]};
 const handlers={};
 const quote={elements:{kind,brand},addEventListener:(key,handler)=>{handlers[key]=handler;}};
 const total={};
@@ -31,21 +31,21 @@ runInNewContext(await readFile('src/main.js','utf8'),{
   window:{addEventListener(){}},matchMedia:()=>({matches:true}),FormData
 });
 const submit=()=>handlers.submit({preventDefault(){}});
-assert.match(total.textContent,/598 €/);
+assert.equal(total.textContent,'Site vitrine · Identité visuelle');
 submit();
 kind.selectedOptions[0].textContent='Identité visuelle';
-kind.value='199';
+kind.value='Identité visuelle';
 handlers.change();
 assert(brand.disabled && label.hidden);
-assert.match(total.textContent,/199 €/);
+assert.equal(total.textContent,'Identité visuelle');
 submit();
 assert(message.value.includes('Options choisies — aucune.'));
 assert(message.value.endsWith(draft));
 assert.equal(message.value.split('Bonjour Antonny').length,2);
-assert.equal(contact.elements.projectType.value,'Image de marque (199€+)');
+assert.equal(contact.elements.projectType.value,'Identité visuelle');
 kind.selectedOptions[0].textContent='Site vitrine';
-kind.value='399';
+kind.value='Site vitrine';
 handlers.change();
 assert(!brand.disabled && !label.hidden);
-assert.match(total.textContent,/598 €/);
-console.log('PASS : estimation sans double facturation et conservation du message.');
+assert.equal(total.textContent,'Site vitrine · Identité visuelle');
+console.log('PASS : choix sans doublon et conservation du message.');

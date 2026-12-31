@@ -54,12 +54,13 @@ for(const slug of ['beat-hunter','immo-inspect-express','ljdc']){
  assert(!html.includes('<h2>Le retour du client</h2>'),slug);
  assert(sitemap.includes('/realisations/'+slug+'</loc>'),slug);
 }
-for(const slug of ['seo-local-toulouse-2026','prix-creation-site-vitrine','creation-site-internet-pas-cher-toulouse']){
+for(const slug of ['seo-local-toulouse-2026','prix-creation-site-vitrine','creation-site-internet-pas-cher-toulouse','refonte-site-internet-artisan-occitanie']){
  const html=await fs.readFile('dist/blog/'+slug+'/index.html','utf8');
  assert(html.includes('aria-label="Sommaire de l’article"'));
- assert(html.includes('Mis à jour le 29/09/2026'));
- assert(html.includes('"dateModified":"2026-09-29"'));
- assert(sitemap.includes('/blog/'+slug+'</loc><lastmod>2026-09-29</lastmod>'));
+ const modified=slug==='seo-local-toulouse-2026'?'2026-09-29':'2026-12-31';
+ assert(html.includes('Mis à jour le '+modified.split('-').reverse().join('/')));
+ assert(html.includes('"dateModified":"'+modified+'"'));
+ assert(sitemap.includes('/blog/'+slug+'</loc><lastmod>'+modified+'</lastmod>'));
 }
 const servicePage=await fs.readFile('dist/web/index.html','utf8');
 assert(servicePage.includes('<title>Freelance web à Toulouse'));

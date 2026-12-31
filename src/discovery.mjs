@@ -162,7 +162,7 @@ export function improveSearch(url,html){
       [/boutique|produits|ecommerce/,'/site-ecommerce-commercant','Préparer une boutique en ligne'],
       [/référencement|seo|llms/,'/services#service-3','Travailler la visibilité de mon site'],
       [/artisan|menuisier|chantier/,'/devis-site-internet-artisan','Préparer un site pour mon activité artisanale'],
-      [/.*/,'/configurateur','Estimer le budget de mon projet']
+      [/.*/,'/configurateur','Préparer ma demande de devis']
     ].find(([test])=>test.test(context)).slice(1);
     html=html.replace('</main>','<div class="wrap rd-more"><a class="text-link" href="'+href+'">'+label+' →</a></div></main>');
   }

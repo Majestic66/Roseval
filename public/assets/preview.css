@@ -1,0 +1,152 @@
+/* A compact, local first impression. Only the chosen scene loads a picture. */
+html:has(#apercu[open]) {overflow:hidden}
+.pitch .actions .button:hover .icon{transform:translateX(3px)}
+#apercu{
+  width:min(66rem,95vw);max-width:100%;max-height:94vh;max-height:94dvh;
+  border:1px solid #ffdcf337;border-radius:1.75rem;color:var(--ink);
+  padding:0 clamp(1.3rem,3.8vw,3rem) clamp(2rem,4vw,3.2rem);
+  margin:auto;overscroll-behavior:contain;box-shadow:0 40px 130px #000b;
+  background:radial-gradient(ellipse at 87% 14%,#50204266,transparent 58%),linear-gradient(120deg,#1d1723,#100e17);
+  scrollbar-width:thin;
+}
+#apercu:not([open]){display:none}
+#apercu::backdrop{background:#08050dd9;backdrop-filter:blur(8px)}
+.ap-bar{display:flex;align-items:center;justify-content:space-between;padding:1.4rem 0 1.65rem;gap:.5rem}
+.ap-bar .kicker{gap:.65rem}
+.ap-close{font:300 1.9rem/1 Outfit,sans-serif;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid #fff3;background:#16101cbf}
+.ap-close:hover{color:var(--pink);border-color:currentColor}
+.ap-grid{display:grid;grid-template-columns:minmax(0, .88fr) minmax(0,1.34fr);gap:1.3rem clamp(2rem,4.2vw,4rem);align-items:center}
+#apercu h2{font-size:clamp(2.4rem,4.4vw,3.5rem);outline:none;line-height:1.06;margin:0 0 1.65rem}
+.ap-fields{display:grid;gap:1rem}
+.ap-fields label,#apercu #contact-form label{font-size:.94rem;color:#f6edf6;display:block}
+.ap-fields small{font-size:.85em;color:var(--muted)}
+.ap-fields :is(input,select),#apercu #contact-form :is(textarea,input){
+  width:100%;max-width:100%;display:block;font:400 1rem/1.35 Outfit,system-ui,sans-serif;
+  padding:.78rem .9rem;border-radius:.8rem;margin-top:.38rem;background:#0e0b14bf;
+  border:1px solid #ffdaee3b;color:white;
+}
+#apercu #contact-form .honeypot{display:none}
+.ap-fields :focus-visible{outline-offset:1px}
+.ap-fields option{background:#1b1524}
+.ap-fields input::placeholder{color:#aba2b3}
+.ap-result{grid-area:1/2/3/3;min-width:0}
+.ap-browser{border-radius:1.25rem;border:1px solid #ffe6ff44;box-shadow:0 1rem 2rem -1.5rem #000b;overflow:hidden;container-type:inline-size}
+.ap-top{background:#332737;display:flex;align-items:center;gap:5px;height:2.1rem;padding:0 1rem;position:relative}
+.ap-top i{width:7px;aspect-ratio:1;border-radius:50%;background:#c9afc9aa}
+.ap-top span{position:absolute;inset-inline:0;text-align:center;color:#e3d4e5;font-size:.77rem}
+.ap-screen{
+  --paper:#ffecd9;--ink-demo:#28150b;isolation:isolate;position:relative;color:white;
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;
+  background:#473328;padding:6% 6.5% 8%;aspect-ratio:1.46;min-height:230px;overflow:hidden;
+}
+.ap-pic,.ap-pic::after{position:absolute;inset:0;z-index:-1;background:center/cover no-repeat}
+.ap-pic::after{content:'';background:linear-gradient(94deg,#0c0806d9,#10090466 63%,transparent),linear-gradient(#13090333,transparent 60%)}
+[data-sector="artisan"] .ap-pic{background-image:url(/showroom/cuisine.webp)}
+.ap-screen[data-sector="property"]{--paper:#ffe6c3;background:#2c1f35}
+[data-sector="property"] .ap-pic{background-image:url(/assets/toulouse-garonne.webp);background-position:50% 58%}
+[data-sector="property"] .ap-pic::after{background:linear-gradient(90deg,#140a20b8,transparent),linear-gradient(#0b081733,transparent)}
+.ap-screen[data-sector="shop"]{--paper:#ffdcbb;background:#490b18}
+[data-sector="shop"] .ap-pic{
+  background-image:url(/portfolio/yvette-est-unique.webp);
+  background-repeat:no-repeat;inset:0 -4% 0 47%;background-size:auto 146%;background-position:92% 64%;
+  mask-image:linear-gradient(90deg,transparent 0%,black 56%);
+}
+.ap-screen[data-sector="resto"]{--paper:#ffd29b;background:#270f0a}
+[data-sector="resto"] .ap-pic{background-image:url(/concepts/amafolia-carte.webp);background-size:300% auto;background-position:21% 36%;inset:0 0 0 19%}
+[data-sector="resto"] .ap-pic::after{background:linear-gradient(90deg,#270f0a 0% 27%,#270f0a9c 50%,transparent 90%)}
+[data-sector="shop"] .ap-pic::after,[data-sector="service"] .ap-pic::after,[data-sector="other"] .ap-pic::after{display:none}
+.ap-screen:is([data-sector="service"],[data-sector="other"]){background:linear-gradient(125deg,#faf5ff,#dbceee);color:#281538;--paper:#2e1744;--ink-demo:white}
+.ap-screen[data-sector="other"]{background:linear-gradient(125deg,#201936,#4e2c70);color:#fff;--paper:#fff;--ink-demo:#261335}
+:is([data-sector="service"],[data-sector="other"]) .ap-pic{background-image:url(/assets/roseval-ribbon.webp);inset:6% -25% 7% 42%;background-size:contain;transform:rotate(-25deg)}
+.ap-logo{display:flex;align-items:center;gap:.55em;max-width:100%;font-size:clamp(1rem,4.4cqw,1.65rem);letter-spacing:-.04em;font-weight:500;line-height:1.1}
+.ap-logo span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ap-logo b{flex:none;display:grid;place-items:center;width:1.75em;height:1.75em;border:1px solid currentColor;border-radius:50%;font:italic 400 1.05em/1 Georgia,serif}
+.ap-headline{margin:6% 0 5%}
+.ap-headline small{font-size:clamp(.65rem,2.1cqw,.83rem);text-transform:uppercase;letter-spacing:.13em;font-weight:500}
+.ap-headline p{margin-top:.18em;font:400 clamp(1.82rem,9cqw,3.6rem)/.99 var(--display);letter-spacing:-.045em;white-space:pre-line;text-shadow:0 2px 15px #1a080460}
+:is([data-sector="other"],[data-sector="service"]) .ap-headline p{font-family:Outfit,sans-serif;font-size:clamp(1.65rem,7.65cqw,3.1rem);text-shadow:none}
+.ap-screen[data-sector="shop"] .ap-headline p{font-size:clamp(1.45rem,7.15cqw,2.7rem);font-style:italic}
+.ap-try{font-size:clamp(.8rem,2.85cqw,1rem);font-weight:500;line-height:1.18;background:var(--paper);color:var(--ink-demo);padding:.81em 1.22em;min-height:42px;border-radius:10rem;display:flex;gap:.85em;align-items:center;transition:box-shadow .3s}
+.ap-try:hover,.ap-try[aria-expanded=true]{box-shadow:0 0 0 4px #fffa}
+.ap-try b{font-size:1.1em}
+#ap-example{margin-top:1rem;line-height:1.42;font-size:.94rem;min-height:5.4em}
+.ap-tip{text-align:center;color:var(--muted);max-width:27em;margin:0 auto;text-wrap:pretty}
+.ap-note{border-left:2px solid var(--pink);padding-left:1rem}
+.ap-note strong{display:block;color:var(--pink);font-weight:500;margin-bottom:.3rem}
+.ap-next{align-self:start;display:grid;gap:.65rem}
+.ap-next small{text-align:center;color:var(--muted);font-size:.86rem}
+.ap-advice{color:#e2d9e8;line-height:1.45;margin-bottom:.45rem}
+.ap-compose{grid-area:1/1/3/2}
+.ap-compose>.text-link{padding-top:0;font-size:.88rem;margin-bottom:1rem}
+#apercu #contact-form{background:none;border:none;padding:0;gap:1rem;animation:none}
+#apercu #contact-form .button{justify-self:stretch}
+#apercu #contact-form textarea{min-height:8.7em}
+#apercu .form-privacy{font-size:.84rem;line-height:1.4;color:var(--muted)}
+#apercu .form-status{overflow-wrap:anywhere}
+.ap-compose.sent #contact-form>:not(.form-status),.ap-compose.sent>.text-link{display:none!important}
+@media (prefers-reduced-motion:no-preference){
+  #apercu[open],.ap-note,.ap-compose{animation:ap-enter .31s cubic-bezier(.2,.72,.24,1) both}
+  @keyframes ap-enter{from{transform:translateY(.6rem);opacity:0}}
+}
+@media(max-width:980px){
+  .ap-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:1rem 1.7rem}
+}
+@media(max-width:760px){
+  .pitch .actions{gap:.95rem;row-gap:.72rem}
+  .pitch .actions .button{padding-inline:1.05rem}
+  #apercu{width:min(96vw,31rem);max-height:96dvh;padding:0 1rem 1.25rem;border-radius:1.35rem}
+  .ap-bar{padding:.35rem 0 .58rem;position:sticky;top:0;background:linear-gradient(180deg,#201722 80%,transparent);z-index:3}
+  .ap-bar .kicker{font-size:.69rem;letter-spacing:.12em}
+  .ap-bar .kicker:before{display:none}
+  .ap-grid{display:flex;flex-direction:column;align-items:stretch;gap:.9rem}
+  #apercu h2{font-size:clamp(1.95rem,7.75vw,2.36rem);margin-bottom:1rem}
+  .ap-fields{grid-template-columns:.94fr 1.14fr;gap:.5rem}
+  .ap-fields label{min-width:0;font-size:.8rem}
+  .ap-fields small{display:none}
+  .ap-fields :is(select,input){padding:.68rem .5rem;margin-top:.23rem}
+  .ap-top{height:1.7rem}
+  .ap-top span{font-size:.72rem}
+  .ap-screen{aspect-ratio:1.52;min-height:205px}
+  .ap-headline{margin:4.5% 0}
+  .ap-advice{margin:0;font-size:.93rem}
+  .ap-next{width:100%;gap:.55rem}
+  .ap-next .button{padding:.82rem 1rem}
+  #ap-example{min-height:0;margin-top:.6rem;font-size:.83rem}
+  .ap-compose{order:-1}
+  .writing .ap-result{display:none}
+}
+@media(max-width:390px){
+  .pitch .actions .button,.pitch .actions .text-link{font-size:.88rem}
+  .pitch .actions .button{padding-inline:.88rem}
+  .ap-screen{padding:5%}
+  .ap-fields label{font-size:.77rem}
+}
+@media(max-width:355px){.pitch .actions .icon{display:none}}
+
+.ap-fields select{
+ appearance:none;
+ padding-right:1.55rem;
+ background-image:linear-gradient(45deg,transparent 50%,var(--pink) 50%),linear-gradient(135deg,var(--pink) 50%,transparent 50%);
+ background-repeat:no-repeat;
+ background-size:5px 5px;
+ background-position:calc(100% - 15px) center,calc(100% - 10px) center;
+}
+.ap-logo span{min-width:0}
+@media(max-width:390px){.ap-fields select{padding-inline:.43rem 1.33rem}}
+@media(max-width:355px){
+ .pitch .actions {gap:.6rem}
+ .pitch .actions .text-link{font-size:.84rem}
+ .pitch .actions .button{padding-inline:.75rem}
+}
+@media(max-height:700px) and (max-width:760px){
+ .ap-advice{font-size:.87rem}
+ .ap-grid{gap:.65rem}
+ .ap-screen{min-height:176px;aspect-ratio:1.74}
+ .ap-top{height:1.5rem}
+ .ap-headline{margin:3% 0}
+ .ap-bar{padding:.15rem 0 .4rem}
+ .ap-tip{font-size:.8rem}
+ .ap-next{gap:.35rem}
+ #apercu h2{margin-bottom:.65rem}
+ .pitch .intro{margin-bottom:1.15rem}
+}

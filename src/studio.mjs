@@ -1,3 +1,4 @@
+import {preview} from './preview.mjs';
 import {showroom} from './showroom.mjs';
 import {configurator} from './configurator.mjs';
 import {sectorsMenu,sectorRoutes,englishRoutes,languagePage} from './business.mjs';
@@ -12,8 +13,8 @@ import {brand, contactForm, data, esc, flower, org} from './templates.mjs';
 const shell = readFileSync(new URL('./home.html', import.meta.url), 'utf8');
 const origin = 'https://rosevaldesign.com';
 const services = [
-  ['Site vitrine', 'Présenter votre métier', 'Vos clients peuvent voir vos réalisations, vérifier votre zone d’intervention et demander un devis depuis leur téléphone. Site sur mesure dès 399 € HT.'],
-  ['E-commerce', 'Vendre en ligne', 'Du choix du produit au paiement, je construis le parcours autour de vos stocks, de vos options de personnalisation et de vos livraisons. Boutique dès 900 € HT.'],
+  ['Site vitrine', 'Présenter votre métier', 'Vos clients peuvent voir vos réalisations, vérifier votre zone d’intervention et demander un devis depuis leur téléphone.'],
+  ['E-commerce', 'Vendre en ligne', 'Du choix du produit au paiement, je construis le parcours autour de vos stocks, de vos options de personnalisation et de vos livraisons.'],
   ['SEO et GEO', 'Être trouvé', 'J’organise les pages et rédige avec vous des réponses précises aux questions de vos clients, pour les moteurs de recherche et les assistants IA.'],
   ['Logiciel métier', 'Simplifier le quotidien', 'Quelles informations votre équipe recopie-t-elle plusieurs fois ? Décrivons une journée type pour voir comment relier planning, réservations et suivi des demandes.']
 ];
@@ -228,14 +229,15 @@ const home = `<section class="scene" aria-labelledby="opening-title">
     <div class="pitch">
       <p class="kicker">Studio indépendant <span>·</span> Toulouse</p>
       <h1 id="opening-title"><span>Roseval</span> <em>Design<span>.</span></em></h1>
-      <p class="intro">Je crée des sites web, des logiciels métier et des outils pour le design, la vidéo et la 3D.</p>
-      <div class="actions"><a class="button discover" href="#univers">${flower}Explorer les univers</a><a href="/showroom" class="text-link">Le showroom ↗</a></div>
+      <p class="intro">À quoi ressemblerait votre site sur mesure ? Essayez une page d’accueil à votre nom, sans inscription.</p>
+      <div class="actions"><a class="button" href="/contact" data-preview>Voir mon aperçu ${arrow}</a><a href="#univers" class="text-link discover">Explorer les univers</a></div>
     </div>
     ${chapters}
     ${sculpture}
     <div class="deck">${shortcuts}${controls}</div>
   </div>
 </section>
+${preview}
 ${deferMedia}
 <div id="audience-notice" class="wrap"></div>
 ${suiteSection}
@@ -244,7 +246,7 @@ ${fieldGuide(lace)}
 ${lanevo}
 <section id="expertises" class="services-home">
   <div class="wrap split">
-    <div data-in><h2>Mes <em>services.</em></h2><div class="service-links"><a class="text-link" href="/configurateur">Estimer mon projet →</a><a class="text-link" href="/services">Tous les services</a><a class="text-link" href="/web#pricing">Tarifs web</a></div></div>
+    <div data-in><h2>Mes <em>services.</em></h2><div class="service-links"><a class="text-link" href="/configurateur">Préparer mon projet →</a><a class="text-link" href="/services">Tous les services</a><a class="text-link" href="/web#pricing">Formules web</a><a class="text-link" href="/contact" data-preview>Essayer un aperçu</a></div></div>
     <div class="service-rows">${services.map(([name,heading,detail],i)=>`<details name="services" data-in ${i===0?'open':''}>
       <summary>${tools[i]}${name}<span aria-hidden="true"></span></summary>
       <div><p>${detail}</p><a class="text-link" href="${i===0?'/creer-site-web':i===3?'/logiciel-metier-sur-mesure':'/services#service-'+(i+1)}">${i===0?'Créer un site web':heading}</a></div>
@@ -373,20 +375,20 @@ function serviceGuide(name) {
 const servicePage = banner('Studio numérique · France entière','Services','Sur un chantier, au comptoir ou en déplacement, que voulez-vous simplifier pour vos clients et votre équipe ?') +
   `<div class="wrap service-list">${services.map(([name,heading,detail],i)=>`<section id="service-${i+1}" data-in>
     <div><p class="kicker">${tools[i]}${name}</p><h2>${heading}</h2></div>
-    <div><p>${detail}</p>${i===0?'<p><a class="text-link" href="/creer-site-web">Créer un site web partout en France · Tarifs et étapes</a></p>':''}${serviceGuide(name)}<a class="text-link" href="/contact?besoin=${encodeURIComponent(name)}">${name === 'E-commerce' ? 'Demander un devis e-commerce' : 'Discuter de ce besoin'}</a>${i===0?'<p><a class="text-link" href="/devis-site-internet-artisan">Devis pour artisans du bâtiment</a></p>'+showcaseExample:''}</div>
+    <div><p>${detail}</p>${i===0?'<p><a class="text-link" href="/creer-site-web">Créer un site web partout en France · Formules et étapes</a></p>':''}${serviceGuide(name)}<a class="text-link" href="/contact?besoin=${encodeURIComponent(name)}">${name === 'E-commerce' ? 'Demander un devis e-commerce' : 'Discuter de ce besoin'}</a>${i===0?'<p><a class="text-link" href="/devis-site-internet-artisan">Devis pour artisans du bâtiment</a></p>'+showcaseExample:''}</div>
   </section>`).join('')}</div>`;
 const contact = `<div class="wrap contact-grid">
   <div class="contact-copy"><p class="kicker">Toulouse · France entière</p>
-  <h1>Parlons de <em>votre projet.</em></h1><p>Décrivez votre activité et ce qui vous prend du temps. Je vous réponds directement pour préciser le périmètre et préparer votre devis gratuit.</p>
-  <p><a class="text-link" href="/configurateur">Estimer mon budget en quatre étapes →</a></p>
+  <h1>Par où <em>commencer ?</em></h1><p>Écrivez-moi ce que vous faites et ce que vous aimeriez changer. Une phrase ou le lien de votre site suffit. Je vous réponds personnellement avec une première piste et, si vous le souhaitez, un devis gratuit.</p>
+  <p><a class="text-link" href="/configurateur">Préparer ma demande en quatre étapes →</a></p>
   <aside><img src="/founder.webp" width="70" height="70" alt=""><div><h2>Antonny Freval Ros</h2><a href="mailto:roseval.design@gmail.com">roseval.design@gmail.com</a><a href="tel:+33668399899">06 68 39 98 99</a></div></aside></div>
-  ${contactForm(option('À définir ensemble')+services.map(([name])=>option(name)).join('')+option('Refonte'))}
+  ${contactForm(option('À définir ensemble')+services.map(([name])=>option(name)).join('')+option('Refonte')).replace('Demander mon devis gratuit','Envoyer mon message à Antonny').replace('Détails du projet','Votre message').replace('Je suis artisan à… Je souhaite un site pour présenter… Mon échéance est…','Je suis menuisier à Albi. J’aimerais recevoir des demandes avec les dimensions du projet.')}
 </div>`;
 export const studioRoutes = new Map([
   ['/showroom',showroom],['/configurateur',configurator],
   ...sectorRoutes,...englishRoutes,
   ['/logiciel-metier-sur-mesure',software],
-  ['/', {title:'Roseval Design | Studio web, logiciels et création 3D à Toulouse',description:'Sites internet, e-commerce et logiciels métier sur mesure. Explorez les réalisations et les outils de création graphique, vidéo et 3D du studio Roseval à Toulouse.',body:home,
+  ['/', {title:'Roseval Design | Studio web, logiciels et création 3D à Toulouse',description:'Visualisez une page d’accueil au nom de votre entreprise. Sites web sur mesure, e-commerce et logiciels métier avec Antonny, indépendant à Toulouse.',body:home,
     schema:[{'@type':'ItemList',name:'Suite Roseval',itemListElement:suite.map((a,i)=>({'@type':'ListItem',position:i+1,name:'Roseval '+a.name,url:a.url}))}]}],
   ['/services',{title:'Services web, SEO et logiciels métier | Roseval Design',description:'Choisissez votre accompagnement pour créer un site vitrine, une boutique en ligne, travailler votre visibilité ou étudier un logiciel métier.',body:servicePage+sectorsMenu}],
   ['/contact',{title:'Contact et demande de devis | Roseval Design',description:'Présentez votre projet à Antonny Freval Ros. Contact par formulaire, téléphone ou e-mail pour votre site web, boutique ou logiciel métier.',body:contact}],
@@ -416,10 +418,11 @@ export function studioPage({url,title,description,body,schema=[],noindex=false})
   const content = body.replaceAll(' ↗</a>', '</a>').replaceAll('>← ', '>');
   const fields = {
     brand, homeBrand:url==='/'?brand.replace('class="brand"','class="brand" aria-current="page"'):brand, mail, contactState:url==='/contact' ? 'aria-current="page"' : '',
+    contactLabel:url==='/'?'M’écrire':'Contact',
     credits:body.includes('/assets/toulouse-garonne.webp') ? credits : '', robots:noindex?'noindex, follow':'index, follow, max-image-preview:large',
     title:esc(title), description:esc(description),canonical,body:editorial ? content.replaceAll('href="/web#contact"', 'href="/contact"').replaceAll('href="/web#about"', 'href="/#studio"').replaceAll('href="/web#portfolio"', 'href="/realisations"').replaceAll('href="/web"', 'href="/"') : content,
     layout:url==='/'?'front':editorial?'case editorial':url.startsWith('/realisations/')?'case':'inner',
-    extraHead:url==='/' ? entry+'<link rel="stylesheet" href="/suite/suite.css"><script type="module" src="/suite/suite.js?v=3"></script><link rel="stylesheet" href="/lanevo/section.css"><script type="module" src="/lanevo/gallery.js"></script><link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/type/cormorant-garamond.woff2">' : (url==='/blog'||url.startsWith('/blog/'))?'<link rel="stylesheet" href="/journal-roseval.css"><script type="module" src="/journal-roseval.js?v=2"></script>':url==='/contact'?'<script type="module" src="/assets/main.js?v=contacts-4"></script>':'',
+    extraHead:url==='/' ? entry+'<link rel="stylesheet" href="/assets/preview.css?v=1"><script type="module" src="/assets/main.js?v=brief-5"></script><script type="module" src="/assets/preview.js?v=1"></script><link rel="stylesheet" href="/suite/suite.css"><script type="module" src="/suite/suite.js?v=3"></script><link rel="stylesheet" href="/lanevo/section.css"><script type="module" src="/lanevo/gallery.js"></script><link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/type/cormorant-garamond.woff2">' : (url==='/blog'||url.startsWith('/blog/'))?'<link rel="stylesheet" href="/journal-roseval.css"><script type="module" src="/journal-roseval.js?v=2"></script>':url==='/contact'?'<script type="module" src="/assets/main.js?v=brief-5"></script>':'',
     graph:JSON.stringify({'@context':'https://schema.org','@graph':graph}).replaceAll('<','\\u003c'),
     navigation:navigation(url)
   };
@@ -435,8 +438,8 @@ export function studioPage({url,title,description,body,schema=[],noindex=false})
   }
   if(url==='/showroom'||url==='/configurateur'){
     fields.extraHead+='<link rel="stylesheet" href="/showroom/style.css?v=1">';
-    fields.extraHead+=url==='/showroom'?'<script type="module" src="/showroom/run.js?v=1"></script>':'<link rel="stylesheet" href="/showroom/config.css?v=1"><script type="module" src="/showroom/config.js?v=1"></script>';
+    fields.extraHead+=url==='/showroom'?'<script type="module" src="/showroom/run.js?v=1"></script>':'<link rel="stylesheet" href="/showroom/config.css?v=brief2"><script type="module" src="/showroom/config.js?v=brief2"></script>';
   }
-  if(url==='/configurateur'||url==='/en/contact') fields.extraHead+='<script type="module" src="/assets/main.js?v=contacts-4"></script>';
+  if(url==='/configurateur'||url==='/en/contact') fields.extraHead+='<script type="module" src="/assets/main.js?v=brief-5"></script>';
   return languagePage(localize(shell.replace(/{{(\w+)}}/g,(_,key)=>fields[key]),url),url);
 }

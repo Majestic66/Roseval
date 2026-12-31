@@ -1,6 +1,6 @@
 // Preserve older bookmarks that opened a section of the former homepage.
 const oldHomeSections=new Set(['hero','services','portfolio','about','pricing','process','testimonials','faq','contact']);
-function legacyHomeTarget(){return location.pathname==='/'&&oldHomeSections.has(location.hash.slice(1))}
+function legacyHomeTarget(){return location.pathname==='/'&&!document.querySelector('.scene')&&oldHomeSections.has(location.hash.slice(1))}
 if(legacyHomeTarget())location.replace('/web'+location.hash);
 window.addEventListener('hashchange',()=>{if(legacyHomeTarget())location.replace('/web'+location.hash)});
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -61,10 +61,11 @@ document.querySelectorAll('[data-close-dialog]').forEach(b=>b.addEventListener('
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d){const b=d.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)d.close()}}));
 document.querySelector('#copy-email')?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText('roseval.design@gmail.com');toast('Adresse e-mail copiée')}catch{toast('roseval.design@gmail.com')}});
 document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-filter]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));document.querySelectorAll('.post-card').forEach(c=>c.hidden=b.dataset.filter!=='Tous'&&c.dataset.category!==b.dataset.filter)}));
-document.querySelectorAll('[data-offer]').forEach(b=>b.addEventListener('click',()=>{const s=document.querySelector('#contact-form select');const map={'Formule simple':'Formule simple (39€/mois)','Image de marque':'Image de marque (199€+)','Projet sur mesure':'Site Vitrine (399€)'};if(s)s.value=map[b.dataset.offer]}));
+document.querySelectorAll('[data-offer]').forEach(b=>b.addEventListener('click',()=>{const s=document.querySelector('#contact-form select');const map={'Formule simple':'Formule simple','Image de marque':'Identité visuelle','Projet sur mesure':'Site vitrine'};if(s)s.value=map[b.dataset.offer]}));
 for (const id of ['contact-form','newsletter-form']) {
   const form=document.getElementById(id);
   if(!form)continue;
+  form.dataset.ready='true';
   const status=form.querySelector('.form-status');
   const submit=form.querySelector('[type=submit]');
   const en=document.documentElement.lang==='en';
@@ -113,9 +114,12 @@ for (const id of ['contact-form','newsletter-form']) {
         try{window.RosevalAnalytics?.track('quote_success')}catch{}
       }
       const updated=Object.fromEntries(new FormData(form));
-      if(JSON.stringify(values)===JSON.stringify(updated))form.reset();
+      if(JSON.stringify(values)===JSON.stringify(updated)){
+        form.reset();
+        form.dispatchEvent(new Event('roseval-sent'));
+      }
       status.classList.add('success');
-      status.textContent=en?'Thank you. Your request was sent successfully.':id==='newsletter-form'?'Votre demande d’inscription a été transmise à Antonny.':'Merci ! Votre demande a bien été envoyée. Je vous réponds sous 24h.';
+      status.textContent=en?'Thank you. Your request was sent successfully.':id==='newsletter-form'?'Votre demande d’inscription a été transmise à Antonny.':form.closest('#apercu')?'Votre demande a bien été envoyée. Je vous réponds sous 24 h.':'Merci ! Votre demande a bien été envoyée. Je vous réponds sous 24 h.';
     }catch{
       status.classList.add('error');
       status.textContent=en?'We could not confirm delivery. Your message is still here. Please email roseval.design@gmail.com.':'L’envoi n’a pas pu être confirmé. Vos informations restent dans le formulaire. Contactez-moi à roseval.design@gmail.com ou au 06 68 39 98 99.';
@@ -130,15 +134,15 @@ if(quoteForm){
   const {kind,brand}=quoteForm.elements;
   const total=document.querySelector('#quote-total');
   const labels={seo:'SEO et visibilité',brand:'Identité visuelle',maintenance:'Maintenance'};
-  const types={'Site vitrine':'Site Vitrine (399€)','E-commerce':'Site E-commerce (900€+)','Application web':'Application sur mesure','Refonte de site':'Refonte / Maintenance','Identité visuelle':'Image de marque (199€+)'};
+  const types={'Site vitrine':'Site vitrine','E-commerce':'E-commerce','Application web':'Application sur mesure','Refonte de site':'Refonte / Maintenance','Identité visuelle':'Identité visuelle'};
   const refresh=()=>{
     const project=kind.selectedOptions[0].textContent;
     brand.disabled=project==='Identité visuelle';
     brand.closest('label').hidden=brand.disabled;
     const data=new FormData(quoteForm);
-    const amount=Number(data.get('kind'))+Number(data.get('seo')||0)+Number(data.get('brand')||0);
-    total.textContent='À partir de '+amount.toLocaleString('fr-FR')+' € HT'+(data.has('maintenance')?' + 50 €/mois de maintenance':'');
-    return {project,options:Object.keys(labels).filter(k=>data.has(k)).map(k=>labels[k]).join(', ')||'aucune'};
+    const options=Object.keys(labels).filter(k=>data.has(k)).map(k=>labels[k]).join(', ')||'aucune';
+    total.textContent=project+(options==='aucune'?'':' · '+options);
+    return {project,options};
   };
   refresh();
   window.addEventListener('pageshow',refresh);
@@ -147,7 +151,7 @@ if(quoteForm){
   quoteForm.addEventListener('submit',e=>{
     e.preventDefault();
     const {project,options}=refresh();
-    const intro='Bonjour Antonny, voici ma demande de devis pour le projet « '+project+' ».\n'+total.textContent+' (estimation à confirmer).\nOptions choisies — '+options+'.\n\n';
+    const intro='Bonjour Antonny, voici ma demande de devis pour le projet « '+project+' ».\nOptions choisies — '+options+'.\n\n';
     const target=document.querySelector('#contact-form');
     if(!target){
       try{sessionStorage.setItem('roseval-quote',intro)}catch{}
@@ -158,7 +162,7 @@ if(quoteForm){
     document.querySelector('#quote-dialog').close();
     if(field.maxLength>=0 && (intro+details).length>field.maxLength){
       field.focus();
-      field.setCustomValidity('Raccourcissez votre message de '+((intro+details).length-field.maxLength)+' caractères pour y ajouter l’estimation.');
+      field.setCustomValidity('Raccourcissez votre message de '+((intro+details).length-field.maxLength)+' caractères pour y ajouter le récapitulatif.');
       field.reportValidity();
       field.setCustomValidity('');
       return;
@@ -174,7 +178,7 @@ if(quoteForm){
 }
 try{
   const message=sessionStorage.getItem('roseval-quote');
-  const field=document.querySelector('#contact-form textarea');
+  const field=location.pathname==='/web'?document.querySelector('#contact-form textarea'):null;
   if(message&&field&&!field.value){field.value=message;sessionStorage.removeItem('roseval-quote')}
 }catch{}
 document.querySelector('[data-share]')?.addEventListener('click',async()=>{try{if(navigator.share)await navigator.share({title:document.title,url:location.href});else{await navigator.clipboard.writeText(location.href);toast('Lien copié')}}catch{}});

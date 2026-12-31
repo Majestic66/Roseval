@@ -42,7 +42,7 @@ export function navigation(url) {
       <div><p>La suite Roseval</p>
         ${suite.map(a=>`<a href="/#${a.id}">${mark(a,'map')}<span>${a.name}<small>${a.field}</small></span></a>`).join('')}
         <a href="/outils">Comparer les outils →</a>
-        <a href="/configurateur">Estimer un projet →</a>
+        <a href="/configurateur">Préparer un projet →</a>
       </div>
       <div><p>Découvrir</p>
         ${[['/#sites','Sites et boutiques'],['/applications','Applications'],['/#jeux','Jeux'],['/concept','Concepts'],['/#logiciel','Lanevo'],['/#metiers','Votre métier'],['/#studio','Le studio']].map(link).join('')}

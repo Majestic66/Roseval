@@ -31,12 +31,12 @@ export const business=[
  'Partir des équipements en place','Pour une étude à Toulouse ou à distance, je commence par les postes, les écrans et le logiciel existant. Les échanges possibles et les contraintes du matériel sont à vérifier avant de définir le périmètre.',
  'Notez les étapes d’une arrivée, la durée moyenne d’une partie et les exceptions qui mobilisent le comptoir.','eviter-doubles-reservations-planning','Limiter les doubles réservations','Application web']
 ];
-export const sectorsMenu=`<section class="wrap focus-links"><h2>Sites et logiciels <em>par métier.</em></h2><nav aria-label="Prestations par métier">${business.map(([,label,url])=>'<a class="text-link" href="'+url+'">'+label+' →</a>').join('')}</nav><a class="button" href="/configurateur">Estimer mon projet →</a></section>`;
+export const sectorsMenu=`<section class="wrap focus-links"><h2>Sites et logiciels <em>par métier.</em></h2><nav aria-label="Prestations par métier">${business.map(([,label,url])=>'<a class="text-link" href="'+url+'">'+label+' →</a>').join('')}</nav><a class="button" href="/configurateur">Préparer mon projet →</a></section>`;
 export const sectorRoutes=business.slice(1).map(([key,label,url,title,description,headline,lead,img,example,alt,h1,p1,h2,p2,prep,post,read,kind])=>{
  const action='/configurateur?metier='+key+'&amp;projet='+encodeURIComponent(kind);
  return [url,{title,description,body:`<article class="wrap rd-guide"><nav aria-label="Fil d’Ariane"><a href="/">Accueil</a> / <a href="/services">Services</a> / ${label}</nav>
  <div class="rd-first"><div><p class="kicker">${label} · Toulouse et France</p><h1>${headline}</h1><p>${lead}</p>
- <a class="button" href="${action}">Estimer mon projet →</a></div>
+ <a class="button" href="${action}">Préparer mon projet →</a></div>
  <a class="focus-shot" href="${example}"><img fetchpriority="high" src="${img}" alt="${alt}"><span>${alt} ↗</span></a></div>
  <section><h2>${h1}</h2><p>${p1}</p><h2>${h2}</h2><p>${p2}</p>
  <h2>Pour préparer votre devis</h2><p>${prep}</p><a class="button" href="${action}">Préparer ma demande</a>
@@ -55,10 +55,10 @@ const form=contactForm('<option>Website</option><option>Online store</option><op
 export const englishRoutes=[
  ['/en',english('Web design and custom software in Toulouse | Roseval Design','Meet Antonny, an independent web designer in Toulouse. Explore websites, business software and interactive design tools for your next project.',
  `<div class="rd-first"><div><p class="kicker">Independent studio · Toulouse</p><h1>Roseval <em>Design.</em></h1><p>I’m Antonny. I build websites and software around the way you work, from the first customer enquiry to the tools your team uses every day.</p><a class="button" href="/en/work">Explore my work →</a></div><img src="/assets/rose-cristal.webp" alt="Roseval’s glass rose"></div><section><h2>Try the interactive showroom</h2><p>Change a kitchen finish, edit a six-second film or design a poster in your browser. The demo controls are in French.</p><a class="text-link" href="/showroom">Visit the showroom →</a></section>`)],
- ['/en/services',english('Website design, online shops and software | Roseval Design','Compare website, e-commerce and custom software services, with starting prices in euros and a clear process for working remotely with Roseval Design.',
- `<p class="kicker">Toulouse · Remote projects</p><h1>What I <em>build.</em></h1><section><h2>Business websites</h2><p>From €399 before tax. I organise your services and work samples around a clear enquiry process, with readable mobile pages and search-friendly navigation.</p><a href="/en/web-design-for-trades">Website guide for tradespeople →</a>
- <h2>Online shops</h2><p>From €900 before tax. We map product variants, stock and delivery choices before selecting a payment and checkout setup.</p>
- <h2>Custom applications</h2><p>From €1,999 before tax. We test one workflow together and review your existing systems before agreeing a development scope. Integrations are quoted separately.</p>
+ ['/en/services',english('Website design, online shops and software | Roseval Design','Compare website, e-commerce and custom software services, with a clear process for working remotely with Roseval Design.',
+ `<p class="kicker">Toulouse · Remote projects</p><h1>What I <em>build.</em></h1><section><h2>Business websites</h2><p>I organise your services and work samples around a clear enquiry process, with readable mobile pages and search-friendly navigation.</p><a href="/en/web-design-for-trades">Website guide for tradespeople →</a>
+ <h2>Online shops</h2><p>We map product variants, stock and delivery choices before selecting a payment and checkout setup.</p>
+ <h2>Custom applications</h2><p>We test one workflow together and review your existing systems before agreeing a development scope. Integrations are quoted separately.</p>
  <a class="button" href="/en/contact">Discuss a project →</a></section>`)],
  ['/en/work',english('Website and software portfolio | Roseval Design','Explore selected work by Roseval Design, including a kitchen portfolio, a product personalisation experience and bowling management software.',
  '<p class="kicker">Selected work</p><h1>Built for <em>real tasks.</em></h1>'+samples+'<a class="button" href="/en/contact">Start a project →</a>')],
