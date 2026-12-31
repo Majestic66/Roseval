@@ -1,3 +1,4 @@
+import {markets} from './markets.mjs';
 import {tradeFR,tradeEN,isTrade,trades} from './trades.mjs';
 import {caseStudies} from './case-studies.mjs';
 import fs from 'node:fs/promises';
@@ -17,18 +18,18 @@ const sections=items=>items.map(([h,p])=>`<section><h2>${esc(h)}</h2><p>${esc(p)
 export async function buildSearchPages(write){
  await write(tradeFR,trades(false,css));await write(tradeEN,trades(true,css));
  const national='/creer-site-web';
- const summary='Créez votre site internet avec un freelance partout en France. Comparez le site vitrine et la boutique en ligne. Devis gratuit.';
+ const summary='Créez votre site internet à distance avec un indépendant. Comparez le site vitrine et la boutique en ligne. Devis gratuit.';
  await write(national,{title:'Créer un site web professionnel | Roseval Design',description:summary,
- schema:[breadcrumb('Créer un site web',national),{'@type':'Service','@id':origin+national+'#service',name:'Création de sites internet professionnels',provider:organization,areaServed:{'@type':'Country',name:'France'},description:summary,url:origin+national}],
+ schema:[breadcrumb('Créer un site web',national),{'@type':'Service','@id':origin+national+'#service',name:'Création de sites internet professionnels',provider:organization,areaServed:markets,description:summary,url:origin+national}],
  body:`${css}<style>
  .rv-guide{overflow-wrap:anywhere}.rv-guide .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));gap:16px;margin:26px 0}
  .rv-guide .choices section{display:flex;flex-direction:column;align-items:flex-start;padding:clamp(18px,3vw,32px);border:1px solid #ffffff30;border-radius:24px;background:linear-gradient(130deg,#40203e88,#151122)}
  .rv-guide .choices h3{font-size:1.55rem;line-height:1.16;margin:0 0 12px}.rv-guide strong,.rv-guide em{color:#ffb5df}.rv-guide p,.rv-guide ol{margin:12px 0}.rv-guide .choices p{flex:1}
  .rv-guide ol{padding-left:1.3em}.rv-guide li{margin-bottom:10px}.rv-guide .button{max-width:100%;white-space:normal;text-align:center;line-height:1.3;height:auto;min-height:48px;padding:14px 20px}
- </style><article class="search-content rv-guide"><p class="eyebrow">ROSEVAL DESIGN · FRANCE ENTIÈRE</p>
+ </style><article class="search-content rv-guide"><p class="eyebrow">ROSEVAL DESIGN · PROJETS À DISTANCE</p>
  <h1>Créer un site web <em>professionnel</em></h1>
  <p class="search-lead">Que doit pouvoir faire votre client depuis son téléphone ? Demander un devis, réserver un créneau ou acheter un produit ? Cette première décision détermine les pages à créer et le budget à prévoir.</p>
- <p>Je suis Antonny Freval Ros, développeur web indépendant basé près de Toulouse. J’accompagne à distance les artisans, les indépendants et les PME partout en France.</p>
+ <p>Je suis Antonny Freval Ros, développeur web indépendant basé près de Toulouse. J’accompagne à distance les artisans, les indépendants et les PME en France, en Belgique, en Suisse, au Québec, au Maroc et ailleurs.</p>
  <a class="button" href="/#apercu">Essayer un aperçu à mon nom →</a><p>Vous travaillez dans le bâtiment ? <a href="/devis-site-internet-artisan">Préparer un devis de site pour artisan</a> · <a href="/en/web-design-for-trades" lang="en">Web design for tradespeople</a></p><h2>Site vitrine ou boutique en ligne ?</h2>
  <div class="choices"><section><h3>Recevoir des demandes de devis</h3><strong>Site vitrine</strong><p>Un ébéniste qui réalise des bibliothèques sur mesure peut montrer trois chantiers, expliquer le choix des matériaux et inviter le visiteur à envoyer les dimensions de son mur.</p><a class="button primary" href="/contact?besoin=Site%20vitrine">Parler de mon site</a></section>
  <section><h3>Vendre et encaisser en ligne</h3><strong>Site e-commerce</strong><p>Si le même atelier vend des étagères en série, le client doit pouvoir choisir une longueur, vérifier les frais de livraison et payer. Le devis dépend du catalogue et des intégrations.</p><a class="button primary" href="/contact?besoin=E-commerce">Parler de ma boutique</a></section></div>
@@ -45,12 +46,12 @@ export async function buildSearchPages(write){
  <a class="button primary" href="/contact">Demander un devis gratuit</a>
  <p class="search-note">Vous travaillez en Haute-Garonne ? Découvrez aussi la <a href="/creation-site-web-toulouse">création de site web à Toulouse</a>.</p></article>`});
 
- for(const s of services)await write(s.url,{title:s.title,description:s.description,body:`${css}<article class="search-content"><a href="/web">← Le studio Roseval</a><p class="eyebrow">STUDIO INDÉPENDANT · TOULOUSE</p><h1>${esc(s.name)}</h1><p class="search-lead">${esc(s.summary)}</p>${s.url==='/creation-site-web-toulouse'?`<a class="button primary" href="/contact?besoin=Site%20vitrine">Demander un devis pour mon site ↗</a><h2>Un visiteur peut-il vérifier que vous intervenez chez lui ?</h2><p>Imaginez un menuisier de Balma qui pose des dressings à Toulouse. Sur son site, une photo du meuble terminé montre le résultat. La commune, les dimensions et le détail des travaux permettent au client de comparer ce chantier au sien. À côté de la photo, un bouton lui propose de décrire son projet.</p><p>Pour préparer votre devis, indiquez votre métier, les communes desservies et ce que vous souhaitez recevoir en ligne, par exemple un appel ou une demande de visite technique.</p><a href="/referencement-local-toulouse">Comment rendre vos prestations visibles dans les recherches locales</a>`:''}${sections(s.details)}<p>Basé à Toulouse, le studio accompagne en priorité les projets en Haute-Garonne et en Occitanie. Les échanges et le travail peuvent se faire à distance.</p><a class="button primary" href="/web#contact">Présenter mon projet ↗</a><a class="button" href="/web#portfolio">Voir les réalisations ↗</a>${links()}<p class="search-note">Par Antonny Freval Ros · Roseval Design</p></article>`,schema:[breadcrumb(s.name,s.url),{'@type':'Service','@id':origin+s.url+'#service',name:s.name,description:s.summary,provider:organization,areaServed:['Toulouse','Haute-Garonne','Occitanie'],url:origin+s.url}]});
+ for(const s of services)await write(s.url,{title:s.title,description:s.description,body:`${css}<article class="search-content"><a href="/web">← Le studio Roseval</a><p class="eyebrow">STUDIO INDÉPENDANT · TOULOUSE</p><h1>${esc(s.name)}</h1><p class="search-lead">${esc(s.summary)}</p>${s.url==='/creation-site-web-toulouse'?`<a class="button primary" href="/contact?besoin=Site%20vitrine">Demander un devis pour mon site ↗</a><h2>Un visiteur peut-il vérifier que vous intervenez chez lui ?</h2><p>Imaginez un menuisier de Balma qui pose des dressings à Toulouse. Sur son site, une photo du meuble terminé montre le résultat. La commune, les dimensions et le détail des travaux permettent au client de comparer ce chantier au sien. À côté de la photo, un bouton lui propose de décrire son projet.</p><p>Pour préparer votre devis, indiquez votre métier, les communes desservies et ce que vous souhaitez recevoir en ligne, par exemple un appel ou une demande de visite technique.</p><a href="/referencement-local-toulouse">Comment rendre vos prestations visibles dans les recherches locales</a>`:''}${sections(s.details)}<p>Basé à Toulouse, le studio accompagne les projets en Occitanie et à distance, en France comme à l’international.</p><a class="button primary" href="/web#contact">Présenter mon projet ↗</a><a class="button" href="/web#portfolio">Voir les réalisations ↗</a>${links()}<p class="search-note">Par Antonny Freval Ros · Roseval Design</p></article>`,schema:[breadcrumb(s.name,s.url),{'@type':'Service','@id':origin+s.url+'#service',name:s.name,description:s.summary,provider:organization,areaServed:['Toulouse','Haute-Garonne','Occitanie'],url:origin+s.url}]});
 }
 export async function enhanceSearch(urls){
  for(const url of urls){const file=path.join('dist',url,'index.html');let html=await fs.readFile(file,'utf8');
-  if(url==='/')html=html.replaceAll('Trois univers, une même signature','Création web à Toulouse & outils créatifs');
-  if(url==='/web')html=html.replaceAll('Agence web à Toulouse, création de sites & SEO','Freelance web à Toulouse, sites & SEO');
+  if(url==='/')html=html.replaceAll('Trois univers, une même signature','Création web sur mesure & outils créatifs');
+  if(url==='/web')html=html.replaceAll('Agence web à Toulouse, création de sites & SEO','Freelance web, sites & SEO');
   const title=html.match(/<title>(.*?)<\/title>/s)?.[1]||'Roseval Design',description=html.match(/<meta name="description" content="([^"]*)"/)?.[1]||'';
   const post=data.posts.find(p=>url==='/blog/'+p.slug);
   const study=caseStudies.find(c=>url==='/realisations/'+c.slug);

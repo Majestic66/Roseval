@@ -23,7 +23,10 @@ function update(){
  $('.plan-kind').textContent=kind;
  $('.plan-time').textContent=time;
  $('.plan-extra').textContent=[industry.selectedOptions[0].textContent,list,label($('[name=style]:checked'))].filter(Boolean).join(' · ');
- all('[data-sample]').forEach(a=>a.hidden=a.dataset.sample!==industry.value);
+ const sector=industry.selectedOptions[0].dataset.ref||industry.value;
+ const defaults={artisan:'menuisier',commerce:'fleuriste',restaurant:'restaurant',immobilier:'agence-immobiliere',loisirs:'bowling',autre:'autre-activite'};
+ $('[data-view-job]').href='/#apercu/'+(industry.value.startsWith('job-')?industry.value.slice(4):defaults[sector]);
+ all('[data-sample]').forEach(a=>a.hidden=a.dataset.sample!==sector);
  const sample=$('[data-sample]:not([hidden])');
  const [path,name]=examples[index];
  const second=$('[data-second]');

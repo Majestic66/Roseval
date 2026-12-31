@@ -342,7 +342,7 @@ h3 {font-size:clamp(1.7rem,2.7vw,3rem)}
 #autres-projets .cards {padding-block:2rem}
 #autres-projets h3 {font-size:clamp(1.55rem,2.1vw,2.4rem)}
 #autres-projets .card-img {border-radius:.95rem}
-@media(prefers-reduced-motion:no-preference){@view-transition {navigation:auto}}
+@media(prefers-reduced-motion:no-preference) and (hover:hover) and (min-width:761px){@view-transition {navigation:auto}}
 ::view-transition-group(*) {animation-duration:.46s;animation-timing-function:cubic-bezier(.21,.82,.22,1)}
 ::view-transition-old(root) {animation:out .23s both}
 ::view-transition-new(root) {animation:enter-page .42s .05s both}

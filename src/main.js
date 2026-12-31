@@ -122,7 +122,7 @@ for (const id of ['contact-form','newsletter-form']) {
       status.textContent=en?'Thank you. Your request was sent successfully.':id==='newsletter-form'?'Votre demande d’inscription a été transmise à Antonny.':form.closest('#apercu')?'Votre demande a bien été envoyée. Je vous réponds sous 24 h.':'Merci ! Votre demande a bien été envoyée. Je vous réponds sous 24 h.';
     }catch{
       status.classList.add('error');
-      status.textContent=en?'We could not confirm delivery. Your message is still here. Please email roseval.design@gmail.com.':'L’envoi n’a pas pu être confirmé. Vos informations restent dans le formulaire. Contactez-moi à roseval.design@gmail.com ou au 06 68 39 98 99.';
+      status.textContent=en?'We could not confirm delivery. Your message is still here. Please email roseval.design@gmail.com.':'L’envoi n’a pas pu être confirmé. Vos informations restent dans le formulaire. Contactez-moi à roseval.design@gmail.com ou au +33 6 68 39 98 99.';
     }finally{
       clearTimeout(timeout);
       submit.disabled=false;

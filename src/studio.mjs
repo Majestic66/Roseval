@@ -104,14 +104,21 @@ const colorways = ['Rose et violet', 'Bleu et turquoise', 'Or et corail'];
 // Set up the first paint. Always release the page if a module cannot load.
 const entry = `<script>
 (() => {
-  const nav = performance.getEntriesByType('navigation')[0];
-  if (location.hash || nav?.type === 'back_forward' ||
+  const nav = performance.getEntriesByType?.('navigation')?.[0];
+  if (document.hidden || location.hash || nav?.type === 'back_forward' ||
       (nav?.type !== 'reload' && document.referrer.startsWith(location.origin + '/')) ||
       matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const root = document.documentElement;
   root.dataset.opening = 'waiting';
   setTimeout(() => { if (root.dataset.opening === 'waiting') delete root.dataset.opening; }, 2000);
-  setTimeout(() => { delete root.dataset.opening; }, 5400);
+  const reveal=()=>{delete root.dataset.opening};
+  setTimeout(reveal,4500);
+  // If the module is delayed or blocked, the skip control must still work.
+  document.addEventListener?.('click',e=>{if(e.target.closest?.('.opening-skip'))reveal()});
+  if(typeof window!=='undefined'){
+    window.addEventListener('pagehide',reveal);
+    window.addEventListener('pageshow',e=>{if(e.persisted)reveal()});
+  }
 })();
 </script>`;
 // Keep both the rosette and the lettering identical to the tab icon.
@@ -176,7 +183,7 @@ const sculpture = `<div class="art">
   <div class="orbit" aria-hidden="true"><div class="path"><span></span><span></span></div></div>
   ${corolla}
   <div class="bloom">
-    <img src="/assets/rose-cristal.webp" width="1100" height="1100" loading="lazy" decoding="async" alt="Rose sculptée en verre aux reflets irisés">
+    <img src="/assets/rose-cristal.webp" width="1100" height="1100" fetchpriority="high" decoding="async" alt="Rose sculptée en verre aux reflets irisés">
     <canvas aria-hidden="true"></canvas>
   </div>
   <div class="dust" aria-hidden="true">${'<i></i>'.repeat(8)}</div>
@@ -227,10 +234,10 @@ const home = `<section class="scene" aria-labelledby="opening-title">
   ${opening}
   <div class="wrap stage">
     <div class="pitch">
-      <p class="kicker">Studio indépendant <span>·</span> Toulouse</p>
+      <p class="kicker">Studio web <span>·</span> International</p>
       <h1 id="opening-title"><span>Roseval</span> <em>Design<span>.</span></em></h1>
-      <p class="intro">À quoi ressemblerait votre site sur mesure ? Essayez une page d’accueil à votre nom, sans inscription.</p>
-      <div class="actions"><a class="button" href="/contact" data-preview>Voir mon aperçu ${arrow}</a><a href="#univers" class="text-link discover">Explorer les univers</a></div>
+      <p class="intro">Et si vous testiez votre futur site ? Choisissez votre métier, ajoutez votre nom et essayez-le comme un client.</p>
+      <div class="actions"><a class="button" href="/contact" data-preview>Essayer mon site ${arrow}</a><a href="#univers" class="text-link discover">Explorer les univers</a></div>
     </div>
     ${chapters}
     ${sculpture}
@@ -257,9 +264,9 @@ ${lanevo}
   <img loading="lazy" decoding="async" src="/assets/toulouse-garonne.webp" alt="La Garonne à Toulouse au soleil couchant">
   <div class="wrap">
     <p class="kicker">Le studio</p>
-    <h2 data-in>Indépendant,<br>à <em>Toulouse.</em></h2>
+    <h2 data-in>Votre projet,<br><em>où que vous soyez.</em></h2>
     <div class="author" data-in><img loading="lazy" src="/founder.webp" width="76" height="76" alt="Antonny Freval Ros">
-      <p>Je suis Antonny Freval Ros. À l’accueil d’un bowling, j’ai appris à jongler entre les appels, les réservations et les clients au comptoir. C’est de là qu’est né Lanevo. Aujourd’hui, je pars aussi de vos journées de travail pour concevoir votre site ou votre logiciel, partout en France.</p>
+      <p>Je suis Antonny Freval Ros. À l’accueil d’un bowling, j’ai appris à jongler entre les appels, les réservations et les clients au comptoir. C’est de là qu’est né Lanevo. Aujourd’hui, je pars aussi de vos journées de travail pour concevoir votre site ou votre logiciel. Depuis Toulouse, je travaille à distance avec vous, en France, en Belgique, en Suisse, au Québec, au Maroc et ailleurs.</p>
     </div>
     <a class="text-link" href="/contact">Me contacter</a>
   </div>
@@ -372,23 +379,23 @@ function serviceGuide(name) {
   const guide = serviceGuides[name];
   return guide ? `<p><a class="text-link" href="${guide[0]}">${esc(guide[1])}</a></p>` : '';
 }
-const servicePage = banner('Studio numérique · France entière','Services','Sur un chantier, au comptoir ou en déplacement, que voulez-vous simplifier pour vos clients et votre équipe ?') +
+const servicePage = banner('Studio indépendant · International','Services','Sur un chantier, au comptoir ou en déplacement, que voulez-vous simplifier pour vos clients et votre équipe ?') +
   `<div class="wrap service-list">${services.map(([name,heading,detail],i)=>`<section id="service-${i+1}" data-in>
     <div><p class="kicker">${tools[i]}${name}</p><h2>${heading}</h2></div>
-    <div><p>${detail}</p>${i===0?'<p><a class="text-link" href="/creer-site-web">Créer un site web partout en France · Formules et étapes</a></p>':''}${serviceGuide(name)}<a class="text-link" href="/contact?besoin=${encodeURIComponent(name)}">${name === 'E-commerce' ? 'Demander un devis e-commerce' : 'Discuter de ce besoin'}</a>${i===0?'<p><a class="text-link" href="/devis-site-internet-artisan">Devis pour artisans du bâtiment</a></p>'+showcaseExample:''}</div>
+    <div><p>${detail}</p>${i===0?'<p><a class="text-link" href="/creer-site-web">Créer un site web à distance · Formules et étapes</a></p>':''}${serviceGuide(name)}<a class="text-link" href="/contact?besoin=${encodeURIComponent(name)}">${name === 'E-commerce' ? 'Demander un devis e-commerce' : 'Discuter de ce besoin'}</a>${i===0?'<p><a class="text-link" href="/devis-site-internet-artisan">Devis pour artisans du bâtiment</a></p>'+showcaseExample:''}</div>
   </section>`).join('')}</div>`;
 const contact = `<div class="wrap contact-grid">
-  <div class="contact-copy"><p class="kicker">Toulouse · France entière</p>
-  <h1>Par où <em>commencer ?</em></h1><p>Écrivez-moi ce que vous faites et ce que vous aimeriez changer. Une phrase ou le lien de votre site suffit. Je vous réponds personnellement avec une première piste et, si vous le souhaitez, un devis gratuit.</p>
+  <div class="contact-copy"><p class="kicker">Projets à distance · International</p>
+  <h1>Par où <em>commencer ?</em></h1><p>Une phrase ou le lien de votre site suffit. Je travaille à distance en France, en Belgique, en Suisse, au Québec, au Maroc et ailleurs. Pour un appel, indiquez-moi votre ville et vos disponibilités. Je vous réponds personnellement avec une première piste et, si vous le souhaitez, un devis gratuit.</p>
   <p><a class="text-link" href="/configurateur">Préparer ma demande en quatre étapes →</a></p>
-  <aside><img src="/founder.webp" width="70" height="70" alt=""><div><h2>Antonny Freval Ros</h2><a href="mailto:roseval.design@gmail.com">roseval.design@gmail.com</a><a href="tel:+33668399899">06 68 39 98 99</a></div></aside></div>
-  ${contactForm(option('À définir ensemble')+services.map(([name])=>option(name)).join('')+option('Refonte')).replace('Demander mon devis gratuit','Envoyer mon message à Antonny').replace('Détails du projet','Votre message').replace('Je suis artisan à… Je souhaite un site pour présenter… Mon échéance est…','Je suis menuisier à Albi. J’aimerais recevoir des demandes avec les dimensions du projet.')}
+  <aside><img src="/founder.webp" width="70" height="70" alt=""><div><h2>Antonny Freval Ros</h2><a href="mailto:roseval.design@gmail.com">roseval.design@gmail.com</a><a href="tel:+33668399899">+33 6 68 39 98 99</a></div></aside></div>
+  ${contactForm(option('À définir ensemble')+services.map(([name])=>option(name)).join('')+option('Refonte')).replace('Demander mon devis gratuit','Envoyer mon message à Antonny').replace('Détails du projet','Votre message').replace('Je suis artisan à… Je souhaite un site pour présenter… Mon échéance est…','Je suis menuisier à Montréal. J’aimerais recevoir des demandes avec les dimensions du projet.')}
 </div>`;
 export const studioRoutes = new Map([
   ['/showroom',showroom],['/configurateur',configurator],
   ...sectorRoutes,...englishRoutes,
   ['/logiciel-metier-sur-mesure',software],
-  ['/', {title:'Roseval Design | Studio web, logiciels et création 3D à Toulouse',description:'Visualisez une page d’accueil au nom de votre entreprise. Sites web sur mesure, e-commerce et logiciels métier avec Antonny, indépendant à Toulouse.',body:home,
+  ['/', {title:'Roseval Design | Sites sur mesure, logiciels et création 3D',description:'Essayez une maquette interactive à votre nom. Sites web et logiciels sur mesure en France, en Suisse, en Belgique, au Québec, au Maroc et ailleurs.',body:home,
     schema:[{'@type':'ItemList',name:'Suite Roseval',itemListElement:suite.map((a,i)=>({'@type':'ListItem',position:i+1,name:'Roseval '+a.name,url:a.url}))}]}],
   ['/services',{title:'Services web, SEO et logiciels métier | Roseval Design',description:'Choisissez votre accompagnement pour créer un site vitrine, une boutique en ligne, travailler votre visibilité ou étudier un logiciel métier.',body:servicePage+sectorsMenu}],
   ['/contact',{title:'Contact et demande de devis | Roseval Design',description:'Présentez votre projet à Antonny Freval Ros. Contact par formulaire, téléphone ou e-mail pour votre site web, boutique ou logiciel métier.',body:contact}],
@@ -400,7 +407,7 @@ export const studioRoutes = new Map([
   }],
   ['/applications',{
     title:'Applications web et logiciels sur mesure | Roseval Design',
-    description:'Découvrez les applications développées par Roseval Design à Toulouse, du radar de quartier Helpy Express à l’éditeur de CV et aux outils métier.',
+    description:'Découvrez les applications développées par Roseval Design, du radar de quartier Helpy Express à l’éditeur de CV et aux outils métier.',
     body:gallery(false,applications,true),
     schema:[{'@type':'ItemList',itemListElement:applications.map((p,i)=>({'@type':'ListItem',position:i+1,name:p.title,url:new URL(p.href,origin).href}))}]
   }],
@@ -422,7 +429,7 @@ export function studioPage({url,title,description,body,schema=[],noindex=false})
     credits:body.includes('/assets/toulouse-garonne.webp') ? credits : '', robots:noindex?'noindex, follow':'index, follow, max-image-preview:large',
     title:esc(title), description:esc(description),canonical,body:editorial ? content.replaceAll('href="/web#contact"', 'href="/contact"').replaceAll('href="/web#about"', 'href="/#studio"').replaceAll('href="/web#portfolio"', 'href="/realisations"').replaceAll('href="/web"', 'href="/"') : content,
     layout:url==='/'?'front':editorial?'case editorial':url.startsWith('/realisations/')?'case':'inner',
-    extraHead:url==='/' ? entry+'<link rel="stylesheet" href="/assets/preview.css?v=1"><script type="module" src="/assets/main.js?v=brief-5"></script><script type="module" src="/assets/preview.js?v=1"></script><link rel="stylesheet" href="/suite/suite.css"><script type="module" src="/suite/suite.js?v=3"></script><link rel="stylesheet" href="/lanevo/section.css"><script type="module" src="/lanevo/gallery.js"></script><link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/type/cormorant-garamond.woff2">' : (url==='/blog'||url.startsWith('/blog/'))?'<link rel="stylesheet" href="/journal-roseval.css"><script type="module" src="/journal-roseval.js?v=2"></script>':url==='/contact'?'<script type="module" src="/assets/main.js?v=brief-5"></script>':'',
+    extraHead:url==='/' ? entry+'<link rel="stylesheet" href="/assets/preview.css?v=2"><script type="module" src="/assets/main.js?v=brief-6"></script><script type="module" src="/assets/preview.js?v=2"></script><link rel="stylesheet" href="/suite/suite.css"><script type="module" src="/suite/suite.js?v=3"></script><link rel="stylesheet" href="/lanevo/section.css"><script type="module" src="/lanevo/gallery.js"></script><link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/type/cormorant-garamond.woff2">' : (url==='/blog'||url.startsWith('/blog/'))?'<link rel="stylesheet" href="/journal-roseval.css"><script type="module" src="/journal-roseval.js?v=2"></script>':url==='/contact'?'<script type="module" src="/assets/main.js?v=brief-6"></script>':'',
     graph:JSON.stringify({'@context':'https://schema.org','@graph':graph}).replaceAll('<','\\u003c'),
     navigation:navigation(url)
   };
@@ -438,8 +445,8 @@ export function studioPage({url,title,description,body,schema=[],noindex=false})
   }
   if(url==='/showroom'||url==='/configurateur'){
     fields.extraHead+='<link rel="stylesheet" href="/showroom/style.css?v=1">';
-    fields.extraHead+=url==='/showroom'?'<script type="module" src="/showroom/run.js?v=1"></script>':'<link rel="stylesheet" href="/showroom/config.css?v=brief2"><script type="module" src="/showroom/config.js?v=brief2"></script>';
+    fields.extraHead+=url==='/showroom'?'<script type="module" src="/showroom/run.js?v=1"></script>':'<link rel="stylesheet" href="/showroom/config.css?v=brief2"><script type="module" src="/showroom/config.js?v=brief3"></script>';
   }
-  if(url==='/configurateur'||url==='/en/contact') fields.extraHead+='<script type="module" src="/assets/main.js?v=brief-5"></script>';
+  if(url==='/configurateur'||url==='/en/contact') fields.extraHead+='<script type="module" src="/assets/main.js?v=brief-6"></script>';
   return languagePage(localize(shell.replace(/{{(\w+)}}/g,(_,key)=>fields[key]),url),url);
 }

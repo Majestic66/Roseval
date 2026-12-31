@@ -63,6 +63,7 @@ for(const slug of ['seo-local-toulouse-2026','prix-creation-site-vitrine','creat
  assert(sitemap.includes('/blog/'+slug+'</loc><lastmod>'+modified+'</lastmod>'));
 }
 const servicePage=await fs.readFile('dist/web/index.html','utf8');
-assert(servicePage.includes('<title>Freelance web à Toulouse'));
+assert(servicePage.includes('<title>Freelance web | Création de sites et SEO'));
+for(const place of ['France','Belgique','Suisse','Québec','Maroc'])assert(servicePage.includes(place));
 assert((await fs.readFile('src/main.js','utf8')).includes("location.href='/web#contact'"));
 console.log('PASS : réalisations liées, dates de mise à jour cohérentes, articles structurés et parcours devis direct.');

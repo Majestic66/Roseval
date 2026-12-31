@@ -97,6 +97,10 @@ if (mast) {
 
 function animateRose(scene,reduced) {
   const bloom = scene.querySelector('.bloom');
+  // Touch devices use the studio's pre-rendered rose. A slow or suspended GPU
+  // must never hold the welcome screen or blank the canvas on history restores.
+  const touchRose = matchMedia('(max-width: 760px), (pointer: coarse)').matches || navigator.maxTouchPoints > 1;
+  let previewOpen=false;
   let canvas = bloom.querySelector('canvas');
   const switcher = scene.querySelector('.motion');
   const buttons = scene.querySelectorAll('[data-tone]');
@@ -120,7 +124,7 @@ function animateRose(scene,reduced) {
   function smooth(v){v=clamp(v);return v*v*(3-2*v)}
   let turn=0, lastTurn=0, basePose=null;
   let frames=[], plate, lastImage;
-  // Only for browsers without WebGL2. These views use exactly the same vertices,
+  // For touch devices and browsers without WebGL2. These views use exactly the same vertices,
   // normals, illumination and camera as the real-time renderer.
   function cacheViews(){
     if(gpu||frames.filter(f=>f&&!f.complete).length>=4)return;
@@ -282,7 +286,14 @@ function animateRose(scene,reduced) {
   });
   const listeners = new AbortController();
   let active = !!root.dataset.opening, ready = false, started;
-  // Only for browsers without WebGL2. These 48 frames are rendered from
+  function resetOpening(){
+    // Also called when pageshow restores a document halfway through a flight.
+    finish();
+    delete root.dataset.opening;
+    bloom.style.removeProperty('opacity');
+    bloom.style.removeProperty('transform');
+  }
+  // For touch devices and browsers without WebGL2. These 48 frames are rendered from
   // the same mesh and camera, in six-frame strips at increasing resolutions.
   let film, strips = [], lastCell = -1, bounds, openingFallback=false;
   function loadFilm() {
@@ -358,6 +369,9 @@ function animateRose(scene,reduced) {
     request();
   }
   if (active) {
+    // Cleanup is independent of requestAnimationFrame (background tab / frozen WebView).
+    const deadline=setTimeout(resetOpening,4100);
+    listeners.signal.addEventListener('abort',()=>clearTimeout(deadline),{once:true});
     const options = {signal:listeners.signal,passive:true};
     scene.querySelector('.opening-skip').addEventListener('click',finish,options);
     for (const event of ['scroll','wheel','pagehide','hashchange']) window.addEventListener(event,finish,options);
@@ -373,6 +387,7 @@ function animateRose(scene,reduced) {
     if (!ready) return true;
     // Read geometry together, before changing any opening styles.
     if(!bounds)bounds=[art.getBoundingClientRect(),logo.getBoundingClientRect(),innerWidth,innerHeight];
+    if(!bounds[0].width || !bounds[1].width){ finish(); return false; }
     if (started === undefined) {
       started = now;
       root.dataset.opening = 'bloom';
@@ -426,12 +441,15 @@ function animateRose(scene,reduced) {
   }
 
   function request() {
-    if (!frame && visible && !document.hidden) frame = requestAnimationFrame(paint);
+    if (!previewOpen && !frame && visible && !document.hidden) frame = requestAnimationFrame(paint);
   }
   function paint(now) {
     frame = 0;
-    if (document.hidden || !visible) return;
-    if (active && openingFrame(now)) return;
+    if (previewOpen || document.hidden || !visible) return;
+    if(active){
+      try{if(openingFrame(now))return}
+      catch{finish()}
+    }
     const interactive=drag||turn!==angle||aperture!==Number(opened)||Math.abs(targetTone-tone)>.001;
     if(last && now-last<(interactive?14:31) && !still)return request();
     const elapsed=last?Math.max(0,(now-last)/1000):.016;
@@ -484,7 +502,7 @@ function animateRose(scene,reduced) {
   let lights = [];
   function syncLights() {
     for (const light of lights) {
-      if (still || !visible || document.hidden) light.pause();
+      if (previewOpen || still || !visible || document.hidden) light.pause();
       else light.play();
     }
   }
@@ -574,9 +592,17 @@ function animateRose(scene,reduced) {
     request();
   }
   document.addEventListener('visibilitychange',resume);
+  document.addEventListener('roseval-preview',e=>{
+    previewOpen=e.detail===true;
+    if(previewOpen)finish();
+    resume();
+  });
   window.addEventListener('pageshow',e=>{
     if (!e.persisted) return;
+    resetOpening();
+    previewOpen=!!document.querySelector('#apercu[open]');
     bounds=null;
+    if(!gpu)bloom.classList.remove('rendering');
     gpu?.resize();
     resume();
   });
@@ -584,6 +610,13 @@ function animateRose(scene,reduced) {
   function startRose(){
     if(initialized)return;
     initialized=true;
+    if(touchRose){
+      ready=true;
+      if(active)loadFilm();
+      if(opened)cacheViews();
+      request();
+      return;
+    }
     // Keep a slow graphics driver from skipping the entire opening. If the
     // renderer arrives late, switch to it once, after the last film frame.
     if(active)setTimeout(()=>{

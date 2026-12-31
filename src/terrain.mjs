@@ -1,5 +1,6 @@
+import {markets} from './markets.mjs';
 // Real examples and concepts stay explicitly labelled.
-import {business} from './business.mjs';
+import {business,sampleJob} from './business.mjs';
 const paths=[
  ['Artisans','Vos chantiers parlent pour vous.','Un client cherche un cuisiniste. Montrez-lui une cuisine déjà posée, les matériaux et votre zone d’intervention. Il peut déjà préciser les dimensions de sa pièce quand il vous écrit.','AP Design · Agencement','/portfolio/ap-design.webp','/realisations/ap-design','Chiffrer mon site','/devis-site-internet-artisan#quote','artisan'],
  ['Commerçants','Du produit à la commande.','Pour un cadeau personnalisé, le client veut voir le résultat avant de commander. Une vue 3D lui permet de vérifier le prénom et la finition. Le paiement en ligne peut être prévu dans votre devis.','Yvette est unique · Médaillon 3D','/portfolio/yvette-est-unique.webp','/realisations/yvette-est-unique','Chiffrer ma boutique','/contact?besoin=E-commerce','commerce'],
@@ -12,7 +13,7 @@ export function fieldGuide(ornament=''){return `<section class="wrap field" id="
  <div class="field-pick" role="group" aria-label="Choisir votre métier" hidden>${paths.map(([name],i)=>`<button type="button" aria-controls="cas-${i}" aria-pressed="${!i}">${name}</button>`).join('')}</div>
  ${paths.map(([name,title,copy,caseName,image,link,call,href,sector],i)=>`<article id="cas-${i}" class="field-view" data-field="${sector}">
  <div><p class="kicker">${name}</p><h3>${title}</h3><p>${copy}</p>
- <a class="button" data-intent href="${href}">${call}</a><a class="field-detail text-link" href="${business.find(b=>b[0]===sector)[2]}">Voir les solutions →</a></div>
+ <a class="button" data-intent href="${href}">${call}</a><a class="field-detail text-link" href="${business.find(b=>b[0]===sector)[2]}">Voir les solutions →</a><a href="/contact" class="ap-sector-link text-link" data-preview="${sampleJob[sector]}">Tester la maquette à mon nom ↗</a></div>
  <a class="field-shot" href="${link}"><img width="960" height="600" src="${image}" loading="lazy" decoding="async" alt=""><span>${caseName}<b aria-hidden="true">↗</b></span></a>
  </article>`).join('')}
  <div class="field-tail"><a class="text-link" href="/services">Toutes les prestations</a><a class="text-link" lang="en" href="/en/web-design-for-trades">Web design for tradespeople</a></div>
@@ -21,7 +22,7 @@ export function fieldGuide(ornament=''){return `<section class="wrap field" id="
 export const software={
  title:'Logiciel métier sur mesure pour TPE et PME | Roseval Design',
  description:'Planning, réservations, interventions et suivi de dossiers. Identifiez les doubles saisies de votre équipe et préparez un devis de logiciel métier sur mesure.',
- schema:[{'@type':'Service',name:'Développement de logiciels métier sur mesure',provider:{'@id':'https://rosevaldesign.com/#organization'},areaServed:'France',url:'https://rosevaldesign.com/logiciel-metier-sur-mesure'}],
+ schema:[{'@type':'Service',name:'Développement de logiciels métier sur mesure',provider:{'@id':'https://rosevaldesign.com/#organization'},areaServed:markets,url:'https://rosevaldesign.com/logiciel-metier-sur-mesure'}],
  body:`<article class="wrap section rv-soft">
  <p class="kicker">Développement sur mesure</p>
  <h1>Un logiciel métier pour <em>votre équipe.</em></h1>
@@ -37,7 +38,7 @@ export const software={
  <section><h2>Adapter un outil ou <em>en créer un ?</em></h2>
  <p>Si un réglage de votre agenda suffit, mieux vaut le conserver. Un développement spécifique devient intéressant lorsque vos règles de planning, vos droits d’accès ou vos échanges entre logiciels ne sont plus couverts.</p>
  <p>Pour préparer le devis, décrivez une opération de bout en bout, le nombre de postes et vos outils actuels. Je vérifie avec vous les possibilités de connexion avant de chiffrer un premier périmètre, la reprise des données et la maintenance.</p>
- <p>Depuis Toulouse, je travaille à distance avec les équipes partout en France. Un exemple fictif suffit pour démarrer, sans données de clients.</p>
+ <p>Je travaille à distance avec les équipes en France, en Belgique, en Suisse, au Québec, au Maroc et ailleurs. Un exemple fictif suffit pour démarrer, sans données de clients.</p>
  <div class="field-tail"><a class="button" href="/contact?besoin=Logiciel%20m%C3%A9tier">Demander un devis logiciel</a><a class="text-link" href="/applications">Voir les applications</a></div></section>
  </article>`
 };

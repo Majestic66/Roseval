@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import {parse} from 'acorn';
 import {caseStudies} from '../src/case-studies.mjs';
 import {categories} from '../src/configurator.mjs';
-import {business,languages} from '../src/business.mjs';
+import {catalog,normalize} from '../public/assets/metiers.js';
+import {business,languages,sampleJob} from '../src/business.mjs';
 
 const read=file=>fs.readFile('dist/'+file);
 const html=async slug=>(await read(slug+'/index.html')).toString();
@@ -15,6 +16,7 @@ const web=await html('web');
 for(const [name,max] of Object.entries({
   'index.html':45,'assets/roseval-home.css':22,'home-entry.js':9,
   'assets/portfolio.js':8,'showroom/index.html':13,'showroom/run.js':8,
+  'assets/preview.js':8,'assets/preview.css':7,'assets/metiers.js':15,
   'showroom/style.css':7,'showroom/config.js':5
 })){
   const bytes=gzipSync(await read(name)).length;
@@ -70,8 +72,30 @@ for(const file of ['index.html','web/index.html','services/index.html','contact/
  'identite-visuelle-toulouse/index.html','creation-site-web-toulouse/index.html',
  'devis-site-internet-artisan/index.html','en/web-design-for-trades/index.html',
  'blog/prix-creation-site-vitrine/index.html','blog/creation-site-internet-pas-cher-toulouse/index.html',
- 'blog/refonte-site-internet-artisan-occitanie/index.html','llms.txt','showroom/config.js','assets/main.js','assets/preview.js']){
+ 'blog/refonte-site-internet-artisan-occitanie/index.html','llms.txt','showroom/config.js','assets/main.js','assets/preview.js','assets/metiers.js']){
  const body=(await read(file)).toString();
  assert(!/€|&euro;|\bpriceCurrency\b|\bpriceRange\b|\d+\s*(?:HT|euros?)\b/i.test(body),file);
 }
 console.log('PASS : aperçu, message et pages commerciales sans prix.');
+
+// Job selection stays usable without preloading the photos or exposing personal data.
+const names=new Set(catalog.map(job=>job.key));
+assert(names.size===catalog.length && names.size>=301);
+assert(new Set(catalog.map(job=>job.group)).size>=25);
+assert.equal(new Set(catalog.map(job=>job.flow)).size,15);
+assert.equal(normalize('Québec · Genève · Liège'),'quebec geneve liege');
+for(const key of Object.values(sampleJob))assert(names.has(key),key);
+for(const {key,title,items,ref} of catalog){
+ assert(key && title && items.length===3 && items.every(Boolean),key);
+ if(key!=='autre-activite')assert(plan.includes('data-ref="'+ref+'" value="job-'+key+'"'),key);
+}
+assert(!home.includes('src="/metiers/'));
+for(const image of new Set(catalog.map(job=>job.image))){
+ const bytes=await read(image.slice(1));
+ assert.equal(bytes.toString('ascii',8,12),'WEBP',image);
+ assert(bytes.length<300*1024,image);
+}
+for(const place of ['France','Belgique','Suisse','Québec','Maroc']){
+ for(const page of [home,await html('contact'),web])assert(page.replace(/<script[^>]*>[\s\S]*?<\/script>/g,'').includes(place),place);
+}
+console.log('PASS : catalogue des métiers, illustrations à la demande et couverture internationale.');
