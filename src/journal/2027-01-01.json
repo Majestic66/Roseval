@@ -1,0 +1,61 @@
+{
+  "date": "2027-01-01",
+  "slug": "dimensions-fiche-produit",
+  "category": "Design",
+  "title": "Comment afficher les dimensions sur une fiche produit ?",
+  "excerpt": "Aidez vos clients à juger la taille d’un produit sur mobile grâce à une photo avec repère, un schéma coté et des dimensions faciles à retrouver.",
+  "image": "/journal/dimensions-fiche-produit.webp",
+  "alt": "Théière en verre rose avec bec et anse chromés, posée à côté d’une tasse plus petite",
+  "tags": [
+    "dimensions fiche produit",
+    "design e-commerce",
+    "photo produit",
+    "schéma coté",
+    "expérience mobile"
+  ],
+  "summary": "Affichez les dimensions exactes en texte sur la fiche produit. Ajoutez une photo avec un objet familier pour donner une idée de l’échelle et un schéma coté qui montre à quoi correspond chaque mesure. Vérifiez le tout sur téléphone, pour chaque variante.",
+  "content": "## Commencez par la question que le client se pose\n\n« Cette théière tient-elle sur mon étagère de 18 cm de haut ? » Imaginez la fiche d’un atelier de céramique. Elle indique « 24 × 14 × 19 cm » sous une photo sur fond blanc. Il reste à deviner dans quel ordre lire les chiffres et si le bouton du couvercle est compris.\n\nÉcrivez plutôt **« Hauteur totale avec couvercle : 19 cm. Largeur, du bec à l’anse : 24 cm. Profondeur maximale : 14 cm. »** Le lecteur peut répondre immédiatement : debout et avec son couvercle, la théière dépasse d’un centimètre l’espace disponible. Ces mesures sont fictives. Pour votre fiche, relevez les cotes sur le produit prêt à l’usage.\n\n## Donnez un repère visuel, puis montrez où mesurer\n\n1. **Photographiez la théière à côté d’une tasse.** Posez-les à la même distance de l’objectif. Si la tasse est en avant, la perspective la fera paraître trop grande. Indiquez si elle est vendue séparément.\n\n2. **Ajoutez un visuel « Dimensions » à la galerie.** Prenez une vue de face pour montrer la hauteur et la largeur d’une extrémité à l’autre. Ajoutez une vue de dessus si la profondeur est difficile à lire. Placez les flèches à l’extérieur de la silhouette, avec un fond et des libellés contrastés.\n\n3. **Gardez les valeurs dans le texte de la fiche.** Affichez-les sous un titre « Dimensions » proche du choix de la variante. Le texte reste consultable lorsque l’image ne s’affiche pas et peut être lu avec les outils d’accessibilité. Pour une petite série artisanale, indiquez une plage mesurée si les tailles varient d’une pièce à l’autre.\n\nLe repère sert à se faire une idée. Le schéma et le texte servent à prendre une décision. Dans ses travaux publiés en octobre 2024 sur le mobilier et la décoration, Baymard a observé que des participants avaient du mal à relier des dimensions écrites aux parties correspondantes du produit. Le même principe donne ici une façon simple de présenter les cotes d’une théière.\n\n## Le piège de la variante qui garde les anciennes cotes\n\nSi le modèle d’un litre fait 19 cm de haut et celui de 1,5 litre 22 cm, le changement de sélection doit actualiser les photos et le texte. Si votre boutique affiche une galerie commune, identifiez le modèle sur chaque schéma et regroupez les mesures par variante dans la fiche. Nommez aussi les dimensions du colis séparément si elles sont utiles pour la livraison.\n\nSi vous préparez aussi les visuels pour Google Merchant Center, vérifiez l’export du flux. Google annonce des images d’au moins **500 × 500 pixels** à partir du **31 janvier 2027**. Cette taille concerne les fichiers image envoyés à Merchant Center.\n\n## Faites le test de l’étagère sur téléphone\n\n1. Ouvrez la fiche publiée sur un téléphone, puis sélectionnez le petit modèle. Demandez à quelqu’un de trouver, sans aide, la hauteur avec couvercle et de dire s’il tient sous une étagère de 18 cm.\n\n2. Passez au grand modèle et demandez à la même personne de retrouver la nouvelle mesure. Vérifiez que le texte et le schéma parlent du même modèle et que les chiffres du schéma se lisent sans zoom.\n\n3. Relisez la fiche sans vous appuyer sur les visuels. Vous devez pouvoir répondre aux mêmes questions à partir du texte seul. En cas d’hésitation, rapprochez le bloc « Dimensions » du choix du modèle et recommencez avec la fiche corrigée.",
+  "quiz": {
+    "question": "Une théière fait 19 cm de haut avec son couvercle et 16 cm sans. Le client veut la ranger montée sur une étagère qui laisse 18 cm de hauteur. Quelle indication doit figurer en premier ?",
+    "options": [
+      "16 cm de haut, mesurés sur le corps seul",
+      "19 cm de hauteur totale, bouton du couvercle compris",
+      "La hauteur du colis, telle qu’affichée par le transporteur"
+    ],
+    "answer": 1,
+    "explanation": "La hauteur totale répond à la question du rangement avec couvercle. La cote du corps seul peut figurer en complément avec son propre libellé."
+  },
+  "takeaways": [
+    "Montrez l’échelle avec une photo en contexte et rattachez chaque cote à un point précis du produit.",
+    "Publiez les dimensions en texte et précisez ce que chaque mesure inclut.",
+    "Vérifiez sur téléphone que les mesures et les visuels suivent la variante sélectionnée."
+  ],
+  "relatedLinks": [
+    {
+      "url": "/site-ecommerce-commercant",
+      "label": "Préparer les fiches de votre boutique en ligne"
+    },
+    {
+      "url": "/creer-site-web",
+      "label": "Créer un site web pour présenter ou vendre vos produits"
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://baymard.com/research-articles/dimensions-measurements-product-size-image",
+      "label": "Baymard Institute — Étude UX sur les images de dimensions, octobre 2024"
+    },
+    {
+      "url": "https://baymard.com/research-articles/in-scale-product-images",
+      "label": "Baymard Institute — Recherche UX sur les photos avec repère d’échelle"
+    },
+    {
+      "url": "https://www.w3.org/WAI/tutorials/images/complex/",
+      "label": "W3C WAI — Restituer en texte les informations des images complexes"
+    },
+    {
+      "url": "https://support.google.com/merchants/answer/6324370?hl=fr",
+      "label": "Google Merchant Center — Images supplémentaires et exigences au 31 janvier 2027"
+    }
+  ]
+}
