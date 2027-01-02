@@ -1,0 +1,53 @@
+{
+  "date": "2027-01-02",
+  "slug": "hreflang-france-quebec",
+  "category": "Développement web",
+  "title": "Balise hreflang : comment relier des pages pour la France et le Québec ?",
+  "excerpt": "Une page en français ou deux versions locales ? Découvrez quand utiliser hreflang et comment vérifier que vos pages France et Québec se déclarent mutuellement.",
+  "image": "/journal/hreflang-france-quebec.webp",
+  "alt": "Deux boîtiers en verre rose reliés par un câble courbe aux embouts chromés",
+  "tags": [
+    "hreflang",
+    "SEO international",
+    "site multirégional",
+    "fr-FR",
+    "fr-CA"
+  ],
+  "summary": "Gardez une seule page en français si l’offre et les informations sont identiques. Si vous publiez deux variantes utiles, déclarez les mêmes liens hreflang sur chacune, y compris vers elle-même. Utilisez fr-FR pour la France et fr-CA pour le contenu francophone destiné au Canada.",
+  "content": "## Quand créer deux pages en français ?\n\nImaginez un éditeur de logiciel de visite immobilière qui sert la France et le Québec. Si la démo, les conditions et le formulaire sont communs, une seule fiche en français suffit. Si les offres diffèrent, par exemple parce que les tarifs sont en euros d’un côté et en dollars canadiens de l’autre, avec des horaires d’assistance adaptés, deux fiches peuvent rendre le choix plus clair.\n\n**Hreflang signale à Google quelles URL proposent des variantes d’une même page.** Le code fr-CA identifie le français destiné au Canada. C’est le contenu de la fiche qui précise que cette offre vise le Québec.\n\n## Déclarez le même ensemble sur les deux pages\n\n1. **Donnez une URL stable à chaque fiche.** L’une affiche les conditions pour la France, l’autre celles pour le Québec. Ajoutez un sélecteur visible qui permet au visiteur de changer de version et de rester sur la fiche du logiciel.\n\n2. **Ajoutez deux liens alternatifs dans l’en-tête HTML de chaque fiche.** L’un associe fr-FR à l’URL complète de la fiche France. L’autre associe fr-CA à l’URL complète de la fiche Québec. Les **deux** liens figurent sur **chaque** fiche, y compris celui qui désigne la fiche elle-même.\n\n3. **Vérifiez les destinations avant de répliquer le réglage.** Pour ces deux offres réellement distinctes, faites pointer la canonique de chaque fiche vers sa propre URL. Si vous avez aussi une version générique en français, vous pouvez l’ajouter avec le code fr et lui faire déclarer le même ensemble. La valeur x-default sert à désigner une page par défaut pour les publics sans correspondance, par exemple un sélecteur de marché.\n\n## Le piège du lien aller sans retour\n\nUne fiche France qui déclare fr-CA ne suffit pas. Si la fiche Québec omet le retour vers fr-FR, Google indique qu’il peut ignorer les annotations de cette paire. Évitez aussi d’envoyer systématiquement les visiteurs vers un marché selon leur adresse IP ou la langue de leur navigateur. Ils doivent pouvoir ouvrir directement chaque version et choisir l’autre.\n\n## Contrôlez une paire sur le site publié\n\n1. Ouvrez la fiche France et affichez le code source. Cherchez **hreflang** dans l’en-tête et notez les deux associations entre codes et URL. Faites la même lecture sur la fiche Québec. Vous devez retrouver les mêmes associations.\n\n2. Ouvrez les deux URL relevées en navigation privée. Dans l’onglet Réseau du navigateur, vérifiez que chacune répond directement avec un statut 200 et affiche bien l’offre attendue, sans vous renvoyer automatiquement vers une autre version.\n\n3. Passez de France à Québec avec le sélecteur visible, puis revenez. Le test est réussi si vous restez sur la fiche du même logiciel, avec les bons tarifs et horaires à chaque étape.",
+  "quiz": {
+    "question": "La fiche France déclare fr-FR et fr-CA. La fiche Québec déclare seulement sa propre URL en fr-CA. Quelle correction faut-il apporter ?",
+    "options": [
+      "Ajouter fr-FR et l’URL de la fiche France sur la fiche Québec, en conservant fr-CA.",
+      "Remplacer fr-CA par x-default sur la fiche Québec.",
+      "Retirer fr-FR de la fiche France puisque le contenu est déjà en français."
+    ],
+    "answer": 0,
+    "explanation": "Chaque fiche doit déclarer sa propre URL et celle de sa variante. Ajouter le retour vers la fiche France rend la déclaration réciproque."
+  },
+  "takeaways": [
+    "Créez une variante locale si elle répond à un besoin propre au marché.",
+    "Déclarez la même liste de variantes, URL complète comprise, sur toutes les fiches concernées.",
+    "Contrôlez le code source, l’accès direct aux pages et le sélecteur avant de déployer le réglage ailleurs."
+  ],
+  "relatedLinks": [
+    {
+      "url": "/creer-site-web",
+      "label": "Préparer la création d’un site web pour vos différents marchés"
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://developers.google.com/search/docs/specialty/international/localized-versions?hl=fr",
+      "label": "Google Search Central — Déclarer les versions localisées et les liens réciproques"
+    },
+    {
+      "url": "https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites?hl=fr",
+      "label": "Google Search Central — Gérer les sites multirégionaux et multilingues"
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/rel#alternate",
+      "label": "MDN — Relation HTML alternate et variantes de langue"
+    }
+  ]
+}
