@@ -85,9 +85,14 @@ assert(new Set(catalog.map(job=>job.group)).size>=25);
 assert.equal(new Set(catalog.map(job=>job.flow)).size,15);
 assert.equal(normalize('Québec · Genève · Liège'),'quebec geneve liege');
 for(const key of Object.values(sampleJob))assert(names.has(key),key);
-for(const {key,title,items,ref} of catalog){
+const groups=(await import('../dist/showroom/jobs.js')).default;
+const jobs=new Map(groups.flatMap(([,items])=>items.map(([id,text,ref])=>[id,[text,ref]])));
+assert.equal(jobs.size,catalog.length-1);
+assert(plan.includes('id="industry"') && (await read('showroom/config.js')).toString().includes('./jobs.js'));
+assert(gzipSync(await read('showroom/jobs.js')).length < 6000);
+for(const {key,title,items,ref,label} of catalog){
  assert(key && title && items.length===3 && items.every(Boolean),key);
- if(key!=='autre-activite')assert(plan.includes('data-ref="'+ref+'" value="job-'+key+'"'),key);
+ if(key!=='autre-activite')assert.deepEqual(jobs.get('job-'+key),[label,ref],key);
 }
 assert(!home.includes('src="/metiers/'));
 for(const image of new Set(catalog.map(job=>job.image))){

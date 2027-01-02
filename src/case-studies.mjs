@@ -166,9 +166,9 @@ export async function buildCasePages(write,data,esc){
     const [label,detail,href]=({
       'ap-design':['Montrer vos chantiers','De la première photo au devis, préparons le site de votre atelier.','/devis-site-internet-artisan'],
       'fl-renovation':['Présenter vos rénovations','Expliquez votre spécialité et les types de chantier recherchés.','/devis-site-internet-artisan'],
-      'dpc-immobilier':['Équiper votre agence','Décrivez votre parcours de la mise en ligne du bien à la visite.','/contact?besoin=Site%20vitrine&amp;metier=immobilier'],
-      'yvette-est-unique':['Présenter vos produits','Quelles personnalisations vos clients veulent-ils voir avant de commander ?','/contact?besoin=E-commerce'],
-      'cabinet-dentaire':['Présenter votre cabinet','Indiquez les informations pratiques que vos patients recherchent.','/contact?besoin=Site%20vitrine']
+      'dpc-immobilier':['Équiper votre agence','Décrivez votre parcours de la mise en ligne du bien à la visite.','/contact#besoin=Site%20vitrine&amp;metier=immobilier'],
+      'yvette-est-unique':['Présenter vos produits','Quelles personnalisations vos clients veulent-ils voir avant de commander ?','/contact#besoin=E-commerce'],
+      'cabinet-dentaire':['Présenter votre cabinet','Indiquez les informations pratiques que vos patients recherchent.','/contact#besoin=Site%20vitrine']
     })[c.slug]||['Un outil pour votre équipe ?','Repérez les tâches répétitives et estimez le temps que vous y consacrez.','/logiciel-metier-sur-mesure'];
     const cta=`<div class="article-cta"><div><h2>${label}</h2><p>${detail}</p></div><a class="button primary" href="${href}">${href.includes('logiciel')?'Étudier mon besoin':'Préparer mon devis'} ↗</a></div>`;
     const p=data.projects.find(p=>p.title===c.project);

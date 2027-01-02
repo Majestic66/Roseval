@@ -13,7 +13,7 @@ export const lanevo = `<section id="logiciel" aria-labelledby="lanevo-title">
         <p class="kicker">Logiciel métier <span>·</span> Bowling</p>
         <h2 id="lanevo-title">Lanevo<em>.</em></h2>
         <p class="lv-lead">Qui arrive ce soir ? Quelle piste se libère ? J’ai conçu Lanevo pour que l’équipe d’accueil puisse suivre les réservations, les pistes et les scores au même endroit.</p>
-        <a class="button" href="/contact?besoin=Logiciel%20m%C3%A9tier">Demander une démo <span aria-hidden="true">↗</span></a>
+        <a class="button" href="/contact#besoin=Logiciel%20m%C3%A9tier">Demander une démo <span aria-hidden="true">↗</span></a>
         <a class="text-link" href="/showroom#lanevo">Tester une partie →</a>
         <a class="text-link" href="/outils/lanevo">Découvrir les fonctions de Lanevo</a>
       </div>

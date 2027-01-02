@@ -1,3 +1,8 @@
+  @font-face{font-family:'Outfit';font-style:normal;font-weight:300;font-display:swap;src:url(/assets/outfit-300.woff2) format('woff2');}
+  @font-face{font-family:'Outfit';font-style:normal;font-weight:400;font-display:swap;src:url(/assets/outfit-400.woff2) format('woff2');}
+  @font-face{font-family:'Outfit';font-style:normal;font-weight:500;font-display:swap;src:url(/assets/outfit-500.woff2) format('woff2');}
+  @font-face{font-family:'Outfit';font-style:normal;font-weight:600;font-display:swap;src:url(/assets/outfit-600.woff2) format('woff2');}
+  @font-face{font-family:'Outfit';font-style:normal;font-weight:700;font-display:swap;src:url(/assets/outfit-700.woff2) format('woff2');}
 /* Roseval — studio */
 @font-face {
   font-family: Cormorant;
@@ -913,7 +918,7 @@ footer nav a {text-decoration:none}
 .staging .front .field-shot::before,.front .waiting-for-shot::before {display:block}
 
 /* The studio menu is shared with project, journal and service pages. */
-.suite-mark {width:1.55rem;height:1.55rem;flex:none}
+.suite-mark {object-fit:contain;width:1.55rem;height:1.55rem;flex:none}
 .mast .universe-menu {border:0;position:relative}
 .mast .universe-menu summary {font-size:1rem;gap:.45rem;letter-spacing:0;padding:.85rem 0;color:#eee8f5}
 .mast .universe-menu summary .icon {width:1rem;height:1rem;transition:rotate .25s}

@@ -21,13 +21,9 @@ export const suite = [
   }
 ].map(app => ({
   ...app, url:'https://roseval-'+app.key+'.vercel.app/',
-  // Small inline marks use local IDs so they work on every route.
-  mark:readFileSync(new URL('../public/suite/'+app.key+'.svg',import.meta.url),'utf8')
-    .replace(/<svg /, '<svg class="suite-mark" aria-hidden="true" ')
-    .replace(/(id="|href="#|url\(#)(\w+)/g,'$1rv-'+app.key+'-$2')
 }));
 
-const mark = (app,place) => app.mark.replaceAll('rv-'+app.key+'-',place+'-'+app.key+'-');
+const mark = app => `<img class="suite-mark" src="/suite/${app.key}.svg" alt="" aria-hidden="true">`;
 const svg = d => `<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
 const launch = svg('M5 19 19 5M6 5h13v13');
 const expand = svg('M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5');
@@ -40,7 +36,7 @@ export function navigation(url) {
     <summary>Univers ${down}</summary>
     <div class="universe-map">
       <div><p>La suite Roseval</p>
-        ${suite.map(a=>`<a href="/#${a.id}">${mark(a,'map')}<span>${a.name}<small>${a.field}</small></span></a>`).join('')}
+        ${suite.map(a=>`<a href="/#${a.id}">${mark(a)}<span>${a.name}<small>${a.field}</small></span></a>`).join('')}
         <a href="/outils">Comparer les outils →</a>
         <a href="/configurateur">Préparer un projet →</a>
       </div>
@@ -51,7 +47,7 @@ export function navigation(url) {
   </details>` + [['/realisations','Réalisations'],['/services','Services'],['/showroom','Showroom'],['/blog','Journal']].map(link).join('');
 }
 export const shortcuts = `<div class="suite-shortcuts"><a href="#univers">La suite ${down}</a>
-  ${suite.map(a=>`<a href="#${a.id}" aria-label="Découvrir Roseval ${a.name}">${mark(a,'deck')}<span>${a.name}</span></a>`).join('')}
+  ${suite.map(a=>`<a href="#${a.id}" aria-label="Découvrir Roseval ${a.name}">${mark(a)}<span>${a.name}</span></a>`).join('')}
 </div>`;
 
 // A single active panel, with a different motion signature for each product.
@@ -72,7 +68,7 @@ export const suiteSection = `<section class="suite wrap" id="univers" aria-label
   <div class="suite-heading">
     <h2 id="suite-title">La suite <em>Roseval.</em></h2>
     <div class="suite-pick" role="group" aria-label="Choisir un outil Roseval">
-      ${suite.map((a,i)=>`<a href="#${a.id}" aria-controls="panel-${a.key}"${i===0?' aria-current="true"':''}>${mark(a,'tabs')}${a.name}</a>`).join('')}
+      ${suite.map((a,i)=>`<a href="#${a.id}" aria-controls="panel-${a.key}"${i===0?' aria-current="true"':''}>${mark(a)}${a.name}</a>`).join('')}
     </div>
   </div>
   <div class="suite-panels">

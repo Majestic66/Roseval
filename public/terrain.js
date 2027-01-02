@@ -25,12 +25,14 @@
  if(form&&location.pathname==='/contact'){
   const select=form.elements.projectType;
   const hints=new Map([['Site vitrine','Quelles prestations et réalisations souhaitez-vous montrer ?'],['E-commerce','Quels produits vendez-vous et comment les livrez-vous ?'],['Logiciel métier','Quelle tâche répétez-vous et quels outils utilisez-vous déjà ?'],['SEO et GEO','Indiquez votre site et les recherches sur lesquelles vous aimeriez apparaître.'],['Refonte','Indiquez votre site actuel et le premier point à améliorer.']]);
-  const sector=new URLSearchParams(location.search).get('metier');
+  // Preserve old bookmarked query links as well as clean in-site links.
+  const params=new URLSearchParams(location.hash.startsWith('#besoin=')?location.hash.slice(1):location.search);
+  const sector=params.get('metier');
   const context=new Map([['restaurant','Précisez comment vous gérez la carte et les réservations.'],['immobilier','Comment publiez-vous les biens et organisez-vous les visites ?']]);
   const help=document.createElement('p');help.id='brief-help';help.setAttribute('aria-live','polite');
   form.elements.message.closest('label').before(help);form.elements.message.setAttribute('aria-describedby',help.id);
   const update=()=>{help.textContent=(select.value==='Site vitrine'&&context.get(sector))||hints.get(select.value)||'Que souhaitez-vous faciliter pour vos clients ou votre équipe ?'};
-  if([...select.options].some(o=>o.value===new URLSearchParams(location.search).get('besoin')))select.value=new URLSearchParams(location.search).get('besoin');
+  if([...select.options].some(o=>o.value===params.get('besoin')))select.value=params.get('besoin');
   select.addEventListener('change',update);form.addEventListener('reset',()=>setTimeout(update,0));update();
  }
 })();

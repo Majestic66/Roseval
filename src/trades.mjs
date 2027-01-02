@@ -20,7 +20,7 @@ export function trades(en,css){
  .trade p{margin:12px 0}.trade #quote{scroll-margin-top:100px}.trade #contact-form{margin-top:22px;max-width:830px}.trade #contact-form :is(input,select,textarea){font-size:16px;box-sizing:border-box}.trade #guide{border-left:2px solid #f59bdc;padding-left:14px;color:#ffdbf4}
  </style>
  <article class="search-content trade">
- <div class="topline"><span>ROSEVAL DESIGN · ${t('ARTISANS & BÂTIMENT','TRADES & CONSTRUCTION')}</span><a href="${en?tradeFR:tradeEN}" hreflang="${en?'fr':'en'}">${en?'Français':'English'}</a></div>
+ <div class="topline"><span>ROSEVAL DESIGN · ${t('ARTISANS & BÂTIMENT','TRADES & CONSTRUCTION')}</span><a href="${en?tradeFR:tradeEN}" lang="${en?'fr':'en'}">${en?'Français':'English'}</a></div>
  <h1>${t('Quel devis pour créer un site internet d’artisan ?','Web design for tradespeople and contractors')}</h1>
  <p class="search-lead">${t('Vous posez des cuisines, rénovez des maisons ou dépannez des chaudières ? Le bon site permet à votre client de vérifier votre zone d’intervention et de vous expliquer son besoin dès le premier contact.','Help homeowners see the work you do, check whether you cover their area and request an estimate with the right details.')}</p>
  <a href="#quote" class="button primary">${t('Demander mon devis gratuit','Get a free website quote')}</a>
@@ -46,11 +46,4 @@ export function trades(en,css){
  ${form}
  <nav class="search-links" aria-label="${t('Pour aller plus loin','Related pages in French')}"><a href="/creer-site-web">${t('Comparer les offres web','Website packages (FR)')}</a><a href="/blog/refonte-site-internet-artisan-occitanie">${t('Tester votre site avant une refonte','Redesign checklist (FR)')}</a></nav></article>`;
  return {title,description,body,schema:[{'@type':'Service','@id':base+url+'#service',name:t('Création et refonte de sites pour artisans','Website design and redesign for tradespeople'),description,provider:{'@id':base+'/#organization'},url:base+url}]};
-}
-export function localize(html,url){
- if(!isTrade(url))return html;
- const tags=['fr','en','x-default'].map(lang=>'<link rel="alternate" hreflang="'+lang+'" href="'+base+(lang==='en'?tradeEN:tradeFR)+'">').join('');
- html=html.replace('</head>',tags+'<script type="module" src="/assets/main.js?v=brief-6"></script><script defer src="/trade-guide.js"></script></head>');
- if(url===tradeFR)return html;
- return html.replace('lang="fr"','lang="en"').replace('fr_FR','en_GB').replace('Aller au contenu','Skip to content').replaceAll('Roseval Design, accueil','Roseval Design home').replace('Ouvrir le menu','Open menu').replace('Navigation principale','Main navigation').replace(/<nav id="primary"[^]*?<\/nav>/,'<nav id="primary" aria-label="Main navigation"><a href="#quote">Get a quote</a><a href="/realisations/ap-design">Portfolio (FR)</a><a href="'+tradeFR+'">Français</a></nav>').replace('href="/contact"','href="#quote"').replace('>Contact</a>','>Quote</a>').replace('Retour en haut de page','Back to top').replace('>Réalisations</a>','>Portfolio (FR)</a>').replace('>Outils</a>','>Tools (FR)</a>').replace('>Journal</a>','>Blog (FR)</a>').replace('Mentions légales','Legal (FR)').replace('Confidentialité','Privacy (FR)').replace('Cookies</a>','Cookies (FR)</a>').replace('Gérer les cookies','Cookie settings');
 }

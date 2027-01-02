@@ -1,3 +1,4 @@
+.plan .sx-heading{margin-bottom:1.2rem}.plan>.plan-note{margin-top:2rem;max-width:65ch}
 .plan{padding:clamp(2rem,4vw,4rem) 0 6rem}
 .plan>p,.plan-left p,.plan-note,.plan-time,.plan-extra{color:var(--muted);line-height:1.55}
 .plan-grid{display:grid;grid-template-columns:1.5fr 1fr;align-items:start;gap:7%;margin:2.4rem 0 0}

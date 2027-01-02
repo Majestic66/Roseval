@@ -14,7 +14,7 @@ routeStudioBookmark();
 window.addEventListener('hashchange', routeStudioBookmark);
 const serviceSelector = document.querySelector('#contact-form select');
 if (serviceSelector) {
-  const requested = new URLSearchParams(location.search).get('besoin');
+  const requested = new URLSearchParams(location.hash.startsWith('#besoin=') ? location.hash.slice(1) : location.search).get('besoin');
   if (Array.from(serviceSelector.options).some(option => option.value === requested)) {
     serviceSelector.value = requested;
   }

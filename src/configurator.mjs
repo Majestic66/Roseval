@@ -15,9 +15,9 @@ export const sectors=[
  ['loisirs','Loisirs','lanevo','Lanevo'],
  ['autre','Autre activité','fl-renovation','FL Rénovation']
 ];
-const jobs=[...new Set(catalog.map(d=>d.group))].map(group=>
- '<optgroup label="'+esc(group)+'">'+catalog.filter(d=>d.group===group&&d.key!=='autre-activite').map(d=>
- '<option data-ref="'+d.ref+'" value="job-'+d.key+'">'+esc(d.label)+'</option>').join('')+'</optgroup>').join('');
+// The interactive selector loads its own compact list, without the mockup media.
+export const jobGroups=Object.entries(Object.groupBy(catalog.filter(d=>d.key!=='autre-activite'),d=>d.group))
+ .map(([group,items])=>[group,items.map(d=>['job-'+d.key,d.label,d.ref])]);
 const opts=[
  ['seo','SEO et visibilité','Aider vos clients à vous trouver.'],
  ['brand','Identité visuelle','Créer un logo et une charte graphique.'],
@@ -38,7 +38,7 @@ export const configurator={
   <div class="plan-grid" hidden><div class="plan-left">
    <nav aria-label="Étapes du projet">${steps.map((s,i)=>'<button type="button" data-step="'+i+'"><span>0'+(i+1)+'</span> '+s+'</button>').join('')}</nav>
    <div data-stage><h2 tabindex="-1">De quoi avez-vous besoin ?</h2>
-    <label class="plan-sector">Votre activité<select id="industry">${sectors.map(([key,label])=>'<option value="'+key+'">'+label+'</option>').join('')}${jobs}</select></label><a class="text-link" data-view-job href="/#apercu">Essayer une maquette interactive →</a>
+    <label class="plan-sector">Votre activité<select id="industry">${sectors.map(([key,label])=>'<option value="'+key+'">'+label+'</option>').join('')}</select></label><a class="text-link" data-view-job href="/#apercu">Essayer une maquette interactive →</a>
     <div class="plan-pick">${categories.map(([name,min,max,note],i)=>`<label><input type="radio" name="kind" value="${esc(name)}" data-min="${min}" data-max="${max}" ${!i?'checked':''}><span><b>${name}</b><small>${note}</small></span></label>`).join('')}</div>
    </div>
    <div data-stage hidden><h2 tabindex="-1">Quelles fonctionnalités ?</h2>
@@ -61,5 +61,12 @@ export const configurator={
    <div class="plan-sample"><p>Projets à découvrir</p>${sectors.map(([key,name,slug,label])=>`<a data-sample="${key}" href="${slug==='amafolia'?'/concept#amafolia':slug==='lanevo'?'/outils/lanevo':'/realisations/'+slug}" target="_blank" rel="noopener" hidden>${label} ↗</a>`).join('')}
    <a data-second target="_blank" rel="noopener" href="/realisations">Toutes les réalisations ↗</a></div>
   </aside></div>
+  <p class="plan-note">Pour une refonte, gardez le lien de votre site sous la main. À la dernière étape, indiquez ce que vos clients ont du mal à trouver et ce que vous souhaitez conserver. Vous pourrez relire et modifier votre demande avant de l’envoyer.</p>
+ </section>
+ <section class="wrap rd-guide">
+  <h2>Que préciser dans votre demande ?</h2>
+  <p>Pour un site vitrine, partez du dernier appel reçu. Si les clients demandent souvent si vous intervenez chez eux, indiquez les communes que vous couvrez. Si votre équipe perd du temps à réclamer les mêmes photos, décrivez celles qui permettent de préparer un devis.</p>
+  <p>Pour une boutique, choisissez un produit et racontez une commande complète. Un acheteur sélectionne une taille, ajoute un prénom puis retire son colis en magasin. À quel moment vérifiez-vous le stock ? Qui valide la personnalisation ? Ces réponses permettent de distinguer les options indispensables de celles qui peuvent attendre.</p>
+  <p>Pour un logiciel métier, donnez un exemple de changement de dernière minute. Qui déplace le rendez-vous, qui doit être prévenu et où le nouvel horaire doit-il apparaître ? Utilisez des noms fictifs et précisez quels outils vous voulez conserver.</p>
  </section>`
 };

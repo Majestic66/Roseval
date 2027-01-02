@@ -4,7 +4,7 @@ import {configurator} from './configurator.mjs';
 import {sectorsMenu,sectorRoutes,englishRoutes,languagePage} from './business.mjs';
 import {suite, suiteSection, navigation, shortcuts} from './suite.mjs';
 import {fieldGuide,software} from './terrain.mjs';
-import {isTrade,localize} from './trades.mjs';
+import {isTrade} from './trades.mjs';
 import {lanevo} from './lanevo.mjs';
 import {readFileSync} from 'node:fs';
 import {caseStudies, screenshotGallery} from './case-studies.mjs';
@@ -230,6 +230,12 @@ if ('IntersectionObserver' in window) {
   },{once:true});
 }
 </script>`;
+const serviceExamples = [
+  'Pour un artisan, je pars d’un chantier réel. Une photo du résultat, la commune et les contraintes de pose aident le visiteur à reconnaître un projet proche du sien.',
+  'Pour un produit gravé, par exemple, le client doit pouvoir vérifier l’orthographe du prénom et la date de livraison avant de valider son panier.',
+  'Si vos clients cherchent un dépannage dans une commune précise, je vérifie qu’ils trouvent la zone desservie, les horaires et le moyen de vous joindre sur la même page.',
+  'Prenons une réservation modifiée par téléphone. Où faut-il reporter le changement pour que l’accueil et la personne sur le terrain disposent du même horaire ?'
+];
 const home = `<section class="scene" aria-labelledby="opening-title">
   ${opening}
   <div class="wrap stage">
@@ -256,7 +262,7 @@ ${lanevo}
     <div data-in><h2>Mes <em>services.</em></h2><div class="service-links"><a class="text-link" href="/configurateur">Préparer mon projet →</a><a class="text-link" href="/services">Tous les services</a><a class="text-link" href="/web#pricing">Formules web</a><a class="text-link" href="/contact" data-preview>Essayer un aperçu</a></div></div>
     <div class="service-rows">${services.map(([name,heading,detail],i)=>`<details name="services" data-in ${i===0?'open':''}>
       <summary>${tools[i]}${name}<span aria-hidden="true"></span></summary>
-      <div><p>${detail}</p><a class="text-link" href="${i===0?'/creer-site-web':i===3?'/logiciel-metier-sur-mesure':'/services#service-'+(i+1)}">${i===0?'Créer un site web':heading}</a></div>
+      <div><p>${detail} ${serviceExamples[i]}</p><a class="text-link" href="${i===0?'/creer-site-web':i===3?'/logiciel-metier-sur-mesure':'/services#service-'+(i+1)}">${i===0?'Créer un site web':heading}</a></div>
     </details>`).join('')}</div>
   </div>
 </section>
@@ -286,7 +292,11 @@ ${lanevo}
 function banner(kicker,title,intro) {
   return `<div class="banner"><div class="wrap"><p class="kicker">${kicker}</p><h1>${title}<em>.</em></h1><p>${intro}</p></div></div>`;
 }
-const portfolio = gallery();
+const portfolio = gallery() + `<section class="wrap rd-guide">
+  <h2>Quel projet ressemble au vôtre ?</h2>
+  <p>Pour présenter un savoir-faire, ouvrez <a class="text-link" href="/realisations/ap-design">AP Design</a>. Suivez le chemin entre la photo d’une cuisine et la prise de contact. Chez <a class="text-link" href="/realisations/yvette-est-unique">Yvette est unique</a>, la question arrive avant la commande. Comment savoir si un prénom tiendra sur le support choisi ? La personnalisation permet de le voir.</p>
+  <p>Si vous gérez une équipe, partez plutôt d’une tâche que vous répétez. Dans <a class="text-link" href="/outils/lanevo">Lanevo</a>, il faut trouver une piste disponible pendant que d’autres parties continuent. Quel renseignement vous manque au moment de prendre une décision ?</p>
+  <a class="text-link" href="/configurateur">Décrire mon projet →</a></section>`;
 const applications = projects.filter(p=>category(p)!=='sites');
 
 // Concepts indépendants, hors des réalisations clients.
@@ -359,7 +369,7 @@ const conceptPage = concepts.map((concept,index)=>{
       <${tag} class="article-title">${concept.heading}</${tag}>
       <p class="article-excerpt">${esc(concept.intro)}</p>
       <a class="button visit-project" href="${concept.link}" target="_blank" rel="noopener noreferrer">Voir le concept en ligne ${icon('<path d="M5 19 19 5M6 5h13v13"/>')}<span class="sr-only"> (nouvel onglet)</span></a>
-      <p><a class="text-link" href="${index?'/logiciel-metier-sur-mesure':'/contact?besoin=Site%20vitrine&amp;metier=restaurant'}">${index?'Étudier un outil pour mon établissement':'Parler du site de mon restaurant'}</a></p>
+      <p><a class="text-link" href="${index?'/logiciel-metier-sur-mesure':'/contact#besoin=Site%20vitrine&amp;metier=restaurant'}">${index?'Étudier un outil pour mon établissement':'Parler du site de mon restaurant'}</a></p>
       <div class="concept-jump"><a class="text-link" href="#${next.stem}">${index ? 'Revenir à' : 'Voir aussi le'} ${next.project} ${index?'↑':'↓'}</a></div>
     </div>
     ${comparison(concept)}
@@ -382,7 +392,7 @@ function serviceGuide(name) {
 const servicePage = banner('Studio indépendant · International','Services','Sur un chantier, au comptoir ou en déplacement, que voulez-vous simplifier pour vos clients et votre équipe ?') +
   `<div class="wrap service-list">${services.map(([name,heading,detail],i)=>`<section id="service-${i+1}" data-in>
     <div><p class="kicker">${tools[i]}${name}</p><h2>${heading}</h2></div>
-    <div><p>${detail}</p>${i===0?'<p><a class="text-link" href="/creer-site-web">Créer un site web à distance · Formules et étapes</a></p>':''}${serviceGuide(name)}<a class="text-link" href="/contact?besoin=${encodeURIComponent(name)}">${name === 'E-commerce' ? 'Demander un devis e-commerce' : 'Discuter de ce besoin'}</a>${i===0?'<p><a class="text-link" href="/devis-site-internet-artisan">Devis pour artisans du bâtiment</a></p>'+showcaseExample:''}</div>
+    <div><p>${detail}</p>${i===0?'<p><a class="text-link" href="/creer-site-web">Créer un site web à distance · Formules et étapes</a></p>':''}${serviceGuide(name)}<a class="text-link" href="/contact#besoin=${encodeURIComponent(name)}">${name === 'E-commerce' ? 'Demander un devis e-commerce' : 'Discuter de ce besoin'}</a>${i===0?'<p><a class="text-link" href="/devis-site-internet-artisan">Devis pour artisans du bâtiment</a></p>'+showcaseExample:''}</div>
   </section>`).join('')}</div>`;
 const contact = `<div class="wrap contact-grid">
   <div class="contact-copy"><p class="kicker">Projets à distance · International</p>
@@ -390,7 +400,10 @@ const contact = `<div class="wrap contact-grid">
   <p><a class="text-link" href="/configurateur">Préparer ma demande en quatre étapes →</a></p>
   <aside><img src="/founder.webp" width="70" height="70" alt=""><div><h2>Antonny Freval Ros</h2><a href="mailto:roseval.design@gmail.com">roseval.design@gmail.com</a><a href="tel:+33668399899">+33 6 68 39 98 99</a></div></aside></div>
   ${contactForm(option('À définir ensemble')+services.map(([name])=>option(name)).join('')+option('Refonte')).replace('Demander mon devis gratuit','Envoyer mon message à Antonny').replace('Détails du projet','Votre message').replace('Je suis artisan à… Je souhaite un site pour présenter… Mon échéance est…','Je suis menuisier à Montréal. J’aimerais recevoir des demandes avec les dimensions du projet.')}
-</div>`;
+</div>
+<section class="wrap rd-guide"><h2>Comment formuler ma demande ?</h2>
+  <p>« Je pose des cuisines à Lausanne. Je voudrais recevoir les dimensions de la pièce et deux photos avant de rappeler le client. » Si vous avez déjà un site, ajoutez le lien de la page à revoir.</p>
+</section>`;
 export const studioRoutes = new Map([
   ['/showroom',showroom],['/configurateur',configurator],
   ...sectorRoutes,...englishRoutes,
@@ -402,13 +415,22 @@ export const studioRoutes = new Map([
   ['/concept',{
     title:'Amafolia & Bowling de Gramont · Concepts | Roseval Design',
     description:'Comparez les sites d’Amafolia et du Bowling de Gramont à mes concepts de refonte. Faites glisser le curseur pour voir les versions mobile et ordinateur.',
-    body:conceptPage,
-    schema:concepts.map(c=>({'@type':'CreativeWork',name:'Concept de refonte · '+c.project,author:{'@id':origin+'/#organization'},image:origin+c.image,url:origin+'/concept#'+c.stem,workExample:c.link}))
+    body:conceptPage+`<section class="wrap rd-guide"><h2>Comment comparer les deux versions ?</h2>
+    <p>Placez le curseur au milieu de l’image, puis passez du format ordinateur au téléphone. Sur Amafolia, imaginez que vous organisez un repas de groupe. Où chercheriez-vous la carte et les espaces disponibles ? Sur le bowling, essayez de retrouver les informations qui vous aideraient à prévoir une sortie à plusieurs.</p>
+    <p>Les captures permettent de comparer la hiérarchie des titres, la place des photos et la position des boutons. Pour essayer les interactions, ouvrez le concept en ligne. Ces deux propositions indépendantes illustrent une piste de refonte. Les sites d’origine restent accessibles par le lien « Avant ».</p>
+    <h2>Que garder lors d’une refonte ?</h2>
+    <p>Choisissez une action fréquente et chronométrez le temps nécessaire pour la réaliser avec le pouce. Pour une réservation de groupe, commencez sur l’accueil, cherchez la capacité de la salle et repérez le moyen de joindre l’équipe. Si vous devez revenir en arrière pour retrouver le numéro, vous avez identifié un point à revoir.</p>
+    <p>Refaites le test sur ordinateur. Une carte facile à parcourir sur grand écran peut obliger à zoomer sur téléphone. Notez le premier endroit où vous hésitez et gardez une capture de l’étape qui fonctionne bien. Ces deux images sont un bon point de départ pour <a class="text-link" href="/contact#besoin=Refonte">discuter de votre refonte</a>.</p></section>`,
+    schema:concepts.map(c=>({'@type':'CreativeWork',name:'Concept de refonte · '+c.project,author:{'@id':origin+'/#organization'},image:origin+c.image,url:origin+'/concept#'+c.stem,workExample:{'@type':'WebSite',url:c.link,name:c.project}}))
   }],
   ['/applications',{
     title:'Applications web et logiciels sur mesure | Roseval Design',
     description:'Découvrez les applications développées par Roseval Design, du radar de quartier Helpy Express à l’éditeur de CV et aux outils métier.',
-    body:gallery(false,applications,true),
+    body:gallery(false,applications,true)+`<section class="wrap rd-guide">
+      <h2>Du premier écran au résultat</h2>
+      <p>Un candidat qui prépare son CV veut vérifier la mise en page avant de l’envoyer. Un professionnel qui visite un logement veut rattacher ses observations à la bonne pièce. Comparez les étapes de <a class="text-link" href="/realisations/cv-genius">CV Genius</a> et d’<a class="text-link" href="/realisations/immo-inspect-express">Immo Inspect Express</a> pour repérer les informations utiles à chaque moment.</p>
+      <p>Pour définir votre application, choisissez une tâche que vous faites encore sur papier. Qui saisit la première information ? Qui vérifie le résultat ? Décrivez aussi un cas où une correction est nécessaire. Ce scénario guidera le premier essai.</p>
+      <a class="text-link" href="/logiciel-metier-sur-mesure">Préparer un logiciel métier →</a></section>`,
     schema:[{'@type':'ItemList',itemListElement:applications.map((p,i)=>({'@type':'ListItem',position:i+1,name:p.title,url:new URL(p.href,origin).href}))}]
   }],
   ['/realisations',{title:'Réalisations web du studio | Roseval Design',description:'Parcourez les sites, applications et logiciels de Roseval Design, du site vitrine AP Design au logiciel de bowling Lanevo.',body:portfolio,schema:[{'@type':'ItemList',itemListElement:projects.map((p,i)=>({'@type':'ListItem',position:i+1,name:p.title,url:new URL(p.href,origin).href}))}]}]
@@ -433,7 +455,7 @@ export function studioPage({url,title,description,body,schema=[],noindex=false})
     graph:JSON.stringify({'@context':'https://schema.org','@graph':graph}).replaceAll('<','\\u003c'),
     navigation:navigation(url)
   };
-  if (['/','/contact','/logiciel-metier-sur-mesure'].includes(url)) fields.extraHead+='<link rel="stylesheet" href="/terrain.css"><script defer src="/terrain.js"></script>';
+  if (['/','/contact','/logiciel-metier-sur-mesure'].includes(url)) fields.extraHead+='<link rel="stylesheet" href="/terrain.css"><script defer src="/terrain.js?v=seo1"></script>';
   if (url==='/' || url==='/realisations' || url==='/applications') {
     fields.extraHead += '<link rel="stylesheet" href="/assets/portfolio.css?v=psi7"><script type="module" src="/assets/portfolio.js?v=univers3"></script>';
   }
@@ -445,8 +467,9 @@ export function studioPage({url,title,description,body,schema=[],noindex=false})
   }
   if(url==='/showroom'||url==='/configurateur'){
     fields.extraHead+='<link rel="stylesheet" href="/showroom/style.css?v=1">';
-    fields.extraHead+=url==='/showroom'?'<script type="module" src="/showroom/run.js?v=1"></script>':'<link rel="stylesheet" href="/showroom/config.css?v=brief2"><script type="module" src="/showroom/config.js?v=brief3"></script>';
+    fields.extraHead+=url==='/showroom'?'<script type="module" src="/showroom/run.js?v=1"></script>':'<link rel="stylesheet" href="/showroom/config.css?v=seo1"><script type="module" src="/showroom/config.js?v=seo1"></script>';
   }
   if(url==='/configurateur'||url==='/en/contact') fields.extraHead+='<script type="module" src="/assets/main.js?v=brief-6"></script>';
-  return languagePage(localize(shell.replace(/{{(\w+)}}/g,(_,key)=>fields[key]),url),url);
+  if(isTrade(url)) fields.extraHead+='<script type="module" src="/assets/main.js?v=brief-6"></script><script defer src="/trade-guide.js"></script>';
+  return languagePage(shell.replace(/{{(\w+)}}/g,(_,key)=>fields[key]),url);
 }

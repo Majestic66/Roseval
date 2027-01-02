@@ -85,7 +85,7 @@ for (const c of caseStudies) {
 const needs = html => Array.from(html.matchAll(/<option(?: [^>]*)?>([^<]+)<\/option>/g), m=>m[1]).sort();
 assert.deepEqual(needs(contact),[...needs(home),'Refonte'].sort());
 assert.equal(needs(home).length,5);
-for (const match of services.matchAll(/href="\/contact\?besoin=([^"]+)"/g)) {
+for (const match of services.matchAll(/href="\/contact#besoin=([^"]+)"/g)) {
   assert(needs(contact).includes(decodeURIComponent(match[1])));
 }
 assert.equal((home.match(/<button[^>]* data-tone=/g)||[]).length,3);

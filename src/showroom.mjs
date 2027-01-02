@@ -57,6 +57,12 @@ export const showroom={
   <noscript>Activez JavaScript pour manipuler les démos ou <a href="/outils">découvrez les outils</a>.</noscript>
   ${panels}
   <p class="sx-bottom">Les essais restent sur votre appareil. Les logiciels complets s’ouvrent avec un projet distinct. <a href="/outils">Voir les guides</a></p>
- </section>`,
+ </section>
+ <section class="wrap rd-guide"><h2>Trois essais à faire dans le showroom</h2>
+  <p>Dans Architect, changez la finition de l’îlot en gardant la même lumière. Déplacez ensuite le curseur pour observer son effet sur la teinte choisie. Dans Studio, inversez les deux plans de Pulsar et regardez le raccord à mi-parcours. Quel ordre raconte le mieux la scène ?</p>
+  <p>Pour une affiche, ouvrez Designer et remplacez le titre par le nom de votre événement. Passez du texte centré à l’alignement à gauche. Téléchargez le visuel puis regardez-le sur votre téléphone pour juger de la lisibilité.</p>
+  <h2>Une soirée avec Lanevo</h2>
+  <p>Dans <a class="text-link" href="#lanevo">la démo du bowling</a>, sélectionnez la piste 02 et installez le groupe Iris. Simulez une manche, puis choisissez la piste 04 pour accueillir Luna. Revenez sur la piste 02 pour vérifier le score d’Iris. La file d’attente indique quel groupe installer ensuite. Vous pouvez recommencer la simulation pour essayer un ordre différent.</p>
+  <a class="text-link" href="/outils">Retrouver les étapes dans les guides →</a></section>`,
  schema:[{'@type':'ItemList',name:'Showroom Roseval',itemListElement:keys.map((k,i)=>({'@type':'ListItem',position:i+1,name:tips[i][0],url:'https://rosevaldesign.com/showroom#'+k}))}]
 };

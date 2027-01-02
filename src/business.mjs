@@ -1,8 +1,9 @@
+import {tradeFR,tradeEN} from './trades.mjs';
 import {markets} from './markets.mjs';
 import {contactForm} from './templates.mjs';
 const origin='https://rosevaldesign.com';
 export const business=[
- ['artisan','Artisans','/devis-site-internet-artisan'],
+ ['artisan','Artisans',tradeFR],
  ['restaurant','Restaurants','/site-internet-restaurant','Site internet pour restaurant | Carte et réservation',
  'Mettez en ligne votre carte et les informations de réservation. Découvrez une refonte de brasserie pensée pour une lecture sur mobile, où que vous soyez.',
  'Votre carte, <em>à portée de main.</em>','À midi, une personne scanne le QR code sur une table. À 18 h, une autre cherche une table pour huit. Elles ont besoin de deux chemins différents sur le même site.',
@@ -35,10 +36,10 @@ export const business=[
 export const sampleJob={artisan:'menuisier',commerce:'artisan-graveur',restaurant:'restaurant',immobilier:'agence-immobiliere',loisirs:'bowling'};
 export const sectorsMenu=`<section class="wrap focus-links"><h2>Sites et logiciels <em>par métier.</em></h2><nav aria-label="Prestations par métier">${business.map(([,label,url])=>'<a class="text-link" href="'+url+'">'+label+' →</a>').join('')}</nav><a class="button" href="/configurateur">Préparer mon projet →</a></section>`;
 export const sectorRoutes=business.slice(1).map(([key,label,url,title,description,headline,lead,img,example,alt,h1,p1,h2,p2,prep,post,read,kind])=>{
- const action='/configurateur?metier='+key+'&amp;projet='+encodeURIComponent(kind);
+ const action='/configurateur#metier='+key+'&amp;projet='+encodeURIComponent(kind);
  return [url,{title,description,body:`<article class="wrap rd-guide"><nav aria-label="Fil d’Ariane"><a href="/">Accueil</a> / <a href="/services">Services</a> / ${label}</nav>
  <div class="rd-first"><div><p class="kicker">${label} · International</p><h1>${headline}</h1><p>${lead}</p>
- <a class="button" href="${action}">Préparer mon projet →</a><p><a class="text-link" href="/?metier=${sampleJob[key]}#apercu">Tester une maquette à mon nom →</a></p></div>
+ <a class="button" href="${action}">Préparer mon projet →</a><p><a class="text-link" href="/#apercu/${sampleJob[key]}">Tester une maquette à mon nom →</a></p></div>
  <a class="focus-shot" href="${example}"><img fetchpriority="high" src="${img}" alt="${alt}"><span>${alt} ↗</span></a></div>
  <section><h2>${h1}</h2><p>${p1}</p><h2>${h2}</h2><p>${p2}</p>
  <h2>Pour préparer votre devis</h2><p>${prep}</p><a class="button" href="${action}">Préparer ma demande</a>
@@ -56,29 +57,32 @@ const form=contactForm('<option>Website</option><option>Online store</option><op
 .replace('Nom / Entreprise','Name or business').replace('Votre nom','Your name').replace('vous@entreprise.fr','you@example.com').replace('Votre besoin','Your project').replace('Détails du projet','Project details').replace(/Je suis artisan[^"]+/,'What are you building, for whom and when?').replace('Pas besoin d’un cahier des charges complet pour commencer.','A short description is enough.').replace('Vos informations servent à répondre à votre demande.','We use your details to respond to your enquiry.').replace('Politique de confidentialité','Privacy policy (French)').replace('Demander mon devis gratuit','Request my free quote');
 export const englishRoutes=[
  ['/en',english('Web design and custom software | Roseval Design','Meet Antonny, an independent web designer in Toulouse. Explore websites, business software and interactive design tools for your next project.',
- `<div class="rd-first"><div><p class="kicker">Independent studio · Worldwide</p><h1>Roseval <em>Design.</em></h1><p>I’m Antonny. I build websites and software around the way you work, from the first customer enquiry to the tools your team uses every day.</p><a class="button" href="/en/work">Explore my work →</a></div><img src="/assets/rose-cristal.webp" alt="Roseval’s glass rose"></div><section><h2>Try the interactive showroom</h2><p>Change a kitchen finish, edit a six-second film or design a poster in your browser. The demo controls are in French.</p><a class="text-link" href="/showroom">Visit the showroom →</a></section>`)],
+ `<div class="rd-first"><div><p class="kicker">Independent studio · Worldwide</p><h1>Roseval <em>Design.</em></h1><p>I’m Antonny. I build websites and software around the way you work, from the first customer enquiry to the tools your team uses every day.</p><a class="button" href="/en/work">Explore my work →</a></div><img src="/assets/rose-cristal.webp" alt="Roseval’s glass rose"></div><section><h2>Try the interactive showroom</h2><p>Change a kitchen finish, edit a six-second film or design a poster in your browser. The demo controls are in French.</p><a class="text-link" href="/showroom">Visit the showroom →</a></section>
+ <section><h2>Where should we start?</h2><p>If people ask the same questions before booking, send me two of them. A kitchen fitter might need photos of completed jobs, a map of the installation area and a way to send measurements. A shop owner might need a product preview and a clear delivery date.</p><p>We can work remotely. Tell me where your customers live, what language they use and how you handle enquiries today. I’ll use that information to sketch the first visit, from the search result to the next step on a phone.</p><a class="text-link" href="/en/services">Choose a service →</a></section>`)],
  ['/en/services',english('Website design, online shops and software | Roseval Design','Compare website, e-commerce and custom software services, with a clear process for working remotely with Roseval Design.',
  `<p class="kicker">Toulouse · Remote projects</p><h1>What I <em>build.</em></h1><section><h2>Business websites</h2><p>I organise your services and work samples around a clear enquiry process, with readable mobile pages and search-friendly navigation.</p><a href="/en/web-design-for-trades">Website guide for tradespeople →</a>
  <h2>Online shops</h2><p>We map product variants, stock and delivery choices before selecting a payment and checkout setup.</p>
  <h2>Custom applications</h2><p>We test one workflow together and review your existing systems before agreeing a development scope. Integrations are quoted separately.</p>
- <a class="button" href="/en/contact">Discuss a project →</a></section>`)],
+ <a class="button" href="/en/contact">Discuss a project →</a></section>
+ <section><h2>What should a redesign keep?</h2><p>Start with a page that already brings in enquiries. Share its address and tell me what visitors get right and where they hesitate. We can keep the useful copy, map any addresses that change and check the contact form on a small screen.</p><p>For a shop, pick one product with several options. Trying a complete order will reveal which details your team needs before it can pack and ship the right item.</p></section>`)],
  ['/en/work',english('Website and software portfolio | Roseval Design','Explore selected work by Roseval Design, including a kitchen portfolio, a product personalisation experience and bowling management software.',
- '<p class="kicker">Selected work</p><h1>Built for <em>real tasks.</em></h1>'+samples+'<a class="button" href="/en/contact">Start a project →</a>')],
+ '<p class="kicker">Selected work</p><h1>Built for <em>real tasks.</em></h1>'+samples+'<section><h2>What to look for in each project</h2><p>On the kitchen site, find a finish you like and look for the next step towards a quote. In the gift preview, try a short name and a longer one. Notice how the available space changes the result.</p><p>Lanevo tackles a different problem. Imagine a group arrives early while two lanes are still in use. Which information would you want on screen before you assign a lane? Use that question to describe a task your own team handles.</p></section><a class="button" href="/en/contact">Start a project →</a>')],
  ['/en/contact',english('Contact the studio for a project quote | Roseval Design','Send a website, online shop or custom software enquiry to Antonny Freval Ros in Toulouse. Get a personalised quote for your project.',
- '<div class="contact-grid"><div class="contact-copy"><p class="kicker">Remote projects · Worldwide</p><h1>Tell me about <em>your project.</em></h1><p>What would you like your customers or team to be able to do? Include a location and timeline if you have them.</p><a class="text-link" href="mailto:roseval.design@gmail.com">roseval.design@gmail.com</a></div>'+form+'</div>')]
+ '<div class="contact-grid"><div class="contact-copy"><p class="kicker">Remote projects · Worldwide</p><h1>Tell me about <em>your project.</em></h1><p>What would you like your customers or team to be able to do? Include a location and timeline if you have them.</p><a class="text-link" href="mailto:roseval.design@gmail.com">roseval.design@gmail.com</a></div>'+form+'</div><section><h2>A first message can be this simple</h2><p>“I run a workshop in Montréal. Customers send photos by email, then I call them to ask for dimensions. Could my website collect both before I prepare a quote?”</p><p>If you already have a site, include a link to the page you want to improve. For a call, give me your time zone and two convenient times. Please leave out customer records, passwords and payment details.</p></section>')]
 ];
-export const languages={'/':'/en','/services':'/en/services','/realisations':'/en/work','/contact':'/en/contact'};
+export const languages={'/':'/en','/services':'/en/services','/realisations':'/en/work','/contact':'/en/contact',[tradeFR]:tradeEN};
 export function languagePage(html,url){
  const en=url==='/en'||url.startsWith('/en/');
  const fr=en?Object.keys(languages).find(f=>languages[f]===url):url;
  if(languages[fr]){
   const links=Object.entries({fr,en:languages[fr],'x-default':fr}).map(([lang,path])=>'<link rel="alternate" hreflang="'+lang+'" href="'+origin+path+'">').join('');
-  html=html.replace('</head>',links+'</head>');
+  html=html.replace('</head>',()=>links+'</head>');
+  if(!en)html=html.replace('lang="en" href="/en"', 'lang="en" href="'+languages[fr]+'"');
  }
  if(!en)return html;
- return html.replace('lang="fr"','lang="en"').replace('fr_FR','en_GB').replace('Aller au contenu','Skip to content').replaceAll('Roseval Design, accueil','Roseval Design home')
+ return html.replace('<html lang="fr">','<html lang="en">').replace('property="og:locale" content="fr_FR"','property="og:locale" content="en_GB"').replace('Aller au contenu','Skip to content').replaceAll('Roseval Design, accueil','Roseval Design home')
   .replace('Ouvrir le menu','Open menu').replace('Retour en haut de page','Back to top')
-  .replace(/<nav id="primary"[^]*?<\/nav>/,'<nav id="primary" aria-label="Main navigation"><a href="/en">Studio</a><a href="/en/services">Services</a><a href="/en/work">Work</a><a href="'+(fr||business[0][2])+'" lang="fr">Français</a></nav>')
+  .replace(/<nav id="primary"[^]*?<\/nav>/,'<nav id="primary" aria-label="Main navigation"><a href="/en">Studio</a><a href="/en/services">Services</a><a href="/en/work">Work</a><a href="'+(fr||'/')+'" lang="fr">Français</a></nav>')
   .replace(/class="contact-link" href="[^"]+"/,'class="contact-link" href="/en/contact"').replace('>Quote</a>','>Contact</a>')
   .replace(/<nav aria-label="Informations">[^]*?<\/nav>/,'<nav aria-label="Information"><a href="/en/contact">Contact</a><a href="/en/web-design-for-trades">Trades</a><a href="/mentions-legales">Legal (FR)</a><a href="/politique-confidentialite">Privacy (FR)</a><button type="button" data-cookie-settings>Cookie settings</button></nav>')
   .replace(/(<a class="brand"[^>]*href=")\/"/g,'$1/en"');

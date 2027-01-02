@@ -1,4 +1,6 @@
+import {compactIllustrations,writeIllustrations} from './visual-assets.mjs';
 import {sectorRoutes,englishRoutes} from '../src/business.mjs';
+import {jobGroups} from '../src/configurator.mjs';
 import {suite} from '../src/suite.mjs';
 import {isEditorialPage, studioPage, studioRoutes} from '../src/studio.mjs';
 import {buildCasePages} from '../src/case-studies.mjs';
@@ -16,6 +18,7 @@ for (const suffix of ['.woff2','-LICENSE.txt']) {
 }
 await fs.copyFile('src/style.css','dist/assets/style.css');await fs.copyFile('src/universes.css','dist/assets/universes.css');
 
+await fs.writeFile('dist/showroom/jobs.js','export default '+JSON.stringify(jobGroups)+';');
 // Only the interactive rose is used on the homepage.
 await build({entryPoints:['public/home-entry.js'],bundle:true,external:['/assets/*'],format:'esm',outfile:'dist/home-entry.js',minify:true,target:'es2022'});
 await build({absWorkingDir:process.cwd(),tsconfigRaw:{compilerOptions:{}},entryPoints:[path.resolve('src/main.js')],plugins:[portableFiles],bundle:true,splitting:true,format:'esm',outdir:'dist/assets',minify:true,target:'es2022',entryNames:'[name]',chunkNames:'chunk-[hash]'});
@@ -28,8 +31,7 @@ for (const file of ['assets/roseval-home.css','showroom/style.css','showroom/con
 }
 const urls=[];async function write(url,options){const dir=path.join('dist',url);await fs.mkdir(dir,{recursive:true});await fs.writeFile(path.join(dir,'index.html'),(studioRoutes.has(url) || isEditorialPage(url) || url.startsWith('/realisations/') ? studioPage : page)({...options,url}));urls.push(url)}
 for (const [url, options] of studioRoutes) await write(url,options);
-// Keep project thumbnails out of the render-blocking CSS. Inline the small
-// section rules on the landing page so their layout is ready on first paint.
+// Cache section rules independently while keeping thumbnails out of the critical path.
 {
   const files = ['/lanevo/section.css','/terrain.css','/assets/portfolio.css','/suite/suite.css'];
   const styles = await Promise.all(files.map(file=>fs.readFile('dist'+file,'utf8')));
@@ -49,7 +51,8 @@ for (const [url, options] of studioRoutes) await write(url,options);
     await fs.writeFile('dist/assets/portfolio-previews.css',previews.join('\n'));
     home = home.replace('</head>',`<link rel="stylesheet" href="/assets/portfolio-previews.css?v=psi6" media="print" onload="this.onload=null;this.media='all'"></head>`);
   }
-  await fs.writeFile(file, home.replace('</head>',()=>'<style>'+code+'</style></head>'));
+  await fs.writeFile('dist/assets/home-sections.css',code);
+  await fs.writeFile(file,home.replace('</head>','<link rel="stylesheet" href="/assets/home-sections.css?v=seo2"></head>'));
 }
 
 await write('/web',{body:fullHome(),title:'Freelance web | Création de sites et SEO | Roseval Design',description:'Sites web sur mesure, SEO local et identité visuelle. Travaillez à distance avec Antonny en France, en Belgique, en Suisse, au Québec, au Maroc ou ailleurs.',schema:[{'@type':'FAQPage',mainEntity:data.faq.map(f=>({'@type':'Question',name:f.question,acceptedAnswer:{'@type':'Answer',text:f.answer}}))}]});
@@ -76,6 +79,9 @@ for (const url of urls) {
   let html = await fs.readFile(file,'utf8');
   const canonical = origin+url;
   html=improveSearch(url,html);
+  if(['/', '/applications','/realisations','/configurateur','/showroom','/concept'].includes(url)){
+    html=compactIllustrations(html);
+  }
   if (!html.includes('rel="canonical" href="'+canonical+'"') || /name="robots" content="[^"]*noindex/i.test(html))
     throw Error('Page non canonique ou non indexable : '+url);
   const post = posts.get(url);
@@ -105,8 +111,9 @@ for (const url of urls) {
     for (const node of schema['@graph'] || []) {
       if (node['@type'] === 'WebSite') {
         node.publisher = ref(origin+'/#organization');
-        node.inLanguage = 'fr-FR';
+        node.inLanguage = ['fr-FR','en'];
       }
+      if (node['@id']===origin+'/#organization' && url!=='/' && url!=='/web') delete node.hasOfferCatalog;
       if (node['@type'] !== 'WebPage') continue;
       node['@id'] = canonical+'#webpage';
       node.isPartOf = ref(origin+'/#website');
@@ -126,6 +133,7 @@ for (const url of urls) {
   });
   await fs.writeFile(file,html);
 }
+await writeIllustrations();
 await fs.writeFile('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n'+
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'+
   entries.join('\n')+'\n</urlset>');

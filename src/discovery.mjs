@@ -63,7 +63,7 @@ export async function writeProducts(write){
   await write('/outils',{title,description,schema:[{'@type':'ItemList','@id':origin+'/outils#list',name:title,
     itemListElement:all.map((a,i)=>({'@type':'ListItem',position:i+1,name:a.label,url:origin+a.path}))}],
     body:`<section class="wrap rd-guide"><p class="kicker">Roseval Design · Applications</p><h1>Quel outil choisir&nbsp;?</h1>
-    <p>Trois outils à ouvrir dans votre navigateur, selon ce que vous voulez créer.</p>
+    <p>Vous préparez une présentation de chantier ? Tracez la pièce dans Architect, composez une planche avec vos vues dans Designer, puis montez les séquences du chantier dans Studio. Pour un simple avant-après, deux photos prises du même angle et une légende suffisent. Ouvrez chaque fiche pour retrouver les étapes et un exemple à tester.</p>
     <a class="text-link" href="/showroom">Essayer les outils dans le showroom →</a><div class="rd-links">${products.map(a=>`<a href="${a.path}"><img width="1360" height="846" alt="${esc(a.alt)}" src="${a.image}"><div><span class="kicker">${a.field}</span><h2>${a.label} ↗</h2><p>${a.description}</p></div></a>`).join('')}</div>
     <h2>Pour les professionnels du bowling</h2><p>${lanevo.description}</p><a class="button" href="${lanevo.path}">Découvrir Lanevo</a></section>`});
   for(const a of all){
@@ -75,7 +75,7 @@ export async function writeProducts(write){
     await write(a.path,{title:a.title,description:a.description,schema:[entity],
       body:`<article class="wrap rd-guide"><nav aria-label="Fil d’Ariane"><a href="/">Accueil</a> / <a href="/outils">Outils</a> / ${a.label}</nav>
       <div class="rd-first"><div><p class="kicker">${a.field}</p><h1>${a.label}</h1><p>${a.description}</p>
-      ${pro?'<a class="button" href="/#logiciel">Voir la démo</a> <a class="text-link" href="/contact?besoin=Logiciel%20m%C3%A9tier">Demander un rendez-vous</a>':`<a class="button" href="${a.url}">Ouvrir ${a.label} ↗</a>`}</div>
+      ${pro?'<a class="button" href="/#logiciel">Voir la démo</a> <a class="text-link" href="/contact#besoin=Logiciel%20m%C3%A9tier">Demander un rendez-vous</a>':`<a class="button" href="${a.url}">Ouvrir ${a.label} ↗</a>`}</div>
       <img fetchpriority="high" src="${a.image}" alt="${esc(a.alt)}"></div>
       <section><h2>${tutorials[a.key][0]}</h2><p>${tutorials[a.key][1]}</p><a class="button" href="/showroom#${a.key}">Essayer la démo interactive →</a><h2>${a.topic}</h2><p>${a.intro}</p><ol>${a.steps.map(s=>'<li>'+s+'</li>').join('')}</ol>
       <p>${a.note}</p><a class="text-link" href="${pro?'/logiciel-metier-sur-mesure':'/outils/roseval-'+a.next}">${a.more} →</a></section></article>`});
@@ -191,7 +191,7 @@ export function improveSearch(url,html){
   const page=graph.find(n=>n['@type']==='WebPage');
   if(url!=='/'){
     const en=url==='/en'||url.startsWith('/en/');
-    const trail=[[en?'/en':'/',en?'Home':'Accueil']];
+    const trail=[[en && url!=='/en'?'/en':'/',en?'Home':'Accueil']];
     for(const [path,name] of [['/outils','Outils'],['/realisations','Réalisations'],['/blog','Journal']]){
       if(url.startsWith(path+'/'))trail.push([path,name]);
     }
@@ -204,8 +204,14 @@ export function improveSearch(url,html){
     const host=appCases[url.split('/').pop()];
     if(host && work){
       const base='https://'+host+'.vercel.app/';
-      work.about={'@id':base+'#app','@type':'WebApplication',url:base,name:work.name};
+      // These are portfolio studies. Identify the actual site shown in the study.
+      work.about={'@type':'WebSite',url:base,name:work.name};
     }
+  }
+  const service=graph.find(n=>n['@type']==='Service');
+  if(service){
+    service['@id']=origin+url+'#service';
+    page.mainEntity={'@id':service['@id']};
   }
   if(app)page.mainEntity={'@id':app.url+'#app'};
   if(url==='/outils')page.mainEntity={'@id':origin+'/outils#list'};

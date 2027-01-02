@@ -1,10 +1,21 @@
+import groups from './jobs.js?v=seo1';
 const plan=document.querySelector('[data-plan]');
 const $=s=>plan.querySelector(s),all=s=>[...plan.querySelectorAll(s)];
 const stages=all('[data-stage]'),tabs=all('[data-step]'),industry=$('#industry');
 const form=$('#contact-form'),message=form.elements.message;
 const options=all('input[type=checkbox]'),kinds=all('[name=kind]');
 const label=el=>el.closest('label').querySelector('b').textContent;
-const params=new URLSearchParams(location.search);
+for(const [name,jobs] of groups){
+ const group=document.createElement('optgroup');
+ group.label=name;
+ for(const [key,text,ref] of jobs){
+  const option=new Option(text,key);
+  option.dataset.ref=ref;
+  group.append(option);
+ }
+ industry.append(group);
+}
+const params=new URLSearchParams(location.hash.startsWith('#metier=')?location.hash.slice(1):location.search);
 if([...industry.options].some(o=>o.value===params.get('metier')))industry.value=params.get('metier');
 const preset=kinds.find(k=>label(k)===params.get('projet'));
 if(preset)preset.checked=true;
